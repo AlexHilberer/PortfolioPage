@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Alexander Hilberer | Data & AI Systems Engineer",
-    "description": "Ich baue Daten- und KI-Systeme, die wirklich funktionieren: Datenplattformen, MLOps und agentische KI. Und hoste mehr davon selbst, als ich müsste.",
+    "description": "Ich baue Daten- und KI-Systeme, die wirklich funktionieren, von Datenplattformen über MLOps bis zu agentischer KI. Und ich hoste mehr davon selbst, als ich müsste.",
     "jobTitle": "Data & AI Systems Engineer",
     "knowsAbout": [
       "Machine Learning",
@@ -32,8 +32,8 @@
   },
   "about": {
     "heading": "Über mich",
-    "intro": "Mir geht es nicht nur darum, dass ein System funktioniert, sondern dass ich wirklich verstehe, wie es funktioniert: wo die Daten herkommen, wohin sie fließen und was passiert, wenn sich etwas ändert.",
-    "personal": "Die meisten meiner Nebenprojekte starten mit derselben Frage: Könnte ich das komplett selbst betreiben? Meistens ja, mit ein paar schmerzhaften Umwegen dazwischen. Mich mit Daten zu beschäftigen und Systeme zu bauen macht mir einfach Spaß. Angefangen hat das schon im Bachelor, und seitdem ist es eher mehr als weniger geworden. Den Ausgleich dazu finde ich beim Schwimmen und Wandern, am liebsten so oft wie möglich.",
+    "intro": "Mir geht es nicht nur darum, dass ein System funktioniert, sondern dass ich wirklich verstehe, wie es funktioniert, also wo die Daten herkommen, wohin sie fließen und was passiert, wenn sich etwas ändert.",
+    "personal": "Die meisten meiner Nebenprojekte starten mit derselben Frage, nämlich ob ich das komplett selbst betreiben könnte. Meistens ja, mit ein paar schmerzhaften Umwegen dazwischen. Mich mit Daten zu beschäftigen und Systeme zu bauen macht mir einfach Spaß. Angefangen hat das schon im Bachelor, und seitdem ist es eher mehr als weniger geworden. Den Ausgleich dazu finde ich beim Schwimmen und Wandern, am liebsten so oft wie möglich.",
     "principleOne": "Wenn etwas kaputtgeht, will ich das sofort sehen, nicht drei Wochen später in einem Log entdecken.",
     "principleTwo": "Zugriffe und Governance denke ich von Anfang an mit, nicht als Nachtrag, wenn es schon zu spät ist.",
     "principleThree": "Ich probiere neue Tools gerne aus, aber im Projekt landen nur die, die ein echtes Problem lösen.",
@@ -66,7 +66,7 @@
     "story1": "Angefangen hat das alles ziemlich planlos. Ich habe Wirtschaftsinformatik im Bachelor studiert, vor allem weil ich meine wirtschaftliche Vorbildung nicht komplett aufgeben wollte, aber gleichzeitig schon immer an Computern hängen geblieben bin. Von Data Science hatte ich zu dem Zeitpunkt keine Ahnung. Irgendwann saß ich in einer Statistik-Vorlesung und war zum ersten Mal richtig fasziniert, ausgerechnet von einer linearen Regression.",
     "story2": "Von da an ging es eher schleichend weiter. Ich habe mir zusätzliche Vorlesungen wie Advanced Business Analytics, Klassifikationsverfahren im Data Mining oder Maschinelles Lernen reingezogen, einfach weil mich das Thema nicht mehr losgelassen hat. Ein IT-Praktikum und meine Bachelorarbeit haben mir dann noch klarer gezeigt, wie viel es in der Informatik zu entdecken gibt und wie wenig ich eigentlich wusste, also habe ich mich für den Master in Artificial Intelligence & Data Science entschieden, quasi ein Fachwechsel von Wirtschaft zu Informatik.",
     "story3": "Am Anfang bin ich damit ziemlich auf die Nase gefallen, die Mathematik war deutlich härter als gedacht, aber mit ein paar zu vielen durchgemachten Nächten habe ich die Lücken aufgeholt.",
-    "story4": "Parallel dazu bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort zum ersten Mal gesehen, wie Datenplattformen auf Enterprise-Niveau wirklich aussehen. Irgendwann kam der Gedanke: Wenn das in der Cloud funktioniert, bekomme ich das eigentlich auch selbst hin, mit Open Source und eigener Hardware. Genau daraus sind meine ersten eigenen Projekte entstanden.",
+    "story4": "Parallel dazu bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort zum ersten Mal gesehen, wie Datenplattformen auf Enterprise-Niveau wirklich aussehen. Irgendwann kam der Gedanke, dass ich das, wenn es in der Cloud funktioniert, eigentlich auch selbst hinbekomme, mit Open Source und eigener Hardware. Genau daraus sind meine ersten eigenen Projekte entstanden.",
     "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Saarbrücken und baue für Kunden Cloud-Plattformen und ML-Workflows.",
     "resumeLinkLabel": "Vollständiger Lebenslauf",
     "now": {
@@ -75,7 +75,7 @@
       "focusHeading": "Woran ich gerade arbeite",
       "focus": {
         "agents": "LLM-Anwendungen und KI-Agenten bauen, von der ersten Idee bis zum Einsatz",
-        "mlops": "MLOps: Modelle ausrollen, im Blick behalten und so viel wie möglich automatisieren",
+        "mlops": "MLOps betreiben, also Modelle ausrollen, im Blick behalten und so viel wie möglich automatisieren",
         "pipelines": "Datenpipelines und ETL/ELT-Strecken für Analytics und ML bauen und am Laufen halten",
         "architecture": "Datenarchitekturen entwerfen, die auch dann noch tragen, wenn die Daten wachsen"
       }
@@ -99,7 +99,7 @@
       "gcp": "Google Cloud"
     },
     "onprem-data-lakehouse": {
-      "description": "Ich wollte wissen, wie viel von einer enterprise-tauglichen Datenplattform ich selbst betreiben kann, also habe ich ein komplettes Lakehouse für Retaildaten auf einer einzigen Maschine gebaut: Batch-Verarbeitung, offene Tabellenformate, rollenbasierte Zugriffe und Analytics, ganz ohne Cloud.",
+      "description": "Ich wollte wissen, wie viel von einer enterprise-tauglichen Datenplattform ich selbst betreiben kann, also habe ich ein komplettes Lakehouse für Retaildaten auf einer einzigen Maschine gebaut, mit Batch-Verarbeitung, offenen Tabellenformaten, rollenbasierten Zugriffen und Analytics, ganz ohne Cloud.",
       "highlights": {
         "identity": "LDAP-Rollen und Ranger-Policies sorgen dafür, dass der Trino-Zugriff eng begrenzt bleibt, statt offen für alle.",
         "orchestration": "Airflow und Spark orchestrieren Bronze-, Silver- und Gold-Transformationen inklusive Data-Quality-Checks.",
@@ -115,7 +115,7 @@
       }
     },
     "onprem-mlops": {
-      "description": "Ein Modell zu trainieren ist der einfache Teil. Dieses Projekt baut alles drumherum: Tracking, Batch-Inferenz, Monitoring, Drift-Erkennung, Explainability und Retraining, für ein Klassifikationsproblem, das wirklich produktiv laufen sollte, nicht nur im Notebook.",
+      "description": "Ein Modell zu trainieren ist der einfache Teil. Dieses Projekt baut alles drumherum, von Tracking, Batch-Inferenz, Monitoring und Drift-Erkennung bis zu Explainability und Retraining, für ein Klassifikationsproblem, das wirklich produktiv laufen sollte, nicht nur im Notebook.",
       "highlights": {
         "lifecycle": "Airflow-DAGs verbinden Batch-Inferenz, Monitoring und Retraining, MLflow trackt jeden Lauf.",
         "monitoring": "Klassifikationsmetriken, Feature-Drift und SHAP-Erklärungen laufen als wiederholbare, automatisierte Checks.",
@@ -123,7 +123,7 @@
       }
     },
     "certprepper": {
-      "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt: Übungs- und Probeprüfungen für Lernende und KI-gestützte Werkzeuge, die den Fragenbestand korrekt halten. Läuft selbst gehostet auf eigener Hardware hinter Single Sign-on.",
+      "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt, mit Übungs- und Probeprüfungen für Lernende und KI-gestützten Werkzeugen, die den Fragenbestand korrekt halten. Läuft selbst gehostet auf eigener Hardware hinter Single Sign-on.",
       "highlights": {
         "import": "Ein multimodales Modell liest PDF-Fragenkataloge; jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
         "quality": "Fragen sind geprüft, markiert oder zurückgezogen, und ein Verifier-Agent gleicht sie mit der offiziellen Dokumentation ab.",
@@ -139,7 +139,7 @@
       }
     },
     "homelab": {
-      "description": "Die Infrastruktur hinter den meisten meiner anderen Projekte: ein einzelner Server, der DNS, einen Reverse Proxy mit echten Zertifikaten, Single Sign-on, eine gemeinsame PostgreSQL, einen Job-Scheduler und eine Deployment-Pipeline betreibt. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
+      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server mit DNS, einem Reverse Proxy mit echten Zertifikaten, Single Sign-on, einer gemeinsamen PostgreSQL, einem Job-Scheduler und einer Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
       "highlights": {
         "sso": "Authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
         "database": "Eine PostgreSQL mit Schema und Rolle pro Anwendung, deklarative Migrationen und rotierende Backups.",
@@ -167,10 +167,10 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Server, der die Infrastruktur hinter vielen meiner Nebenprojekte betreibt: Namensauflösung, HTTPS mit echten Zertifikaten, Single Sign-on, eine gemeinsame Datenbank, geplante Jobs und eine Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
+    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu geplanten Jobs und einer Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
     "scope": "Es ist ein Referenzaufbau für einen einzelnen Host und keine hochverfügbare Plattform. Die gesamte Konfiguration liegt in Git; jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
     "diagram": {
-      "label": "Architektur des Homelabs: Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
+      "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
       "intro": "Die Pfeile zeigen, wer mit wem spricht. Bausteine mit öffentlichem Repository sind Links.",
       "openRepo": "Repository öffnen"
