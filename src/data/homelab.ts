@@ -8,7 +8,7 @@ export const homelabNodes: { id: HomelabNodeId; tech: string; x: number; y: numb
   { id: "dns", tech: "CoreDNS", x: 360, y: 60, px: 70, py: 40, repo: "local-coredns" },
   { id: "proxy", tech: "Caddy", x: 360, y: 230, px: 290, py: 150, repo: "local-caddy" },
   { id: "acme", tech: "Let's Encrypt", x: 360, y: 400, px: 290, py: 260 },
-  { id: "sso", tech: "authentik", x: 630, y: 60, px: 70, py: 150, repo: "local-authentik" },
+  { id: "sso", tech: "Authentik", x: 630, y: 60, px: 70, py: 150, repo: "local-authentik" },
   { id: "apps", tech: "Docker Compose", x: 630, y: 230, px: 70, py: 260 },
   { id: "runner", tech: "GitHub Actions", x: 630, y: 400, px: 290, py: 370 },
   { id: "scheduler", tech: "cronn", x: 900, y: 60, px: 290, py: 480, repo: "local-cronn" },
