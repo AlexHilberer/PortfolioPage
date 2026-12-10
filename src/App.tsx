@@ -4,10 +4,11 @@ import { useSpine } from "./useSpine";
 import { useIntro } from "./useIntro";
 import { useUnderlines } from "./useUnderlines";
 import type { i18n } from "i18next";
-import { LEGAL_PATHS, getLanguage, type LangCode, type LegalPage as LegalPageId } from "./i18n/config";
+import { HOMELAB_PATHS, LEGAL_PATHS, getLanguage, type LangCode, type LegalPage as LegalPageId } from "./i18n/config";
 import { Header } from "./components/Header";
 import { NotFound } from "./components/NotFound";
 import { LegalPage } from "./components/Legal";
+import { HomelabPage } from "./components/HomelabPage";
 import { About, Credentials, Footer, Hero, Projects, Work } from "./components/Sections";
 
 export function App({ lang, i18n }: { lang: LangCode; i18n: i18n }) {
@@ -27,7 +28,7 @@ export function App({ lang, i18n }: { lang: LangCode; i18n: i18n }) {
         <Hero lang={lang} />
         <About />
         <Work lang={lang} />
-        <Projects />
+        <Projects lang={lang} />
         <Credentials />
       </main>
       <Footer spine />
@@ -57,6 +58,21 @@ export function LegalApp({ lang, i18n, page }: { lang: LangCode; i18n: i18n; pag
       <Header lang={lang} linkBase={getLanguage(lang).path} langPaths={LEGAL_PATHS[page]} />
       <main>
         <LegalPage lang={lang} page={page} />
+      </main>
+      <Footer spine />
+    </I18nextProvider>
+  );
+}
+
+/** Homelab detail page: site header and footer, language switch to the counterpart page. */
+export function HomelabApp({ lang, i18n }: { lang: LangCode; i18n: i18n }) {
+  useUnderlines();
+  useReveal();
+  return (
+    <I18nextProvider i18n={i18n}>
+      <Header lang={lang} linkBase={getLanguage(lang).path} langPaths={HOMELAB_PATHS} />
+      <main>
+        <HomelabPage lang={lang} />
       </main>
       <Footer spine />
     </I18nextProvider>

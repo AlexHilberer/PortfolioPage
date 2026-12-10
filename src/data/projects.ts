@@ -27,12 +27,31 @@ export const projects = [
     order: 3
   },
   {
-    id: "fabric-agentic-analytics",
-    title: "Fabric Financial Analytics Platform",
-    link: "https://github.com/AlexHilberer/Fabric-Agentic-Analytics",
+    id: "certprepper",
+    title: "CertPrepper",
+    link: "https://github.com/AlexHilberer/CredPrepper",
     environment: "azure",
-    highlights: ["infrastructure", "analytics", "integration"],
-    tech: ["Microsoft Fabric", "Terraform", "fabric-cicd", "Power BI", "Open WebUI"],
+    highlights: ["import", "quality", "assistants"],
+    tech: ["Django", "React", "PostgreSQL", "MCP", "Terraform"],
     order: 4
+  },
+  {
+    id: "expense-tracker",
+    title: "Expense Tracker",
+    link: "https://github.com/AlexHilberer/Expense-Tracker",
+    environment: "onprem",
+    highlights: ["extraction", "checks", "matching"],
+    tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence", "OpenID Connect"],
+    order: 5
+  },
+  {
+    id: "homelab",
+    title: "Homelab",
+    link: "https://github.com/AlexHilberer",
+    page: "homelab",
+    environment: "onprem",
+    highlights: ["sso", "database", "delivery"],
+    tech: ["Docker Compose", "Caddy", "authentik", "PostgreSQL", "GitHub Actions"],
+    order: 6
   }
 ] as const;

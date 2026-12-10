@@ -3,7 +3,7 @@ import { certifications, type Certification } from "../data/certifications";
 import { exploring } from "../data/exploring";
 import { currentRole, profile } from "../data/profile";
 import { projects } from "../data/projects";
-import { LEGAL_PATHS, type LangCode } from "../i18n/config";
+import { HOMELAB_PATHS, LEGAL_PATHS, type LangCode } from "../i18n/config";
 import {
   ArrowIcon,
   DownloadIcon,
@@ -137,7 +137,7 @@ export function Work({ lang }: { lang: LangCode }) {
   );
 }
 
-export function Projects() {
+export function Projects({ lang }: { lang: LangCode }) {
   const { t } = useTranslation();
   // Keys combine a project id with its own highlight ids, so they are validated
   // at runtime by scripts/check-build.ts rather than by the compiler.
@@ -166,10 +166,17 @@ export function Projects() {
                   <li className="tag" key={tech}>{tech}</li>
                 ))}
               </ul>
-              <a className="text-link project-entry__link" href={project.link} target="_blank" rel="noopener noreferrer">
-                {t("projects.linkLabel")}
-                <ArrowIcon />
-              </a>
+              {"page" in project ? (
+                <a className="text-link project-entry__link" href={HOMELAB_PATHS[lang]}>
+                  {t("projects.detailsLabel")}
+                  <ArrowIcon />
+                </a>
+              ) : (
+                <a className="text-link project-entry__link" href={project.link} target="_blank" rel="noopener noreferrer">
+                  {t("projects.linkLabel")}
+                  <ArrowIcon />
+                </a>
+              )}
             </article>
           ))}
         </div>

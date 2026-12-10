@@ -121,14 +121,31 @@
         "delivery": "Challenger models get compared through cross-validation, and every promotion decision gets logged."
       }
     },
-    "fabric-agentic-analytics": {
-      "description": "An experiment in treating a Microsoft Fabric environment like software instead of something clicked together by hand. Infrastructure, medallion pipelines, semantic models and Power BI reports all deploy reproducibly through Terraform and fabric-cicd, with an optional AI layer on top.",
+    "certprepper": {
+      "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question: practice and timed mock exams for learners, and AI-assisted tooling that keeps the question bank correct. It runs from one Docker Compose file and deploys to Azure with Terraform.",
       "highlights": {
-        "infrastructure": "Terraform provisions the Azure base infrastructure and the Fabric workspace itself.",
-        "analytics": "A medallion pipeline, semantic model and Power BI report all publish reproducibly, no manual clicking.",
-        "integration": "The local AI chat layer and realtime extension stay separate, optional modules on top of the core platform."
+        "import": "A multimodal model reads PDF exam dumps; every candidate is validated and compared with existing questions by meaning before a human reviews it.",
+        "quality": "Questions are verified, flagged or retired, and a verifier agent checks them against official documentation.",
+        "assistants": "An MCP server lets assistants such as Claude practise one question at a time, and exams export as LaTeX PDFs."
       }
-    }
+    },
+    "expense-tracker": {
+      "description": "A self-hosted purchase history built from receipt photos and PDFs. Every receipt is read line by line, checked for arithmetic consistency and turned into a spending dashboard with price history per product, running on my own hardware behind single sign-on.",
+      "highlights": {
+        "extraction": "OCR rows or the PDF text layer are read by an LLM with a strict JSON schema, and every line keeps a reference to its source rows.",
+        "checks": "Sums, VAT totals and quantity times price are verified; receipts that fail get a second reading and a review step.",
+        "matching": "The LLM explores a category tree with tools instead of receiving the whole catalog, and confirmed matches become aliases."
+      }
+    },
+    "homelab": {
+      "description": "The hardware behind most of my other projects: a single Raspberry Pi that runs DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
+      "highlights": {
+        "sso": "authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
+        "database": "One PostgreSQL with a schema and role per application, declarative migrations and rotating backups.",
+        "delivery": "A push to main deploys the matching service through a self-hosted GitHub Actions runner."
+      }
+    },
+    "detailsLabel": "View details"
   },
   "contact": {
     "heading": "Contact",
@@ -145,5 +162,151 @@
   "legal": {
     "impressum": "Legal notice",
     "datenschutz": "Privacy"
+  },
+  "homelab": {
+    "back": "Back to projects",
+    "title": "Homelab",
+    "intro": "A single Raspberry Pi that runs the infrastructure behind many of my side projects: name resolution, HTTPS with real certificates, single sign-on, one shared database, scheduled jobs and a deployment pipeline. I built it to understand how these pieces fit together, and kept it small enough that I can explain every part.",
+    "scope": "It is a reference setup for a single host, not a high-availability platform. All configuration lives in Git; each infrastructure component has its own public repository.",
+    "diagram": {
+      "label": "Architecture of the homelab: client, DNS, reverse proxy, applications, single sign-on, database, scheduler, deployment runner and certificate authority",
+      "heading": "Architecture",
+      "intro": "Arrows show who talks to whom. Components with a public repository are links.",
+      "openRepo": "open repository"
+    },
+    "nodes": {
+      "client": "Client",
+      "dns": "DNS",
+      "proxy": "Reverse proxy",
+      "sso": "Single sign-on",
+      "apps": "Applications",
+      "db": "Database",
+      "scheduler": "Scheduler",
+      "runner": "Deploy runner",
+      "acme": "Certificate authority"
+    },
+    "edges": {
+      "lookup": "name lookup",
+      "https": "HTTPS",
+      "route": "routing",
+      "forwardAuth": "forward auth",
+      "oidc": "OIDC",
+      "schemas": "schema per app",
+      "backup": "nightly backup",
+      "dns01": "DNS-01",
+      "deploy": "deploys"
+    },
+    "components": {
+      "heading": "Components",
+      "notPublic": "Not published",
+      "dns": "Answers the local names of the domain from a hosts file and forwards everything else to public resolvers. Adding a service is one line, reloaded without a restart.",
+      "proxy": "The only entry point for web traffic. One wildcard certificate covers every service; a block per service routes by host name, and selected services sit behind forward authentication.",
+      "sso": "One identity provider for every application. Applications, policies and access groups are declared as blueprints, so the setup is reproducible from the repository and secrets stay outside it.",
+      "db": "A single PostgreSQL with pgvector and TimescaleDB. Every application gets its own schema and role from declarative SQL files and versioned migrations; backups rotate and restore is a script.",
+      "scheduler": "A cron scheduler with a dashboard that runs the nightly database backup and the disk cleanup. Its dashboard is only reachable through single sign-on.",
+      "runner": "Self-hosted GitHub Actions runners, one per repository, deploy on every push to main. Deploys are serialised with a lock so two repositories never rebuild at the same time."
+    },
+    "request": {
+      "heading": "How a request flows",
+      "steps": {
+        "lookup": {
+          "title": "Resolve",
+          "text": "The client asks the local DNS server for a service name and gets the address of the host."
+        },
+        "connect": {
+          "title": "Connect",
+          "text": "The client opens HTTPS to the reverse proxy, which presents the wildcard certificate and picks the service by host name."
+        },
+        "authenticate": {
+          "title": "Authenticate",
+          "text": "Services without their own login are checked by the proxy against the single sign-on provider first; the others redirect to it with OIDC."
+        },
+        "serve": {
+          "title": "Serve",
+          "text": "The request reaches the application, which reads and writes its own schema in the shared database."
+        }
+      }
+    },
+    "certs": {
+      "heading": "Certificates without opening a port",
+      "intro": "Every service is reachable over HTTPS with a certificate browsers trust, although the names only resolve inside the home network. The reverse proxy gets and renews the certificate itself with the ACME DNS-01 challenge, no manual signing involved.",
+      "steps": {
+        "delegate": {
+          "title": "Delegate the challenge name",
+          "text": "The domain's DNS provider has no API. A one-time CNAME record sends the name _acme-challenge to a DuckDNS name, so the challenge can be answered somewhere that has one."
+        },
+        "request": {
+          "title": "Request a wildcard certificate",
+          "text": "On start, Caddy asks Let's Encrypt for one certificate that covers every subdomain."
+        },
+        "challenge": {
+          "title": "Answer the DNS-01 challenge",
+          "text": "Let's Encrypt names a token. Caddy writes it as a TXT record at DuckDNS through its API, using a DuckDNS access token."
+        },
+        "issue": {
+          "title": "Let's Encrypt validates",
+          "text": "Let's Encrypt follows the CNAME, reads the TXT record and issues the certificate. At no point does the host have to be reachable from the internet."
+        },
+        "renew": {
+          "title": "Renew automatically",
+          "text": "Caddy stores the certificate in a volume and repeats the steps before it expires. Self-service signing means no certificate warnings and no manual renewal."
+        }
+      },
+      "note": "The only secrets involved are the DuckDNS token and the ACME account key; both stay in the git-ignored environment and the proxy's data volume."
+    },
+    "deploy": {
+      "heading": "How a deploy flows",
+      "steps": {
+        "push": {
+          "title": "Push",
+          "text": "A commit to main of any service repository triggers its workflow on GitHub."
+        },
+        "pickup": {
+          "title": "Pick up",
+          "text": "The self-hosted runner of that repository, running on the host, takes the job."
+        },
+        "sync": {
+          "title": "Sync",
+          "text": "The checkout is copied to the service directory, keeping the local environment file and data."
+        },
+        "start": {
+          "title": "Start",
+          "text": "docker compose up -d --build runs under a shared lock, so only one deploy rebuilds at a time."
+        }
+      }
+    },
+    "decisions": {
+      "heading": "Design decisions",
+      "items": {
+        "schemas": {
+          "title": "One database, one schema per app.",
+          "text": "One instance to back up and restore instead of a database container per application, with roles that can only see their own schema."
+        },
+        "sso": {
+          "title": "Single sign-on everywhere.",
+          "text": "Applications either speak OIDC or are protected by forward authentication, so none needs its own password store."
+        },
+        "dns01": {
+          "title": "DNS-01 instead of port forwarding.",
+          "text": "Nothing is exposed to the internet, yet certificates are real and renew themselves."
+        },
+        "config": {
+          "title": "Configuration as code.",
+          "text": "Compose files, proxy rules, DNS entries and SSO blueprints are in Git and deploy from there."
+        },
+        "lock": {
+          "title": "Serialised deploys.",
+          "text": "A Raspberry Pi cannot build several images at once, so deploys of different repositories queue behind a lock."
+        }
+      }
+    },
+    "limits": {
+      "heading": "Limits",
+      "text": "Everything runs on one host and one disk, so there is no failover; backups are the safety net. The services are for personal use, and the setup demonstrates the architecture rather than production-scale operation."
+    },
+    "meta": {
+      "title": "Homelab | Alexander Hilberer",
+      "description": "A single Raspberry Pi running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL and a deployment pipeline, all as code."
+    }
   }
 }
