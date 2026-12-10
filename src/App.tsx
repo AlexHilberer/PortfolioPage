@@ -71,7 +71,7 @@ export function HomelabApp({ lang, i18n }: { lang: LangCode; i18n: i18n }) {
   useReveal();
   return (
     <I18nextProvider i18n={i18n}>
-      <Header lang={lang} linkBase={getLanguage(lang).path} langPaths={HOMELAB_PATHS} />
+      <Header lang={lang} linkBase={getLanguage(lang).path} langPaths={HOMELAB_PATHS} current="projects" />
       <main>
         <HomelabPage lang={lang} />
       </main>

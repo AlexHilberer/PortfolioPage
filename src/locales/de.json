@@ -193,7 +193,7 @@
       "forwardAuth": "Forward Auth",
       "oidc": "OIDC",
       "schemas": "Schema je App",
-      "automation": "Automatisierung",
+      "automation": "Job-Scheduling",
       "dns01": "DNS-01",
       "deploy": "deployt"
     },

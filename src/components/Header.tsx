@@ -7,10 +7,24 @@ import { LogoMark } from "./LogoMark";
 
 const LINKS = ["about", "work", "projects", "credentials", "contact"] as const;
 
-/** Highlights the nav entry of the section that is currently in the middle of the screen. */
-function useActiveSection(): string | null {
-  const [active, setActive] = useState<string | null>(null);
+/**
+ * Highlights the nav entry of the section that is currently in the middle of the screen.
+ * Sub-pages pass `fixed`: that entry stays active, except "contact" at the very end of the page.
+ */
+function useActiveSection(fixed: (typeof LINKS)[number] | null): string | null {
+  const [active, setActive] = useState<string | null>(fixed);
   useEffect(() => {
+    if (fixed) {
+      const update = () => {
+        const end =
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4 &&
+          document.getElementById("contact") !== null;
+        setActive(end ? "contact" : fixed);
+      };
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      return () => window.removeEventListener("scroll", update);
+    }
     if (!("IntersectionObserver" in window)) return;
     const elements = ["top", ...LINKS]
       .map((id) => document.getElementById(id))
@@ -42,23 +56,25 @@ function useActiveSection(): string | null {
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [fixed]);
   return active;
 }
 
 export function Header({
   lang,
   linkBase = "",
-  langPaths
+  langPaths,
+  current = null
 }: {
   lang: LangCode;
   linkBase?: string;
   langPaths?: Record<LangCode, string>;
+  current?: (typeof LINKS)[number] | null;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const active = useActiveSection();
+  const active = useActiveSection(current);
 
   useEffect(() => {
     document.body.classList.toggle("nav-menu-open", open);

@@ -70,7 +70,8 @@ section:not(.hero) > .container::after,
 
 /* legal pages: from the page heading's node down into the contact node
    (section.legal to outrank the general spine rule) */
-section.legal > .container {
+section.legal > .container,
+section.homelab > .container {
   /* keep the last paragraph's margin inside, so the line reaches the section end */
   display: flow-root;
 }
