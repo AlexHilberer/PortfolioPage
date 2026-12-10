@@ -139,7 +139,7 @@
       }
     },
     "homelab": {
-      "description": "Die Hardware hinter den meisten meiner anderen Projekte: ein einzelner Raspberry Pi, der DNS, einen Reverse Proxy mit echten Zertifikaten, Single Sign-on, eine gemeinsame PostgreSQL, einen Job-Scheduler und eine Deployment-Pipeline betreibt. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
+      "description": "Die Infrastruktur hinter den meisten meiner anderen Projekte: ein einzelner Server, der DNS, einen Reverse Proxy mit echten Zertifikaten, Single Sign-on, eine gemeinsame PostgreSQL, einen Job-Scheduler und eine Deployment-Pipeline betreibt. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
       "highlights": {
         "sso": "authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
         "database": "Eine PostgreSQL mit Schema und Rolle pro Anwendung, deklarative Migrationen und rotierende Backups.",
@@ -167,7 +167,7 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Raspberry Pi, der die Infrastruktur hinter vielen meiner Nebenprojekte betreibt: Namensauflösung, HTTPS mit echten Zertifikaten, Single Sign-on, eine gemeinsame Datenbank, geplante Jobs und eine Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
+    "intro": "Ein einzelner Server, der die Infrastruktur hinter vielen meiner Nebenprojekte betreibt: Namensauflösung, HTTPS mit echten Zertifikaten, Single Sign-on, eine gemeinsame Datenbank, geplante Jobs und eine Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
     "scope": "Es ist ein Referenzaufbau für einen einzelnen Host und keine hochverfügbare Plattform. Die gesamte Konfiguration liegt in Git; jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
     "diagram": {
       "label": "Architektur des Homelabs: Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
@@ -297,17 +297,13 @@
         },
         "lock": {
           "title": "Serialisierte Deploys.",
-          "text": "Ein Raspberry Pi kann nicht mehrere Images gleichzeitig bauen, deshalb reihen sich Deploys verschiedener Repositories hinter einem Lock ein."
+          "text": "Auf einem einzelnen Host sollen nicht mehrere Images gleichzeitig gebaut werden, deshalb reihen sich Deploys verschiedener Repositories hinter einem Lock ein."
         }
       }
     },
-    "limits": {
-      "heading": "Grenzen",
-      "text": "Alles läuft auf einem Host und einer Platte, es gibt also kein Failover; die Backups sind das Sicherheitsnetz. Die Dienste sind für den persönlichen Gebrauch, und der Aufbau zeigt die Architektur, keinen Betrieb im Produktionsmaßstab."
-    },
     "meta": {
       "title": "Homelab | Alexander Hilberer",
-      "description": "Ein einzelner Raspberry Pi mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL und Deployment-Pipeline, alles als Code."
+      "description": "Ein einzelner Server mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL und Deployment-Pipeline, alles als Code."
     }
   }
 }
