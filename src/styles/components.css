@@ -1175,7 +1175,12 @@ body.nav-menu-open::after {
   padding-top: clamp(48px, 7vw, 88px);
 }
 
+/* fixed height: the spine starts at the page heading below it (see layout.css) */
 .homelab__back {
+  display: flex;
+  width: fit-content;
+  height: 24px;
+  align-items: center;
   margin-bottom: 20px;
 }
 
@@ -1186,8 +1191,10 @@ body.nav-menu-open::after {
   font-size: 0.95rem;
 }
 
+/* z-index: the node sits above the spine line */
 .homelab__heading {
   position: relative;
+  z-index: 1;
   margin: 64px 0 16px;
   font-size: clamp(1.35rem, 2.4vw, 1.7rem);
   letter-spacing: -0.03em;
@@ -1204,7 +1211,13 @@ body.nav-menu-open::after {
   border-radius: 50%;
   background: var(--color-bg);
   box-shadow: 0 0 0 5px var(--color-bg), 0 0 12px rgba(69, 182, 168, 0.45);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
   content: "";
+}
+
+.js-spine .homelab__heading:not(.is-reached)::before {
+  border-color: #2f3d47;
+  box-shadow: 0 0 0 5px var(--color-bg);
 }
 
 .homelab__lead,

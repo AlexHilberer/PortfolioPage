@@ -38,12 +38,15 @@ export function useSpine() {
           length: Math.max(1, parseFloat(line.height || "1"))
         };
       });
-      nodes = Array.from(document.querySelectorAll(".section-heading, .work-step")).map((element) => {
+      nodes = Array.from(document.querySelectorAll(".section-heading, .homelab__heading, .work-step")).map((element) => {
         const box = element.getBoundingClientRect();
         // Top edge of the node: it lights up the moment the line touches it.
+        const fontSize = parseFloat(getComputedStyle(element).fontSize);
         const offset = element.classList.contains("section-heading")
-          ? parseFloat(getComputedStyle(element).fontSize) * 0.3
-          : 9;
+          ? fontSize * 0.3
+          : element.classList.contains("homelab__heading")
+            ? fontSize * 0.45
+            : 9;
         return { element, y: box.top + scroll + offset };
       });
 

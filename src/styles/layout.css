@@ -80,6 +80,13 @@ section.legal > .container::after {
   top: calc(clamp(1.55rem, 6.5vw, 2.8rem) * 0.3 + 11px);
 }
 
+/* homelab page: from the page heading's node down into the contact node */
+section.homelab > .container::before,
+section.homelab > .container::after {
+  /* 44px: the back link above the page heading */
+  top: calc(clamp(1.9rem, 3.4vw, 2.6rem) * 0.3 + 11px + 44px);
+}
+
 /* the footer (#contact) is the last node: the line ends there */
 .footer--spine > .container::before,
 .footer--spine > .container::after {
