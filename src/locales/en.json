@@ -184,7 +184,7 @@
       "db": "Database",
       "scheduler": "Scheduler",
       "runner": "Deploy runner",
-      "acme": "Certificate authority"
+      "acme": "Certificates"
     },
     "edges": {
       "lookup": "name lookup",

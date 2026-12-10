@@ -39,7 +39,7 @@ German is published at `/` and English at `/en/`. The language switcher consists
 ## Add content
 
 - **Project:** add an object to `src/data/projects.ts` (`id`, `title`, `link`, `environment` of `"onprem" | "selfbuilt" | "azure" | "gcp"`, three `highlights`, at most five `tech` tags, `order`, optional `featured` for one full-width flagship card), then add `projects.<id>.description` and `projects.<id>.highlights.<key>` to **every** locale file.
-- **Homelab page:** copy in `homelab.*` of the locale files, diagram and step data in `src/data/homelab.ts`; routes are `HOMELAB_PATHS` in `src/i18n/config.ts`.
+- **Homelab page:** copy in `homelab.*` of the locale files, diagram and step data in `src/data/homelab.ts` (each node has wide and portrait coordinates; CSS shows one layout); routes are `HOMELAB_PATHS` in `src/i18n/config.ts`.
 - **"Exploring" item:** add `{ id, icon, order }` to `src/data/exploring.ts` (`icon` must exist in `src/components/Icons.tsx`) and `about.exploring.<id>.{title,description}` to every locale file.
 - **Work / background text:** `work.*` in the locale files is plain text, so edit it there when your situation changes.
 - **Certification:** add a record to `src/data/certifications.ts` (see the `Certification` type). Certification names and codes are proper nouns and are not translated.

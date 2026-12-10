@@ -32,7 +32,7 @@ export const projects = [
     link: "https://github.com/AlexHilberer/CredPrepper",
     environment: "selfbuilt",
     highlights: ["import", "quality", "assistants"],
-    tech: ["Django", "React", "PostgreSQL", "MCP"],
+    tech: ["Django", "React", "PostgreSQL", "MCP", "Agentic Pipelining"],
     order: 4
   },
   {
@@ -41,7 +41,7 @@ export const projects = [
     link: "https://github.com/AlexHilberer/Expense-Tracker",
     environment: "selfbuilt",
     highlights: ["extraction", "checks", "matching"],
-    tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence"],
+    tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence", "Agentic Pipelining"],
     order: 5
   },
   {
