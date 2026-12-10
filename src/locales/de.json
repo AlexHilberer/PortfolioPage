@@ -184,10 +184,10 @@
       "db": "Datenbank",
       "scheduler": "Scheduler",
       "runner": "Deploy-Runner",
-      "acme": "Zertifizierungsstelle"
+      "acme": "Zertifikate"
     },
     "edges": {
-      "lookup": "Namensauflösung",
+      "lookup": "Auflösung",
       "https": "HTTPS",
       "route": "Routing",
       "forwardAuth": "Forward Auth",

@@ -122,7 +122,7 @@ for (const { code } of LANGUAGES) {
   expect(html.includes(`<html lang="${code}">`), `${file} has the wrong language`);
   expect(html.includes(`<link rel="canonical" href="${homelabUrl(code)}" />`), `${file} has the wrong canonical URL`);
   expect(!html.includes('content="noindex'), `${file} must be indexable`);
-  expect(html.includes("homelab-diagram") && html.includes("flow-steps"), `${file} is missing the diagram or the flows`);
+  expect(html.includes("homelab-diagram--wide") && html.includes("homelab-diagram--portrait") && html.includes("flow-steps"), `${file} is missing the diagram or the flows`);
   expect(html.includes("_acme-challenge"), `${file} is missing the DNS-01 certificate flow`);
   expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/ d="[^"]*"/g, "")), `${file} contains an IP address`);
   expect(!html.includes("<!--app-"), `${file} contains an unreplaced template placeholder`);
