@@ -627,6 +627,11 @@
   grid-column: 1;
 }
 
+/* grid items stretch by default: keep the environment badge as wide as its text */
+.project-entry--featured .project-entry__environment {
+  justify-self: start;
+}
+
 .project-entry--featured .project-entry__title {
   font-size: 1.8rem;
 }
