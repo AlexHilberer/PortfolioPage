@@ -139,7 +139,7 @@
       }
     },
     "homelab": {
-      "description": "The hardware behind most of my other projects: a single Raspberry Pi that runs DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
+      "description": "The infrastructure behind most of my other projects: a single server that runs DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
       "highlights": {
         "sso": "authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
         "database": "One PostgreSQL with a schema and role per application, declarative migrations and rotating backups.",
@@ -167,7 +167,7 @@
   "homelab": {
     "back": "Back to projects",
     "title": "Homelab",
-    "intro": "A single Raspberry Pi that runs the infrastructure behind many of my side projects: name resolution, HTTPS with real certificates, single sign-on, one shared database, scheduled jobs and a deployment pipeline. I built it to understand how these pieces fit together, and kept it small enough that I can explain every part.",
+    "intro": "A single server that runs the infrastructure behind many of my side projects: name resolution, HTTPS with real certificates, single sign-on, one shared database, scheduled jobs and a deployment pipeline. I built it to understand how these pieces fit together, and kept it small enough that I can explain every part.",
     "scope": "It is a reference setup for a single host, not a high-availability platform. All configuration lives in Git; each infrastructure component has its own public repository.",
     "diagram": {
       "label": "Architecture of the homelab: client, DNS, reverse proxy, applications, single sign-on, database, scheduler, deployment runner and certificate authority",
@@ -297,17 +297,13 @@
         },
         "lock": {
           "title": "Serialised deploys.",
-          "text": "A Raspberry Pi cannot build several images at once, so deploys of different repositories queue behind a lock."
+          "text": "A single host should not build several images at once, so deploys of different repositories queue behind a lock."
         }
       }
     },
-    "limits": {
-      "heading": "Limits",
-      "text": "Everything runs on one host and one disk, so there is no failover; backups are the safety net. The services are for personal use, and the setup demonstrates the architecture rather than production-scale operation."
-    },
     "meta": {
       "title": "Homelab | Alexander Hilberer",
-      "description": "A single Raspberry Pi running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL and a deployment pipeline, all as code."
+      "description": "A single server running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL and a deployment pipeline, all as code."
     }
   }
 }

@@ -89,9 +89,6 @@ export function HomelabPage({ lang }: { lang: LangCode }) {
             </li>
           ))}
         </ul>
-
-        <h2 className="homelab__heading">{t("homelab.limits.heading")}</h2>
-        <p className="homelab__lead">{t("homelab.limits.text")}</p>
       </div>
     </section>
   );
