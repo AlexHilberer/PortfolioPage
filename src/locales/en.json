@@ -141,7 +141,7 @@
     "homelab": {
       "description": "The infrastructure behind most of my other projects: a single server that runs DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
       "highlights": {
-        "sso": "authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
+        "sso": "Authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
         "database": "One PostgreSQL with a schema and role per application, declarative migrations and rotating backups.",
         "delivery": "A push to main deploys the matching service through a self-hosted GitHub Actions runner."
       }
