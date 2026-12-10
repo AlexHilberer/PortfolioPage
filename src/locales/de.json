@@ -193,7 +193,7 @@
       "forwardAuth": "Forward Auth",
       "oidc": "OIDC",
       "schemas": "Schema je App",
-      "backup": "Backup nachts",
+      "automation": "Automatisierung",
       "dns01": "DNS-01",
       "deploy": "deployt"
     },
@@ -204,7 +204,7 @@
       "proxy": "Der einzige Einstiegspunkt für Web-Verkehr. Ein Wildcard-Zertifikat deckt alle Dienste ab; ein Block pro Dienst routet nach Hostnamen, ausgewählte Dienste liegen hinter Forward Authentication.",
       "sso": "Ein Identity Provider für alle Anwendungen. Anwendungen, Richtlinien und Zugriffsgruppen sind als Blueprints deklariert, der Aufbau ist also aus dem Repository reproduzierbar, die Secrets bleiben außerhalb.",
       "db": "Eine einzelne PostgreSQL mit pgvector und TimescaleDB. Jede Anwendung erhält Schema und Rolle aus deklarativen SQL-Dateien und versionierten Migrationen; Backups rotieren, und die Wiederherstellung ist ein Skript.",
-      "scheduler": "Ein Cron-Scheduler mit Dashboard, der das nächtliche Datenbank-Backup und die Platzbereinigung ausführt. Sein Dashboard ist nur über Single Sign-on erreichbar.",
+      "scheduler": "Ein Cron-Scheduler mit Dashboard, der wiederkehrende Abläufe im gesamten Setup automatisiert, etwa Datenbank-Wartung und Aufräumarbeiten. Sein Dashboard ist nur über Single Sign-on erreichbar.",
       "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen bei jedem Push auf main. Deploys sind über einen Lock serialisiert, damit nie zwei Repositories gleichzeitig bauen."
     },
     "request": {

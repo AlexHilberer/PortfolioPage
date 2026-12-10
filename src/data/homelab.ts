@@ -11,7 +11,7 @@ export const homelabNodes: { id: HomelabNodeId; tech: string; x: number; y: numb
   { id: "sso", tech: "authentik", x: 630, y: 60, px: 70, py: 150, repo: "local-authentik" },
   { id: "apps", tech: "Docker Compose", x: 630, y: 230, px: 70, py: 260 },
   { id: "runner", tech: "GitHub Actions", x: 630, y: 400, px: 290, py: 370 },
-  { id: "scheduler", tech: "cronn", x: 900, y: 60, px: 70, py: 480, repo: "local-cronn" },
+  { id: "scheduler", tech: "cronn", x: 900, y: 60, px: 290, py: 480, repo: "local-cronn" },
   { id: "db", tech: "PostgreSQL", x: 900, y: 230, px: 70, py: 370, repo: "central_postgres" }
 ];
 
@@ -23,7 +23,8 @@ export const homelabEdges: { from: HomelabNodeId; to: HomelabNodeId; label: stri
   { from: "proxy", to: "sso", label: "forwardAuth" },
   { from: "apps", to: "sso", label: "oidc" },
   { from: "apps", to: "db", label: "schemas" },
-  { from: "scheduler", to: "db", label: "backup" },
+  { from: "scheduler", to: "db", label: "automation" },
+  { from: "scheduler", to: "apps", label: "automation" },
   { from: "proxy", to: "acme", label: "dns01" },
   { from: "runner", to: "apps", label: "deploy" }
 ];

@@ -67,6 +67,7 @@ export function LegalApp({ lang, i18n, page }: { lang: LangCode; i18n: i18n; pag
 /** Homelab detail page: site header and footer, language switch to the counterpart page. */
 export function HomelabApp({ lang, i18n }: { lang: LangCode; i18n: i18n }) {
   useUnderlines();
+  useSpine();
   useReveal();
   return (
     <I18nextProvider i18n={i18n}>
