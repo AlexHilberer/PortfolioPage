@@ -36,10 +36,14 @@ This repository is Alexander Hilberer's portfolio site. It is a React + TypeScri
 
 ### Projects
 
-Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` (`"onprem" | "azure" | "gcp"`, which must exist in `Icons.tsx` and in `projects.environments` in every locale), `highlights` (three keys), `tech` and `order`. Add `projects.<id>.description` and `projects.<id>.highlights.<key>` to every locale file. Projects are equal-weight entries: do not add project-specific markup or a featured flag.
+Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` (`"onprem" | "azure" | "gcp"`, which must exist in `Icons.tsx` and in `projects.environments` in every locale), `highlights` (three keys), `tech` and `order`. Add `projects.<id>.description` and `projects.<id>.highlights.<key>` to every locale file. Projects are equal-weight entries: do not add project-specific markup or a featured flag. A project may carry an optional `page` field; its card then links to an internal detail page instead of GitHub (currently only the homelab, see below).
 
 - Use at most five technology tags per project (the check enforces this). Pick the technologies that convey the main architectural decisions, not every dependency.
 - Describe personal projects as reference implementations or demonstrations where appropriate. Do not imply production scale, enterprise readiness, customer use or operational guarantees that the repository cannot demonstrate.
+
+### Homelab page
+
+The homelab has a detail page per language (`HOMELAB_PATHS` in `src/i18n/config.ts`: `/homelab/`, `/en/homelab/`), prerendered, indexed and listed in the sitemap. Copy lives under `homelab.*` in the locales; language-neutral data (diagram nodes, edges, step ids, repository names) is in `src/data/homelab.ts`. `src/components/HomelabPage.tsx` renders the page, `HomelabDiagram.tsx` the inline-SVG architecture diagram. Keep the diagram and text generic: no IP addresses, ports or internal host names (the check fails on IP addresses). Only the public infrastructure repositories are linked; the deploy runner repository stays private and unlinked.
 
 ### Exploring and Work
 

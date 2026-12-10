@@ -121,14 +121,31 @@
         "delivery": "Challenger-Modelle werden per Cross-Validation verglichen, jede Promotion-Entscheidung wird protokolliert."
       }
     },
-    "fabric-agentic-analytics": {
-      "description": "Ein Experiment darin, eine Microsoft-Fabric-Umgebung wie Software zu behandeln statt wie etwas, das man sich manuell zusammenklickt. Infrastruktur, Medallion-Pipeline, semantisches Modell und Power-BI-Reports werden über Terraform und fabric-cicd reproduzierbar bereitgestellt, mit einer optionalen KI-Schicht obendrauf.",
+    "certprepper": {
+      "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt: Übungs- und Probeprüfungen für Lernende und KI-gestützte Werkzeuge, die den Fragenbestand korrekt halten. Läuft aus einer Docker-Compose-Datei und wird mit Terraform in Azure ausgerollt.",
       "highlights": {
-        "infrastructure": "Terraform stellt die Azure-Basisinfrastruktur und den Fabric-Workspace bereit.",
-        "analytics": "Medallion-Pipeline, semantisches Modell und Power-BI-Report werden reproduzierbar veröffentlicht, ganz ohne manuelles Klicken.",
-        "integration": "Die lokale KI-Chat-Schicht und die Realtime-Erweiterung bleiben separate, optionale Module obendrauf."
+        "import": "Ein multimodales Modell liest PDF-Fragenkataloge; jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
+        "quality": "Fragen sind geprüft, markiert oder zurückgezogen, und ein Verifier-Agent gleicht sie mit der offiziellen Dokumentation ab.",
+        "assistants": "Ein MCP-Server lässt Assistenten wie Claude Frage für Frage üben, Prüfungen lassen sich als LaTeX-PDF exportieren."
       }
-    }
+    },
+    "expense-tracker": {
+      "description": "Eine selbst gehostete Einkaufshistorie aus Kassenbon-Fotos und PDFs. Jeder Bon wird Zeile für Zeile gelesen, rechnerisch geprüft und zu einem Ausgaben-Dashboard mit Preisverlauf pro Produkt verarbeitet, auf eigener Hardware und hinter Single Sign-on.",
+      "highlights": {
+        "extraction": "OCR-Zeilen oder die PDF-Textebene liest ein LLM mit striktem JSON-Schema, und jede Zeile behält den Bezug zu ihren Quellzeilen.",
+        "checks": "Summen, MwSt.-Beträge und Menge mal Einzelpreis werden geprüft; durchgefallene Bons werden ein zweites Mal gelesen und landen im Review.",
+        "matching": "Das LLM erkundet einen Kategoriebaum mit Werkzeugen, statt den ganzen Katalog zu erhalten, und bestätigte Zuordnungen werden zu Aliasen."
+      }
+    },
+    "homelab": {
+      "description": "Die Hardware hinter den meisten meiner anderen Projekte: ein einzelner Raspberry Pi, der DNS, einen Reverse Proxy mit echten Zertifikaten, Single Sign-on, eine gemeinsame PostgreSQL, einen Job-Scheduler und eine Deployment-Pipeline betreibt. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
+      "highlights": {
+        "sso": "authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
+        "database": "Eine PostgreSQL mit Schema und Rolle pro Anwendung, deklarative Migrationen und rotierende Backups.",
+        "delivery": "Ein Push auf main rollt den passenden Dienst über einen selbst gehosteten GitHub-Actions-Runner aus."
+      }
+    },
+    "detailsLabel": "Details ansehen"
   },
   "contact": {
     "heading": "Kontakt",
@@ -145,5 +162,151 @@
   "legal": {
     "impressum": "Impressum",
     "datenschutz": "Datenschutz"
+  },
+  "homelab": {
+    "back": "Zurück zu den Projekten",
+    "title": "Homelab",
+    "intro": "Ein einzelner Raspberry Pi, der die Infrastruktur hinter vielen meiner Nebenprojekte betreibt: Namensauflösung, HTTPS mit echten Zertifikaten, Single Sign-on, eine gemeinsame Datenbank, geplante Jobs und eine Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
+    "scope": "Es ist ein Referenzaufbau für einen einzelnen Host und keine hochverfügbare Plattform. Die gesamte Konfiguration liegt in Git; jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
+    "diagram": {
+      "label": "Architektur des Homelabs: Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
+      "heading": "Architektur",
+      "intro": "Die Pfeile zeigen, wer mit wem spricht. Bausteine mit öffentlichem Repository sind Links.",
+      "openRepo": "Repository öffnen"
+    },
+    "nodes": {
+      "client": "Client",
+      "dns": "DNS",
+      "proxy": "Reverse Proxy",
+      "sso": "Single Sign-on",
+      "apps": "Anwendungen",
+      "db": "Datenbank",
+      "scheduler": "Scheduler",
+      "runner": "Deploy-Runner",
+      "acme": "Zertifizierungsstelle"
+    },
+    "edges": {
+      "lookup": "Namensauflösung",
+      "https": "HTTPS",
+      "route": "Routing",
+      "forwardAuth": "Forward Auth",
+      "oidc": "OIDC",
+      "schemas": "Schema je App",
+      "backup": "Backup nachts",
+      "dns01": "DNS-01",
+      "deploy": "deployt"
+    },
+    "components": {
+      "heading": "Bausteine",
+      "notPublic": "Nicht veröffentlicht",
+      "dns": "Beantwortet die lokalen Namen der Domain aus einer Hosts-Datei und leitet alles andere an öffentliche Resolver weiter. Ein neuer Dienst ist eine Zeile, die ohne Neustart geladen wird.",
+      "proxy": "Der einzige Einstiegspunkt für Web-Verkehr. Ein Wildcard-Zertifikat deckt alle Dienste ab; ein Block pro Dienst routet nach Hostnamen, ausgewählte Dienste liegen hinter Forward Authentication.",
+      "sso": "Ein Identity Provider für alle Anwendungen. Anwendungen, Richtlinien und Zugriffsgruppen sind als Blueprints deklariert, der Aufbau ist also aus dem Repository reproduzierbar, die Secrets bleiben außerhalb.",
+      "db": "Eine einzelne PostgreSQL mit pgvector und TimescaleDB. Jede Anwendung erhält Schema und Rolle aus deklarativen SQL-Dateien und versionierten Migrationen; Backups rotieren, und die Wiederherstellung ist ein Skript.",
+      "scheduler": "Ein Cron-Scheduler mit Dashboard, der das nächtliche Datenbank-Backup und die Platzbereinigung ausführt. Sein Dashboard ist nur über Single Sign-on erreichbar.",
+      "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen bei jedem Push auf main. Deploys sind über einen Lock serialisiert, damit nie zwei Repositories gleichzeitig bauen."
+    },
+    "request": {
+      "heading": "So läuft eine Anfrage",
+      "steps": {
+        "lookup": {
+          "title": "Auflösen",
+          "text": "Der Client fragt den lokalen DNS-Server nach dem Dienstnamen und erhält die Adresse des Hosts."
+        },
+        "connect": {
+          "title": "Verbinden",
+          "text": "Der Client öffnet HTTPS zum Reverse Proxy, der das Wildcard-Zertifikat zeigt und den Dienst anhand des Hostnamens auswählt."
+        },
+        "authenticate": {
+          "title": "Anmelden",
+          "text": "Dienste ohne eigenes Login prüft der Proxy zuerst beim Single-Sign-on-Provider; die übrigen leiten per OIDC dorthin weiter."
+        },
+        "serve": {
+          "title": "Ausliefern",
+          "text": "Die Anfrage erreicht die Anwendung, die ihr eigenes Schema in der gemeinsamen Datenbank liest und schreibt."
+        }
+      }
+    },
+    "certs": {
+      "heading": "Zertifikate ohne offenen Port",
+      "intro": "Jeder Dienst ist per HTTPS mit einem Zertifikat erreichbar, dem Browser vertrauen, obwohl die Namen nur im Heimnetz auflösen. Der Reverse Proxy besorgt und erneuert das Zertifikat selbst mit der ACME-DNS-01-Challenge, ganz ohne manuelles Signieren.",
+      "steps": {
+        "delegate": {
+          "title": "Challenge-Namen delegieren",
+          "text": "Der DNS-Anbieter der Domain hat keine API. Ein einmaliger CNAME-Eintrag leitet den Namen _acme-challenge auf einen DuckDNS-Namen um, sodass die Challenge dort beantwortet werden kann, wo es eine API gibt."
+        },
+        "request": {
+          "title": "Wildcard-Zertifikat anfordern",
+          "text": "Beim Start bittet Caddy Let's Encrypt um ein Zertifikat, das alle Subdomains abdeckt."
+        },
+        "challenge": {
+          "title": "DNS-01-Challenge beantworten",
+          "text": "Let's Encrypt nennt ein Token. Caddy schreibt es über die DuckDNS-API mit einem Zugriffstoken als TXT-Eintrag bei DuckDNS."
+        },
+        "issue": {
+          "title": "Let's Encrypt prüft",
+          "text": "Let's Encrypt folgt dem CNAME, liest den TXT-Eintrag und stellt das Zertifikat aus. Der Host muss dafür nie aus dem Internet erreichbar sein."
+        },
+        "renew": {
+          "title": "Automatisch erneuern",
+          "text": "Caddy speichert das Zertifikat in einem Volume und wiederholt die Schritte vor Ablauf. Das Selbst-Signieren bedeutet keine Zertifikatswarnungen und keine manuelle Erneuerung."
+        }
+      },
+      "note": "Beteiligte Secrets sind nur das DuckDNS-Token und der ACME-Account-Schlüssel; beide bleiben in der git-ignorierten Umgebung und im Datenvolume des Proxys."
+    },
+    "deploy": {
+      "heading": "So läuft ein Deploy",
+      "steps": {
+        "push": {
+          "title": "Push",
+          "text": "Ein Commit auf main eines Dienst-Repositories startet dessen Workflow bei GitHub."
+        },
+        "pickup": {
+          "title": "Aufnehmen",
+          "text": "Der selbst gehostete Runner dieses Repositories auf dem Host übernimmt den Job."
+        },
+        "sync": {
+          "title": "Synchronisieren",
+          "text": "Der Checkout wird ins Dienstverzeichnis kopiert, die lokale Umgebungsdatei und die Daten bleiben erhalten."
+        },
+        "start": {
+          "title": "Starten",
+          "text": "docker compose up -d --build läuft unter einem gemeinsamen Lock, sodass immer nur ein Deploy gleichzeitig baut."
+        }
+      }
+    },
+    "decisions": {
+      "heading": "Entwurfsentscheidungen",
+      "items": {
+        "schemas": {
+          "title": "Eine Datenbank, ein Schema pro App.",
+          "text": "Eine Instanz zum Sichern und Wiederherstellen statt eines Datenbank-Containers pro Anwendung, mit Rollen, die nur ihr eigenes Schema sehen."
+        },
+        "sso": {
+          "title": "Single Sign-on überall.",
+          "text": "Anwendungen sprechen entweder OIDC oder sind per Forward Authentication geschützt, keine braucht einen eigenen Passwortspeicher."
+        },
+        "dns01": {
+          "title": "DNS-01 statt Port-Weiterleitung.",
+          "text": "Nichts ist aus dem Internet erreichbar, trotzdem sind die Zertifikate echt und erneuern sich selbst."
+        },
+        "config": {
+          "title": "Konfiguration als Code.",
+          "text": "Compose-Dateien, Proxy-Regeln, DNS-Einträge und SSO-Blueprints liegen in Git und werden von dort deployt."
+        },
+        "lock": {
+          "title": "Serialisierte Deploys.",
+          "text": "Ein Raspberry Pi kann nicht mehrere Images gleichzeitig bauen, deshalb reihen sich Deploys verschiedener Repositories hinter einem Lock ein."
+        }
+      }
+    },
+    "limits": {
+      "heading": "Grenzen",
+      "text": "Alles läuft auf einem Host und einer Platte, es gibt also kein Failover; die Backups sind das Sicherheitsnetz. Die Dienste sind für den persönlichen Gebrauch, und der Aufbau zeigt die Architektur, keinen Betrieb im Produktionsmaßstab."
+    },
+    "meta": {
+      "title": "Homelab | Alexander Hilberer",
+      "description": "Ein einzelner Raspberry Pi mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL und Deployment-Pipeline, alles als Code."
+    }
   }
 }

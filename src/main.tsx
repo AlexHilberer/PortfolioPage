@@ -6,9 +6,9 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/logo.css";
 import "./styles/intro.css";
-import { App, LegalApp, NotFoundApp } from "./App";
+import { App, HomelabApp, LegalApp, NotFoundApp } from "./App";
 import { createI18n } from "./i18n";
-import { LANGUAGES, LANG_STORAGE_KEY, isLangCode, langFromPath, getLanguage, legalPageFromPath } from "./i18n/config";
+import { LANGUAGES, LANG_STORAGE_KEY, isLangCode, langFromPath, getLanguage, isHomelabPath, legalPageFromPath } from "./i18n/config";
 
 const lang = langFromPath(window.location.pathname);
 
@@ -32,7 +32,15 @@ const container = document.getElementById("root")!;
 
 const legalPage = legalPageFromPath(window.location.pathname);
 
-if (legalPage) {
+if (isHomelabPath(window.location.pathname)) {
+  const app = (
+    <StrictMode>
+      <HomelabApp lang={lang} i18n={i18n} />
+    </StrictMode>
+  );
+  if (container.firstElementChild) hydrateRoot(container, app);
+  else createRoot(container).render(app);
+} else if (legalPage) {
   const app = (
     <StrictMode>
       <LegalApp lang={lang} i18n={i18n} page={legalPage} />

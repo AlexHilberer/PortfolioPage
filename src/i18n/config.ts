@@ -57,3 +57,15 @@ export function legalPageFromPath(pathname: string): LegalPage | null {
   }
   return null;
 }
+
+/** Homelab detail page per language (prerendered, indexed). */
+export const HOMELAB_PATHS = { de: "/homelab/", en: "/en/homelab/" } as const satisfies Record<LangCode, string>;
+
+export function isHomelabPath(pathname: string): boolean {
+  const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
+  return Object.values(HOMELAB_PATHS).includes(normalized as never);
+}
+
+export function homelabUrl(code: LangCode): string {
+  return SITE_URL + HOMELAB_PATHS[code];
+}

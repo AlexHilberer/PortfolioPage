@@ -1,7 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absoluteUrl } from "../src/i18n/config";
+import { HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absoluteUrl, homelabUrl } from "../src/i18n/config";
 import { locales } from "../src/i18n";
 import { exploring } from "../src/data/exploring";
 import { projects } from "../src/data/projects";
@@ -113,11 +113,30 @@ for (const [page, paths] of Object.entries(LEGAL_PATHS)) {
   }
 }
 
+// 5. Homelab pages.
+for (const { code } of LANGUAGES) {
+  const target = HOMELAB_PATHS[code];
+  const file = path.join("dist", target, "index.html");
+  const html = await readFile(path.join(rootDir, file), "utf8").catch(() => "");
+  expect(html !== "", `${file} is missing (homelab)`);
+  expect(html.includes(`<html lang="${code}">`), `${file} has the wrong language`);
+  expect(html.includes(`<link rel="canonical" href="${homelabUrl(code)}" />`), `${file} has the wrong canonical URL`);
+  expect(!html.includes('content="noindex'), `${file} must be indexable`);
+  expect(html.includes("homelab-diagram") && html.includes("flow-steps"), `${file} is missing the diagram or the flows`);
+  expect(html.includes("_acme-challenge"), `${file} is missing the DNS-01 certificate flow`);
+  expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/ d="[^"]*"/g, "")), `${file} contains an IP address`);
+  expect(!html.includes("<!--app-"), `${file} contains an unreplaced template placeholder`);
+  const home = await readFile(path.join(rootDir, "dist", LANGUAGES.find((l) => l.code === code)!.path, "index.html"), "utf8");
+  expect(home.includes(`href="${target}"`), `home page (${code}) has no link to ${target}`);
+  expect(!home.includes("Fabric Financial Analytics"), `home page (${code}) still shows the Fabric project`);
+}
+
 const sitemap = await readFile(path.join(rootDir, "dist/sitemap.xml"), "utf8");
 for (const { code } of LANGUAGES) {
   expect(sitemap.includes(absoluteUrl(code)), `sitemap.xml is missing ${absoluteUrl(code)}`);
 }
 expect(sitemap.includes(SITE_URL), "sitemap.xml has no site URL");
+for (const { code } of LANGUAGES) expect(sitemap.includes(homelabUrl(code)), `sitemap.xml is missing ${homelabUrl(code)}`);
 
 if (errors.length > 0) {
   console.error(errors.join("\n"));
