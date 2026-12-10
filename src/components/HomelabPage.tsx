@@ -5,7 +5,6 @@ import {
   homelabCertSteps,
   homelabComponents,
   homelabDecisions,
-  homelabDeploySteps,
   homelabNodes,
   homelabRequestSteps,
   repoUrl
@@ -28,7 +27,7 @@ function Steps({ group, steps }: { group: string; steps: readonly string[] }) {
   );
 }
 
-/** Detail page of the homelab project: diagram, components, request, certificate and deploy flows. */
+/** Detail page of the homelab project: diagram, components, request and certificate flows. */
 export function HomelabPage({ lang }: { lang: LangCode }) {
   const { t } = useTranslation();
   const tx = (key: string) => t(key as never) as string;
@@ -77,9 +76,6 @@ export function HomelabPage({ lang }: { lang: LangCode }) {
         <p className="homelab__lead">{t("homelab.certs.intro")}</p>
         <Steps group="certs" steps={homelabCertSteps} />
         <p className="homelab__note">{t("homelab.certs.note")}</p>
-
-        <h2 className="homelab__heading">{t("homelab.deploy.heading")}</h2>
-        <Steps group="deploy" steps={homelabDeploySteps} />
 
         <h2 className="homelab__heading">{t("homelab.decisions.heading")}</h2>
         <ul className="project-entry__highlights homelab__decisions">

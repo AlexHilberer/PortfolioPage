@@ -255,27 +255,6 @@
       },
       "note": "The only secrets involved are the DuckDNS token and the ACME account key; both stay in the git-ignored environment and the proxy's data volume."
     },
-    "deploy": {
-      "heading": "How a deploy flows",
-      "steps": {
-        "push": {
-          "title": "Push",
-          "text": "A commit to main of any service repository triggers its workflow on GitHub."
-        },
-        "pickup": {
-          "title": "Pick up",
-          "text": "The self-hosted runner of that repository, running on the host, takes the job."
-        },
-        "sync": {
-          "title": "Sync",
-          "text": "The checkout is copied to the service directory, keeping the local environment file and data."
-        },
-        "start": {
-          "title": "Start",
-          "text": "docker compose up -d --build runs under a shared lock, so only one deploy rebuilds at a time."
-        }
-      }
-    },
     "decisions": {
       "heading": "Design decisions",
       "items": {
@@ -294,10 +273,6 @@
         "config": {
           "title": "Configuration as code.",
           "text": "Compose files, proxy rules, DNS entries and SSO blueprints are in Git and deploy from there."
-        },
-        "lock": {
-          "title": "Serialised deploys.",
-          "text": "A single host should not build several images at once, so deploys of different repositories queue behind a lock."
         }
       }
     },
