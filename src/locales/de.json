@@ -94,6 +94,7 @@
     "linkLabel": "Repository öffnen",
     "environments": {
       "onprem": "Self-hosted",
+      "selfbuilt": "Eigenentwicklung",
       "azure": "Azure",
       "gcp": "Google Cloud"
     },
@@ -122,7 +123,7 @@
       }
     },
     "certprepper": {
-      "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt: Übungs- und Probeprüfungen für Lernende und KI-gestützte Werkzeuge, die den Fragenbestand korrekt halten. Läuft aus einer Docker-Compose-Datei und wird mit Terraform in Azure ausgerollt.",
+      "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt: Übungs- und Probeprüfungen für Lernende und KI-gestützte Werkzeuge, die den Fragenbestand korrekt halten. Läuft selbst gehostet auf eigener Hardware hinter Single Sign-on.",
       "highlights": {
         "import": "Ein multimodales Modell liest PDF-Fragenkataloge; jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
         "quality": "Fragen sind geprüft, markiert oder zurückgezogen, und ein Verifier-Agent gleicht sie mit der offiziellen Dokumentation ab.",

@@ -36,7 +36,7 @@ This repository is Alexander Hilberer's portfolio site. It is a React + TypeScri
 
 ### Projects
 
-Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` (`"onprem" | "azure" | "gcp"`, which must exist in `Icons.tsx` and in `projects.environments` in every locale), `highlights` (three keys), `tech` and `order`. Add `projects.<id>.description` and `projects.<id>.highlights.<key>` to every locale file. Projects are equal-weight entries: do not add project-specific markup or a featured flag. A project may carry an optional `page` field; its card then links to an internal detail page instead of GitHub (currently only the homelab, see below).
+Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` (`"onprem" | "selfbuilt" | "azure" | "gcp"`, which must exist in `Icons.tsx` and in `projects.environments` in every locale), `highlights` (three keys), `tech` and `order`. Add `projects.<id>.description` and `projects.<id>.highlights.<key>` to every locale file. Projects are equal-weight entries: do not add project-specific markup. The one exception is the optional `featured` flag, which makes a card span the full grid row (use it for a single project and give it `order: 0`). A project may carry an optional `page` field; its card then links to an internal detail page instead of GitHub (currently only the homelab, see below).
 
 - Use at most five technology tags per project (the check enforces this). Pick the technologies that convey the main architectural decisions, not every dependency.
 - Describe personal projects as reference implementations or demonstrations where appropriate. Do not imply production scale, enterprise readiness, customer use or operational guarantees that the repository cannot demonstrate.

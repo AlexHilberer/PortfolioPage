@@ -611,6 +611,65 @@
   margin-top: auto;
 }
 
+/* flagship: full row, text left and highlights right */
+.project-entry--featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  column-gap: 56px;
+  align-content: start;
+  padding: 40px 44px;
+  border-color: var(--color-accent-line);
+  background: linear-gradient(135deg, var(--color-accent-soft), var(--color-bg-elevated) 55%);
+}
+
+.project-entry--featured > * {
+  grid-column: 1;
+}
+
+.project-entry--featured .project-entry__title {
+  font-size: 1.8rem;
+}
+
+.project-entry--featured .project-entry__description {
+  font-size: 1.02rem;
+}
+
+.project-entry--featured .project-entry__highlights {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  align-self: center;
+  gap: 16px;
+  margin: 0;
+  padding-left: 40px;
+  border-left: 1px solid var(--color-accent-line);
+}
+
+.project-entry--featured .project-entry__highlights li {
+  font-size: 0.97rem;
+}
+
+.project-entry--featured .tag-list {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .project-entry--featured {
+    display: flex;
+    padding: 28px;
+  }
+
+  .project-entry--featured .project-entry__highlights {
+    padding-left: 0;
+    border-left: 0;
+    margin: 4px 0 20px;
+  }
+
+  .project-entry--featured .project-entry__title {
+    font-size: 1.4rem;
+  }
+}
+
 /* ===================== Shared bits ===================== */
 .issuer-icon {
   display: inline-flex;
