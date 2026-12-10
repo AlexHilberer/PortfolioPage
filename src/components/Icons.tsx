@@ -9,7 +9,7 @@ const stroke = {
   strokeLinejoin: "round"
 } as const;
 
-export type IconName = "azure" | "gcp" | "onprem" | "calendar" | "dataplatforms" | "aisystems" | "mlops" | "cloud";
+export type IconName = "azure" | "gcp" | "onprem" | "selfbuilt" | "calendar" | "dataplatforms" | "aisystems" | "mlops" | "cloud";
 
 const ICONS: Record<IconName, ReactElement> = {
   azure: (
@@ -28,6 +28,13 @@ const ICONS: Record<IconName, ReactElement> = {
       <rect x="3" y="4" width="18" height="4.5" rx="1" />
       <rect x="3" y="10" width="18" height="4.5" rx="1" />
       <rect x="3" y="16" width="18" height="4.5" rx="1" />
+    </svg>
+  ),
+  selfbuilt: (
+    <svg {...common} {...stroke}>
+      <path d="m8 7-5 5 5 5" />
+      <path d="m16 7 5 5-5 5" />
+      <path d="m14 4-4 16" />
     </svg>
   ),
   dataplatforms: (

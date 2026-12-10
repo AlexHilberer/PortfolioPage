@@ -149,7 +149,7 @@ export function Projects({ lang }: { lang: LangCode }) {
         <p className="section-intro">{t("projects.intro")}</p>
         <div className="projects-grid">
           {[...projects].sort(byOrder).map((project) => (
-            <article className="project-entry" key={project.id}>
+            <article className={"featured" in project ? "project-entry project-entry--featured" : "project-entry"} key={project.id}>
               <span className="project-entry__environment">
                 <IssuerIcon name={project.environment} />
                 <span>{t(`projects.environments.${project.environment}`)}</span>

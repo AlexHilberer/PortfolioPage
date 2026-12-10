@@ -94,6 +94,7 @@
     "linkLabel": "Open repository",
     "environments": {
       "onprem": "Self-hosted",
+      "selfbuilt": "Self-developed",
       "azure": "Azure",
       "gcp": "Google Cloud"
     },
@@ -122,7 +123,7 @@
       }
     },
     "certprepper": {
-      "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question: practice and timed mock exams for learners, and AI-assisted tooling that keeps the question bank correct. It runs from one Docker Compose file and deploys to Azure with Terraform.",
+      "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question: practice and timed mock exams for learners, and AI-assisted tooling that keeps the question bank correct. It runs self-hosted on my own hardware behind single sign-on.",
       "highlights": {
         "import": "A multimodal model reads PDF exam dumps; every candidate is validated and compared with existing questions by meaning before a human reviews it.",
         "quality": "Questions are verified, flagged or retired, and a verifier agent checks them against official documentation.",

@@ -30,18 +30,18 @@ export const projects = [
     id: "certprepper",
     title: "CertPrepper",
     link: "https://github.com/AlexHilberer/CredPrepper",
-    environment: "azure",
+    environment: "selfbuilt",
     highlights: ["import", "quality", "assistants"],
-    tech: ["Django", "React", "PostgreSQL", "MCP", "Terraform"],
+    tech: ["Django", "React", "PostgreSQL", "MCP"],
     order: 4
   },
   {
     id: "expense-tracker",
     title: "Expense Tracker",
     link: "https://github.com/AlexHilberer/Expense-Tracker",
-    environment: "onprem",
+    environment: "selfbuilt",
     highlights: ["extraction", "checks", "matching"],
-    tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence", "OpenID Connect"],
+    tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence"],
     order: 5
   },
   {
@@ -49,9 +49,10 @@ export const projects = [
     title: "Homelab",
     link: "https://github.com/AlexHilberer",
     page: "homelab",
+    featured: true,
     environment: "onprem",
     highlights: ["sso", "database", "delivery"],
-    tech: ["Docker Compose", "Caddy", "authentik", "PostgreSQL", "GitHub Actions"],
-    order: 6
+    tech: ["Caddy", "authentik", "PostgreSQL", "CoreDNS", "Raspberry Pi"],
+    order: 0
   }
 ] as const;
