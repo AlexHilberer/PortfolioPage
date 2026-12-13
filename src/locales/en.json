@@ -111,7 +111,7 @@
       "highlights": {
         "access": "LDAP, Authentik OIDC/OAuth and a dedicated Cube MCP gateway handle who gets in.",
         "governance": "MCP queries carry the signed-in identity, with role-based PII masking enforced on that path.",
-        "tools": "Agent queries and dashboard access stay deliberately separate; the dashboard runs on its own service identity."
+        "tools": "Agent queries and dashboard access stay deliberately separate, and the dashboard runs on its own service identity."
       }
     },
     "onprem-mlops": {
@@ -125,7 +125,7 @@
     "certprepper": {
       "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question, with practice and timed mock exams for learners and AI-assisted tooling that keeps the question bank correct. It runs self-hosted on my own hardware behind single sign-on.",
       "highlights": {
-        "import": "A multimodal model reads PDF exam dumps; every candidate is validated and compared with existing questions by meaning before a human reviews it.",
+        "import": "A multimodal model reads PDF exam dumps, and every candidate is validated and compared with existing questions by meaning before a human reviews it.",
         "quality": "Questions are verified, flagged or retired, and a verifier agent checks them against official documentation.",
         "assistants": "An MCP server lets assistants such as Claude practise one question at a time, and exams export as LaTeX PDFs."
       }
@@ -134,7 +134,7 @@
       "description": "A self-hosted purchase history built from receipt photos and PDFs. Every receipt is read line by line, checked for arithmetic consistency and turned into a spending dashboard with price history per product, running on my own hardware behind single sign-on.",
       "highlights": {
         "extraction": "OCR rows or the PDF text layer are read by an LLM with a strict JSON schema, and every line keeps a reference to its source rows.",
-        "checks": "Sums, VAT totals and quantity times price are verified; receipts that fail get a second reading and a review step.",
+        "checks": "Sums, VAT totals and quantity times price are verified, and receipts that fail get a second reading and a review step.",
         "matching": "The LLM explores a category tree with tools instead of receiving the whole catalog, and confirmed matches become aliases."
       }
     },
@@ -167,8 +167,7 @@
   "homelab": {
     "back": "Back to projects",
     "title": "Homelab",
-    "intro": "A single server that runs the infrastructure behind some of my side projects, from name resolution and HTTPS with real certificates to single sign-on, one shared database, scheduled jobs and a deployment pipeline. I built it to understand how these pieces fit together, and kept it small enough that I can explain every part.",
-    "scope": "It is a reference setup for a single host, not a high-availability platform. All configuration lives in Git; each infrastructure component has its own public repository.",
+    "intro": "A single server that runs the infrastructure behind some of my side projects, from name resolution and HTTPS with real certificates to single sign-on, one shared database, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own public repository.",
     "diagram": {
       "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, scheduler, deployment runner and certificate authority",
       "heading": "Architecture",
@@ -200,75 +199,27 @@
     "components": {
       "heading": "Components",
       "notPublic": "Not published",
-      "dns": "Answers the local names of the domain from a hosts file and forwards everything else to public resolvers. Adding a service is one line, reloaded without a restart.",
-      "proxy": "The only entry point for web traffic. One wildcard certificate covers every service; a block per service routes by host name, and selected services sit behind forward authentication.",
-      "sso": "One identity provider for every application. Applications, policies and access groups are declared as blueprints, so the setup is reproducible from the repository and secrets stay outside it.",
-      "db": "A single PostgreSQL with pgvector and TimescaleDB. Every application gets its own schema and role from declarative SQL files and versioned migrations; backups rotate and restore is a script.",
-      "scheduler": "A cron scheduler with a dashboard that automates recurring tasks across the whole setup, such as database maintenance and cleanup. Its dashboard is only reachable through single sign-on.",
-      "runner": "Self-hosted GitHub Actions runners, one per repository, deploy on every push to main. Deploys are serialised with a lock so two repositories never rebuild at the same time."
-    },
-    "request": {
-      "heading": "How a request flows",
-      "steps": {
-        "lookup": {
-          "title": "Resolve",
-          "text": "The client asks the local DNS server for a service name and gets the address of the host."
-        },
-        "connect": {
-          "title": "Connect",
-          "text": "The client opens HTTPS to the reverse proxy, which presents the wildcard certificate and picks the service by host name."
-        },
-        "authenticate": {
-          "title": "Authenticate",
-          "text": "Services without their own login are checked by the proxy against the single sign-on provider first; the others redirect to it with OIDC."
-        },
-        "serve": {
-          "title": "Serve",
-          "text": "The request reaches the application, which reads and writes its own schema in the shared database."
-        }
-      }
+      "dns": "Resolves the local names of the domain from a hosts file and forwards everything else to public resolvers.",
+      "proxy": "The single entry point for web traffic, with one wildcard certificate and a block per service, and selected services behind forward authentication.",
+      "sso": "One identity provider for all applications, with applications, policies and groups declared as blueprints.",
+      "db": "One PostgreSQL with pgvector and TimescaleDB. Each application gets its own schema and role from declarative SQL files and versioned migrations, and backups rotate.",
+      "scheduler": "A cron scheduler with a dashboard behind single sign-on that automates recurring tasks across the setup.",
+      "runner": "Self-hosted GitHub Actions runners, one per repository, deploy every push to main, with a lock so only one rebuild runs at a time."
     },
     "certs": {
       "heading": "Certificates without opening a port",
-      "intro": "Every service is reachable over HTTPS with a certificate browsers trust, although the names only resolve inside the home network. The reverse proxy gets and renews the certificate itself with the ACME DNS-01 challenge, no manual signing involved.",
-      "steps": {
-        "delegate": {
-          "title": "Delegate the challenge name",
-          "text": "The domain's DNS provider has no API. A one-time CNAME record sends the name _acme-challenge to a DuckDNS name, so the challenge can be answered somewhere that has one."
-        },
-        "request": {
-          "title": "Request a wildcard certificate",
-          "text": "On start, Caddy asks Let's Encrypt for one certificate that covers every subdomain."
-        },
-        "challenge": {
-          "title": "Answer the DNS-01 challenge",
-          "text": "Let's Encrypt names a token. Caddy writes it as a TXT record at DuckDNS through its API, using a DuckDNS access token."
-        },
-        "issue": {
-          "title": "Let's Encrypt validates",
-          "text": "Let's Encrypt follows the CNAME, reads the TXT record and issues the certificate. At no point does the host have to be reachable from the internet."
-        },
-        "renew": {
-          "title": "Renew automatically",
-          "text": "Caddy stores the certificate in a volume and repeats the steps before it expires. Self-service signing means no certificate warnings and no manual renewal."
-        }
-      },
-      "note": "The only secrets involved are the DuckDNS token and the ACME account key; both stay in the git-ignored environment and the proxy's data volume."
+      "text": "The domain's DNS provider has no API, so a one-time CNAME record points _acme-challenge at a DuckDNS name. Caddy answers the DNS-01 challenge there through the DuckDNS API, and Let's Encrypt issues a wildcard certificate that renews itself, so nothing is reachable from the internet and the certificates are still real."
     },
     "decisions": {
       "heading": "Design decisions",
       "items": {
         "schemas": {
           "title": "One database, one schema per app.",
-          "text": "One instance to back up and restore instead of a database container per application, with roles that can only see their own schema."
+          "text": "One instance to back up and restore instead of a database container per application."
         },
         "sso": {
           "title": "Single sign-on everywhere.",
           "text": "Applications either speak OIDC or are protected by forward authentication, so none needs its own password store."
-        },
-        "dns01": {
-          "title": "DNS-01 instead of port forwarding.",
-          "text": "Nothing is exposed to the internet, yet certificates are real and renew themselves."
         },
         "config": {
           "title": "Configuration as code.",

@@ -125,7 +125,7 @@
     "certprepper": {
       "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt, mit Übungs- und Probeprüfungen für Lernende und KI-gestützten Werkzeugen, die den Fragenbestand korrekt halten. Läuft selbst gehostet auf eigener Hardware hinter Single Sign-on.",
       "highlights": {
-        "import": "Ein multimodales Modell liest PDF-Fragenkataloge; jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
+        "import": "Ein multimodales Modell liest PDF-Fragenkataloge, und jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
         "quality": "Fragen sind geprüft, markiert oder zurückgezogen, und ein Verifier-Agent gleicht sie mit der offiziellen Dokumentation ab.",
         "assistants": "Ein MCP-Server lässt Assistenten wie Claude Frage für Frage üben, Prüfungen lassen sich als LaTeX-PDF exportieren."
       }
@@ -134,7 +134,7 @@
       "description": "Eine selbst gehostete Einkaufshistorie aus Kassenbon-Fotos und PDFs. Jeder Bon wird Zeile für Zeile gelesen, rechnerisch geprüft und zu einem Ausgaben-Dashboard mit Preisverlauf pro Produkt verarbeitet, auf eigener Hardware und hinter Single Sign-on.",
       "highlights": {
         "extraction": "OCR-Zeilen oder die PDF-Textebene liest ein LLM mit striktem JSON-Schema, und jede Zeile behält den Bezug zu ihren Quellzeilen.",
-        "checks": "Summen, MwSt.-Beträge und Menge mal Einzelpreis werden geprüft; durchgefallene Bons werden ein zweites Mal gelesen und landen im Review.",
+        "checks": "Summen, MwSt.-Beträge und Menge mal Einzelpreis werden geprüft, und durchgefallene Bons werden ein zweites Mal gelesen und landen im Review.",
         "matching": "Das LLM erkundet einen Kategoriebaum mit Werkzeugen, statt den ganzen Katalog zu erhalten, und bestätigte Zuordnungen werden zu Aliasen."
       }
     },
@@ -167,8 +167,7 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu geplanten Jobs und einer Deployment-Pipeline. Ich habe ihn gebaut, um zu verstehen, wie diese Bausteine zusammenspielen, und klein genug gehalten, dass ich jeden Teil erklären kann.",
-    "scope": "Es ist ein Referenzaufbau für einen einzelnen Host und keine hochverfügbare Plattform. Die gesamte Konfiguration liegt in Git; jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
+    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu geplanten Jobs und einer Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
     "diagram": {
       "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
@@ -200,75 +199,27 @@
     "components": {
       "heading": "Bausteine",
       "notPublic": "Nicht veröffentlicht",
-      "dns": "Beantwortet die lokalen Namen der Domain aus einer Hosts-Datei und leitet alles andere an öffentliche Resolver weiter. Ein neuer Dienst ist eine Zeile, die ohne Neustart geladen wird.",
-      "proxy": "Der einzige Einstiegspunkt für Web-Verkehr. Ein Wildcard-Zertifikat deckt alle Dienste ab; ein Block pro Dienst routet nach Hostnamen, ausgewählte Dienste liegen hinter Forward Authentication.",
-      "sso": "Ein Identity Provider für alle Anwendungen. Anwendungen, Richtlinien und Zugriffsgruppen sind als Blueprints deklariert, der Aufbau ist also aus dem Repository reproduzierbar, die Secrets bleiben außerhalb.",
-      "db": "Eine einzelne PostgreSQL mit pgvector und TimescaleDB. Jede Anwendung erhält Schema und Rolle aus deklarativen SQL-Dateien und versionierten Migrationen; Backups rotieren, und die Wiederherstellung ist ein Skript.",
-      "scheduler": "Ein Cron-Scheduler mit Dashboard, der wiederkehrende Abläufe im gesamten Setup automatisiert, etwa Datenbank-Wartung und Aufräumarbeiten. Sein Dashboard ist nur über Single Sign-on erreichbar.",
-      "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen bei jedem Push auf main. Deploys sind über einen Lock serialisiert, damit nie zwei Repositories gleichzeitig bauen."
-    },
-    "request": {
-      "heading": "So läuft eine Anfrage",
-      "steps": {
-        "lookup": {
-          "title": "Auflösen",
-          "text": "Der Client fragt den lokalen DNS-Server nach dem Dienstnamen und erhält die Adresse des Hosts."
-        },
-        "connect": {
-          "title": "Verbinden",
-          "text": "Der Client öffnet HTTPS zum Reverse Proxy, der das Wildcard-Zertifikat zeigt und den Dienst anhand des Hostnamens auswählt."
-        },
-        "authenticate": {
-          "title": "Anmelden",
-          "text": "Dienste ohne eigenes Login prüft der Proxy zuerst beim Single-Sign-on-Provider; die übrigen leiten per OIDC dorthin weiter."
-        },
-        "serve": {
-          "title": "Ausliefern",
-          "text": "Die Anfrage erreicht die Anwendung, die ihr eigenes Schema in der gemeinsamen Datenbank liest und schreibt."
-        }
-      }
+      "dns": "Beantwortet die lokalen Namen der Domain aus einer Hosts-Datei und leitet alles andere an öffentliche Resolver weiter.",
+      "proxy": "Der einzige Einstiegspunkt für Web-Verkehr, mit einem Wildcard-Zertifikat und einem Block pro Dienst, wobei ausgewählte Dienste hinter Forward Authentication liegen.",
+      "sso": "Ein Identity Provider für alle Anwendungen, mit Anwendungen, Richtlinien und Zugriffsgruppen als Blueprints.",
+      "db": "Eine PostgreSQL mit pgvector und TimescaleDB. Jede Anwendung erhält ihr eigenes Schema und ihre eigene Rolle aus deklarativen SQL-Dateien und versionierten Migrationen, und Backups rotieren.",
+      "scheduler": "Ein Cron-Scheduler mit Dashboard hinter Single Sign-on, der wiederkehrende Abläufe im gesamten Setup automatisiert.",
+      "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft."
     },
     "certs": {
       "heading": "Zertifikate ohne offenen Port",
-      "intro": "Jeder Dienst ist per HTTPS mit einem Zertifikat erreichbar, dem Browser vertrauen, obwohl die Namen nur im Heimnetz auflösen. Der Reverse Proxy besorgt und erneuert das Zertifikat selbst mit der ACME-DNS-01-Challenge, ganz ohne manuelles Signieren.",
-      "steps": {
-        "delegate": {
-          "title": "Challenge-Namen delegieren",
-          "text": "Der DNS-Anbieter der Domain hat keine API. Ein einmaliger CNAME-Eintrag leitet den Namen _acme-challenge auf einen DuckDNS-Namen um, sodass die Challenge dort beantwortet werden kann, wo es eine API gibt."
-        },
-        "request": {
-          "title": "Wildcard-Zertifikat anfordern",
-          "text": "Beim Start bittet Caddy Let's Encrypt um ein Zertifikat, das alle Subdomains abdeckt."
-        },
-        "challenge": {
-          "title": "DNS-01-Challenge beantworten",
-          "text": "Let's Encrypt nennt ein Token. Caddy schreibt es über die DuckDNS-API mit einem Zugriffstoken als TXT-Eintrag bei DuckDNS."
-        },
-        "issue": {
-          "title": "Let's Encrypt prüft",
-          "text": "Let's Encrypt folgt dem CNAME, liest den TXT-Eintrag und stellt das Zertifikat aus. Der Host muss dafür nie aus dem Internet erreichbar sein."
-        },
-        "renew": {
-          "title": "Automatisch erneuern",
-          "text": "Caddy speichert das Zertifikat in einem Volume und wiederholt die Schritte vor Ablauf. Das Selbst-Signieren bedeutet keine Zertifikatswarnungen und keine manuelle Erneuerung."
-        }
-      },
-      "note": "Beteiligte Secrets sind nur das DuckDNS-Token und der ACME-Account-Schlüssel; beide bleiben in der git-ignorierten Umgebung und im Datenvolume des Proxys."
+      "text": "Der DNS-Anbieter der Domain hat keine API, deshalb leitet ein einmaliger CNAME-Eintrag _acme-challenge auf einen DuckDNS-Namen um. Caddy beantwortet dort die DNS-01-Challenge über die DuckDNS-API, und Let's Encrypt stellt ein Wildcard-Zertifikat aus, das sich automatisch erneuert. So bleibt das Heimnetz aus dem Internet unerreichbar, und die Zertifikate sind trotzdem echt."
     },
     "decisions": {
       "heading": "Entwurfsentscheidungen",
       "items": {
         "schemas": {
           "title": "Eine Datenbank, ein Schema pro App.",
-          "text": "Eine Instanz zum Sichern und Wiederherstellen statt eines Datenbank-Containers pro Anwendung, mit Rollen, die nur ihr eigenes Schema sehen."
+          "text": "Eine Instanz zum Sichern und Wiederherstellen statt eines Datenbank-Containers pro Anwendung."
         },
         "sso": {
           "title": "Single Sign-on überall.",
           "text": "Anwendungen sprechen entweder OIDC oder sind per Forward Authentication geschützt, keine braucht einen eigenen Passwortspeicher."
-        },
-        "dns01": {
-          "title": "DNS-01 statt Port-Weiterleitung.",
-          "text": "Nichts ist aus dem Internet erreichbar, trotzdem sind die Zertifikate echt und erneuern sich selbst."
         },
         "config": {
           "title": "Konfiguration als Code.",

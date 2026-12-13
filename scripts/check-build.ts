@@ -6,6 +6,7 @@ import { locales } from "../src/i18n";
 import { exploring } from "../src/data/exploring";
 import { projects } from "../src/data/projects";
 import { profile } from "../src/data/profile";
+import { legalContent } from "../src/content/legal";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors: string[] = [];
@@ -47,6 +48,12 @@ for (const { code } of LANGUAGES) {
 for (const project of projects) {
   expect(project.tech.length <= 5, `Project "${project.id}" has more than five technology tags.`);
 }
+
+// No semicolons in any visible text: sentences continue instead.
+for (const { code } of LANGUAGES) {
+  expect(!JSON.stringify(locales[code]).includes(";"), `locales/${code}.json contains a semicolon`);
+}
+expect(!JSON.stringify(legalContent).includes(";"), "legal texts contain a semicolon");
 
 // 2. Prerendered pages.
 for (const { code, path: urlPath } of LANGUAGES) {
@@ -122,7 +129,7 @@ for (const { code } of LANGUAGES) {
   expect(html.includes(`<html lang="${code}">`), `${file} has the wrong language`);
   expect(html.includes(`<link rel="canonical" href="${homelabUrl(code)}" />`), `${file} has the wrong canonical URL`);
   expect(!html.includes('content="noindex'), `${file} must be indexable`);
-  expect(html.includes("homelab-diagram--wide") && html.includes("homelab-diagram--portrait") && html.includes("flow-steps"), `${file} is missing the diagram or the flows`);
+  expect(html.includes("homelab-diagram--wide") && html.includes("homelab-diagram--portrait"), `${file} is missing the diagram`);
   expect(html.includes("_acme-challenge"), `${file} is missing the DNS-01 certificate flow`);
   expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/ d="[^"]*"/g, "")), `${file} contains an IP address`);
   expect(!html.includes("<!--app-"), `${file} contains an unreplaced template placeholder`);

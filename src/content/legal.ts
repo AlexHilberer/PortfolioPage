@@ -64,7 +64,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
           heading: "Keine Cookies, kein Tracking",
           paragraphs: [
             [
-              "Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Schriftarten werden von dieser Website selbst ausgeliefert; es werden keine externen Schriften, Skripte oder Inhalte von Drittanbietern geladen."
+              "Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Schriftarten werden von dieser Website selbst ausgeliefert, und es werden keine externen Schriften, Skripte oder Inhalte von Drittanbietern geladen."
             ]
           ]
         },
@@ -148,7 +148,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
               "This website is a static site served by GitHub Pages, a service of GitHub, Inc., USA. When you visit it, GitHub processes technically necessary data, in particular your IP address, the date and time of the request and information about your browser and operating system, to deliver the site and keep it secure."
             ],
             [
-              "The legal basis is Art. 6(1)(f) GDPR; my legitimate interest is a secure and reliable website. Data may be transferred to the USA. How GitHub safeguards such transfers, for example through the EU-US Data Privacy Framework or EU standard contractual clauses, is described in the ",
+              "The legal basis is Art. 6(1)(f) GDPR, and my legitimate interest is a secure and reliable website. Data may be transferred to the USA. How GitHub safeguards such transfers, for example through the EU-US Data Privacy Framework or EU standard contractual clauses, is described in the ",
               githubPrivacy,
               "."
             ],
@@ -159,7 +159,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
           heading: "No cookies, no tracking",
           paragraphs: [
             [
-              "This website sets no cookies and uses no analytics or tracking services. Fonts are served by this website itself; no external fonts, scripts or third-party content are loaded."
+              "This website sets no cookies and uses no analytics or tracking services. Fonts are served by this website itself, and no external fonts, scripts or third-party content are loaded."
             ]
           ]
         },
