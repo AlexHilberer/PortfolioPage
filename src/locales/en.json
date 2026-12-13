@@ -206,9 +206,52 @@
       "scheduler": "A cron scheduler with a dashboard behind single sign-on that automates recurring tasks across the setup.",
       "runner": "Self-hosted GitHub Actions runners, one per repository, deploy every push to main, with a lock so only one rebuild runs at a time."
     },
+    "request": {
+      "heading": "How a request flows",
+      "steps": {
+        "lookup": {
+          "title": "Resolve",
+          "text": "The local DNS server returns the address of the host."
+        },
+        "connect": {
+          "title": "Connect",
+          "text": "HTTPS to the reverse proxy, which picks the service by host name."
+        },
+        "authenticate": {
+          "title": "Authenticate",
+          "text": "The proxy asks the single sign-on provider first, or the application redirects to it with OIDC."
+        },
+        "serve": {
+          "title": "Serve",
+          "text": "The application reads and writes its own schema in the shared database."
+        }
+      }
+    },
     "certs": {
       "heading": "Certificates without opening a port",
-      "text": "The domain's DNS provider has no API, so a one-time CNAME record points _acme-challenge at a DuckDNS name. Caddy answers the DNS-01 challenge there through the DuckDNS API, and Let's Encrypt issues a wildcard certificate that renews itself, so nothing is reachable from the internet and the certificates are still real."
+      "text": "The reverse proxy gets and renews the certificate itself, although the names only resolve inside the home network.",
+      "steps": {
+        "delegate": {
+          "title": "Delegate the challenge name",
+          "text": "The DNS provider has no API, so a one-time CNAME points _acme-challenge at a DuckDNS name."
+        },
+        "request": {
+          "title": "Request a wildcard certificate",
+          "text": "On start, Caddy asks Let's Encrypt for one certificate covering every subdomain."
+        },
+        "challenge": {
+          "title": "Answer the DNS-01 challenge",
+          "text": "Caddy writes the token as a TXT record through the DuckDNS API."
+        },
+        "issue": {
+          "title": "Let's Encrypt validates",
+          "text": "Let's Encrypt follows the CNAME and issues the certificate without the host being reachable."
+        },
+        "renew": {
+          "title": "Renew automatically",
+          "text": "Caddy repeats the steps before the certificate expires."
+        }
+      }
     },
     "decisions": {
       "heading": "Design decisions",

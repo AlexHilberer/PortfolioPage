@@ -206,9 +206,52 @@
       "scheduler": "Ein Cron-Scheduler mit Dashboard hinter Single Sign-on, der wiederkehrende Abläufe im gesamten Setup automatisiert.",
       "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft."
     },
+    "request": {
+      "heading": "So läuft eine Anfrage",
+      "steps": {
+        "lookup": {
+          "title": "Auflösen",
+          "text": "Der lokale DNS-Server liefert die Adresse des Hosts."
+        },
+        "connect": {
+          "title": "Verbinden",
+          "text": "HTTPS zum Reverse Proxy, der den Dienst anhand des Hostnamens auswählt."
+        },
+        "authenticate": {
+          "title": "Anmelden",
+          "text": "Der Proxy fragt zuerst den Single-Sign-on-Provider, oder die Anwendung leitet per OIDC dorthin."
+        },
+        "serve": {
+          "title": "Ausliefern",
+          "text": "Die Anwendung liest und schreibt ihr eigenes Schema in der gemeinsamen Datenbank."
+        }
+      }
+    },
     "certs": {
       "heading": "Zertifikate ohne offenen Port",
-      "text": "Der DNS-Anbieter der Domain hat keine API, deshalb leitet ein einmaliger CNAME-Eintrag _acme-challenge auf einen DuckDNS-Namen um. Caddy beantwortet dort die DNS-01-Challenge über die DuckDNS-API, und Let's Encrypt stellt ein Wildcard-Zertifikat aus, das sich automatisch erneuert. So bleibt das Heimnetz aus dem Internet unerreichbar, und die Zertifikate sind trotzdem echt."
+      "text": "Der Reverse Proxy besorgt und erneuert das Zertifikat selbst, obwohl die Namen nur im Heimnetz auflösen.",
+      "steps": {
+        "delegate": {
+          "title": "Challenge-Namen delegieren",
+          "text": "Der DNS-Anbieter hat keine API, deshalb leitet ein einmaliger CNAME _acme-challenge auf einen DuckDNS-Namen um."
+        },
+        "request": {
+          "title": "Wildcard-Zertifikat anfordern",
+          "text": "Beim Start fordert Caddy bei Let's Encrypt ein Zertifikat für alle Subdomains an."
+        },
+        "challenge": {
+          "title": "DNS-01-Challenge beantworten",
+          "text": "Caddy schreibt das Token über die DuckDNS-API als TXT-Eintrag."
+        },
+        "issue": {
+          "title": "Let's Encrypt prüft",
+          "text": "Let's Encrypt folgt dem CNAME und stellt das Zertifikat aus, ohne dass der Host erreichbar sein muss."
+        },
+        "renew": {
+          "title": "Automatisch erneuern",
+          "text": "Caddy wiederholt die Schritte vor Ablauf des Zertifikats."
+        }
+      }
     },
     "decisions": {
       "heading": "Entwurfsentscheidungen",

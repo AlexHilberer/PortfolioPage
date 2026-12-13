@@ -1,15 +1,33 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { getLanguage, type LangCode } from "../i18n/config";
 import {
   homelabComponents,
+  homelabCertSteps,
   homelabDecisions,
   homelabNodes,
+  homelabRequestSteps,
   repoUrl
 } from "../data/homelab";
 import { ArrowIcon } from "./Icons";
 import { HomelabDiagram } from "./HomelabDiagram";
 
-/** Detail page of the homelab project: diagram, components, certificates and design decisions. */
+function Steps({ group, steps }: { group: string; steps: readonly string[] }) {
+  const { t } = useTranslation();
+  const tx = (key: string) => t(key as never) as string;
+  return (
+    <ol className="flow-steps" style={{ "--n": steps.length } as CSSProperties}>
+      {steps.map((step) => (
+        <li key={step}>
+          <strong>{tx(`homelab.${group}.steps.${step}.title`)}</strong>
+          <span>{tx(`homelab.${group}.steps.${step}.text`)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Detail page of the homelab project: diagram, components, request and certificate flows and design decisions. */
 export function HomelabPage({ lang }: { lang: LangCode }) {
   const { t } = useTranslation();
   const tx = (key: string) => t(key as never) as string;
@@ -50,8 +68,12 @@ export function HomelabPage({ lang }: { lang: LangCode }) {
           })}
         </div>
 
+        <h2 className="homelab__heading">{t("homelab.request.heading")}</h2>
+        <Steps group="request" steps={homelabRequestSteps} />
+
         <h2 className="homelab__heading">{t("homelab.certs.heading")}</h2>
         <p className="homelab__lead">{t("homelab.certs.text")}</p>
+        <Steps group="certs" steps={homelabCertSteps} />
 
         <h2 className="homelab__heading">{t("homelab.decisions.heading")}</h2>
         <ul className="project-entry__highlights homelab__decisions">
