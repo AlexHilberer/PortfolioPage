@@ -1,14 +1,17 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   NODE_HEIGHT,
   NODE_WIDTH,
   PORTRAIT_NODE_HEIGHT,
   PORTRAIT_NODE_WIDTH,
+  homelabComponents,
   homelabEdges,
   homelabNodes,
   repoUrl,
   type HomelabNodeId
 } from "../data/homelab";
+import { ArrowIcon } from "./Icons";
 
 const ARROW_GAP = 5;
 
@@ -68,7 +71,9 @@ function edgeGeometry(layout: Layout, from: HomelabNodeId, to: HomelabNodeId) {
   };
 }
 
-function DiagramSvg({ layout }: { layout: Layout }) {
+const isComponent = (id: string): id is HomelabNodeId => homelabComponents.includes(id as HomelabNodeId);
+
+function DiagramSvg({ layout, onOpen }: { layout: Layout; onOpen: (id: HomelabNodeId) => void }) {
   const { t } = useTranslation();
   const tx = (key: string) => t(key as never) as string;
   const arrowId = `homelab-arrow-${layout.name}`;
@@ -112,6 +117,16 @@ function DiagramSvg({ layout }: { layout: Layout }) {
             </text>
           </>
         );
+        if (!isComponent(node.id)) {
+          return (
+            <g key={node.id} className="homelab-diagram__node">
+              {body}
+            </g>
+          );
+        }
+        const label = `${tx(`homelab.nodes.${node.id}`)}: ${t("homelab.diagram.showDetails")}`;
+        const open = () => onOpen(node.id);
+        // With a public repository the node stays a real link, so it also works without JavaScript.
         return node.repo ? (
           <a
             key={node.id}
@@ -119,12 +134,31 @@ function DiagramSvg({ layout }: { layout: Layout }) {
             href={repoUrl(node.repo)}
             target="_blank"
             rel="noopener noreferrer"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.preventDefault();
+              open();
+            }}
           >
-            <title>{`${tx(`homelab.nodes.${node.id}`)}: ${t("homelab.diagram.openRepo")}`}</title>
+            <title>{label}</title>
             {body}
           </a>
         ) : (
-          <g key={node.id} className="homelab-diagram__node">
+          <g
+            key={node.id}
+            className="homelab-diagram__node homelab-diagram__node--link"
+            role="button"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            onClick={open}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                open();
+              }
+            }}
+          >
+            <title>{label}</title>
             {body}
           </g>
         );
@@ -133,13 +167,76 @@ function DiagramSvg({ layout }: { layout: Layout }) {
   );
 }
 
-/** Architecture overview as inline SVG, in a wide and a portrait layout (CSS shows one). Generic on purpose: no addresses, ports or internal host names. */
+/** Architecture overview as inline SVG, in a wide and a portrait layout (CSS shows one), with a popup per component. Generic on purpose: no addresses, ports or internal host names. */
 export function HomelabDiagram() {
+  const { t } = useTranslation();
+  const tx = (key: string) => t(key as never) as string;
+  const [openId, setOpenId] = useState<HomelabNodeId | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const node = openId ? byId[openId] : null;
+
+  const open = useCallback((id: HomelabNodeId) => {
+    setOpenId(id);
+    window.history.replaceState(null, "", "#" + id);
+  }, []);
+  const close = useCallback(() => {
+    setOpenId(null);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, []);
+
+  // /homelab/#proxy opens the popup of that component.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = window.location.hash.slice(1);
+      if (isComponent(id)) setOpenId(id);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (openId && !element.open) element.showModal();
+    if (!openId && element.open) element.close();
+  }, [openId]);
+
   return (
     <>
       {LAYOUTS.map((layout) => (
-        <DiagramSvg key={layout.name} layout={layout} />
+        <DiagramSvg key={layout.name} layout={layout} onOpen={open} />
       ))}
+      <dialog
+        ref={dialog}
+        className="homelab-popup"
+        aria-labelledby="homelab-popup-title"
+        onClose={close}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        {node && (
+          <div className="homelab-popup__card">
+            <button className="homelab-popup__close" type="button" aria-label={t("homelab.diagram.close")} onClick={close}>
+              ×
+            </button>
+            <h3 className="homelab-popup__title" id="homelab-popup-title">
+              {tx(`homelab.nodes.${node.id}`)}
+            </h3>
+            <p className="homelab-popup__tech">{node.tech}</p>
+            <p className="homelab-popup__text">{tx(`homelab.components.${node.id}`)}</p>
+            {node.repo ? (
+              <a className="text-link" href={repoUrl(node.repo)} target="_blank" rel="noopener noreferrer">
+                {t("projects.linkLabel")}
+                <ArrowIcon />
+              </a>
+            ) : (
+              <span className="homelab-popup__private">{t("homelab.components.notPublic")}</span>
+            )}
+          </div>
+        )}
+      </dialog>
     </>
   );
 }

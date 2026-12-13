@@ -2,14 +2,10 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { getLanguage, type LangCode } from "../i18n/config";
 import {
-  homelabComponents,
   homelabCertSteps,
   homelabDecisions,
-  homelabNodes,
   homelabRequestSteps,
-  repoUrl
 } from "../data/homelab";
-import { ArrowIcon } from "./Icons";
 import { HomelabDiagram } from "./HomelabDiagram";
 
 function Steps({ group, steps }: { group: string; steps: readonly string[] }) {
@@ -31,7 +27,6 @@ function Steps({ group, steps }: { group: string; steps: readonly string[] }) {
 export function HomelabPage({ lang }: { lang: LangCode }) {
   const { t } = useTranslation();
   const tx = (key: string) => t(key as never) as string;
-  const repos = new Map(homelabNodes.map((node) => [node.id, node.repo]));
   return (
     <section className="homelab">
       <div className="container">
@@ -45,27 +40,6 @@ export function HomelabPage({ lang }: { lang: LangCode }) {
         <p className="homelab__lead">{t("homelab.diagram.intro")}</p>
         <div className="homelab__diagram">
           <HomelabDiagram />
-        </div>
-
-        <h2 className="homelab__heading">{t("homelab.components.heading")}</h2>
-        <div className="homelab-tiles">
-          {homelabComponents.map((id) => {
-            const repo = repos.get(id);
-            return (
-              <article className="project-entry homelab-tile" key={id}>
-                <h3 className="project-entry__title">{tx(`homelab.nodes.${id}`)}</h3>
-                <p className="project-entry__description">{tx(`homelab.components.${id}`)}</p>
-                {repo ? (
-                  <a className="text-link project-entry__link" href={repoUrl(repo)} target="_blank" rel="noopener noreferrer">
-                    {t("projects.linkLabel")}
-                    <ArrowIcon />
-                  </a>
-                ) : (
-                  <span className="homelab-tile__private">{t("homelab.components.notPublic")}</span>
-                )}
-              </article>
-            );
-          })}
         </div>
 
         <h2 className="homelab__heading">{t("homelab.request.heading")}</h2>

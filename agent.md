@@ -44,7 +44,7 @@ Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` 
 
 ### Homelab page
 
-The homelab has a detail page per language (`HOMELAB_PATHS` in `src/i18n/config.ts`: `/homelab/`, `/en/homelab/`), prerendered, indexed and listed in the sitemap. Copy lives under `homelab.*` in the locales; language-neutral data (diagram nodes, edges, step and decision ids, repository names) is in `src/data/homelab.ts`. `src/components/HomelabPage.tsx` renders the page, `HomelabDiagram.tsx` the inline-SVG architecture diagram. Keep the diagram and text generic: no IP addresses, ports or internal host names (the check fails on IP addresses). Only the public infrastructure repositories are linked; the deploy runner repository stays private and unlinked.
+The homelab has a detail page per language (`HOMELAB_PATHS` in `src/i18n/config.ts`: `/homelab/`, `/en/homelab/`), prerendered, indexed and listed in the sitemap. Copy lives under `homelab.*` in the locales; language-neutral data (diagram nodes, edges, step and decision ids, repository names) is in `src/data/homelab.ts`. `src/components/HomelabPage.tsx` renders the page, `HomelabDiagram.tsx` the inline-SVG architecture diagram. Keep the diagram and text generic: no IP addresses, ports or internal host names (the check fails on IP addresses). Component descriptions are shown in a popup that opens when a component is clicked in the diagram (deep link `/homelab/#<node id>`), not as boxes on the page. Only the public infrastructure repositories are linked; the deploy runner repository stays private and unlinked.
 
 ### Exploring and Work
 
