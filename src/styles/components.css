@@ -1599,12 +1599,31 @@ body.nav-menu-open::after {
 }
 
 @media (max-width: 760px) {
-    .project-cat__head {
-    flex: 1;
+  .project-cat__summary {
+    gap: 10px;
+    padding: 14px;
   }
 
-  .project-cat__summary {
-    padding: 14px 16px;
+  .project-cat__icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .project-cat__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .project-cat__title {
+    overflow: hidden;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .project-cat__chevron {
+    width: 18px;
+    height: 18px;
   }
 
   .project-cat__panel {
