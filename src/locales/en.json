@@ -25,7 +25,7 @@
   "hero": {
     "role": "Data & AI Systems Engineer",
     "location": "Saarland, Germany",
-    "tagline": "I build data and AI systems, mostly data platforms, MLOps and agentic infrastructure, with a habit of self-hosting more of it than is strictly necessary.",
+    "tagline": "I build data and AI systems, from data platforms and MLOps to agentic AI, preferably in a way that others can understand and keep developing. And I self-host more of it than I probably should.",
     "ctaProjects": "Explore projects",
     "ctaContact": "Get in touch",
     "ctaResume": "Download résumé"
@@ -37,6 +37,7 @@
     "principleOne": "If something breaks, I want to see it immediately, not discover it three weeks later buried in a log.",
     "principleTwo": "I think about access and governance from day one, not bolted on after the fact once it is already too late.",
     "principleThree": "I like trying new tools, but only the ones that solve a real problem actually make it into a project.",
+    "principleFour": "I like to build things so that others can understand them and keep developing them.",
     "exploring": {
       "heading": "Currently exploring",
       "dataplatforms": {
@@ -67,7 +68,7 @@
     "story2": "From there it was more of a slow slide than a decision. I started picking up extra courses like Advanced Business Analytics, classification methods in data mining, and machine learning, mostly because the topic would not let go of me. An IT internship and my bachelor's thesis made it even clearer how much there still was to learn in computer science and how little I actually knew, so I went for a master's in Artificial Intelligence and Data Science, basically switching lanes from business to computer science.",
     "story3": "I fell flat on my face early on, the math was a lot harder than I expected, but with a few too many sleepless nights I caught up.",
     "story4": "Around the same time I started as a working student at PREVISIONZ and saw for the first time what enterprise-grade data platforms actually look like. At some point it clicked that if this works in the cloud, I can probably pull it off myself too, with open source and my own hardware. That is exactly where my first personal projects came from.",
-    "outro": "Today I work full time as a BI & Data Science Consultant at PREVISIONZ in Saarbrücken, building cloud platforms and ML workflows for clients.",
+    "outro": "Today I work full time as a BI & Data Science Consultant at PREVISIONZ in Saarbrücken and build cloud platforms and ML workflows.",
     "resumeLinkLabel": "Full résumé",
     "now": {
       "label": "Today",
