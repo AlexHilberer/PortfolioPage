@@ -5,6 +5,7 @@ import { HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absolut
 import { locales } from "../src/i18n";
 import { exploring } from "../src/data/exploring";
 import { categories } from "../src/data/categories";
+import { certifications } from "../src/data/certifications";
 import { projects } from "../src/data/projects";
 import { profile } from "../src/data/profile";
 import { legalContent } from "../src/content/legal";
@@ -158,6 +159,33 @@ for (const { code } of LANGUAGES) {
 }
 expect(sitemap.includes(SITE_URL), "sitemap.xml has no site URL");
 for (const { code } of LANGUAGES) expect(sitemap.includes(homelabUrl(code)), `sitemap.xml is missing ${homelabUrl(code)}`);
+
+// 3. Machine-readable companions: Markdown copies, llms.txt, structured data.
+const robots = await readFile(path.join(rootDir, "dist/robots.txt"), "utf8");
+expect(robots.includes(`${SITE_URL}/sitemap.xml`), "robots.txt does not point to the sitemap");
+for (const legal of Object.values(LEGAL_PATHS).flatMap((paths) => Object.values(paths))) {
+  expect(!sitemap.includes(legal), `sitemap.xml must not list the legal page ${legal}`);
+}
+const llms = await readFile(path.join(rootDir, "dist/llms.txt"), "utf8");
+expect(llms.startsWith("# "), "llms.txt has no title");
+for (const project of projects) expect(llms.includes(project.title), `llms.txt is missing "${project.title}"`);
+for (const { code, path: urlPath } of LANGUAGES) {
+  const homeMd = await readFile(path.join(rootDir, "dist", urlPath, "index.md"), "utf8");
+  const labMd = await readFile(path.join(rootDir, "dist", HOMELAB_PATHS[code], "index.md"), "utf8");
+  for (const project of projects) expect(homeMd.includes(project.title), `${urlPath}index.md is missing "${project.title}"`);
+  for (const cert of certifications) expect(homeMd.includes(cert.code), `${urlPath}index.md is missing certification ${cert.code}`);
+  expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(labMd), `${HOMELAB_PATHS[code]}index.md contains an IP address`);
+  expect(llms.includes(`${SITE_URL}${urlPath}index.md`) && llms.includes(`${SITE_URL}${HOMELAB_PATHS[code]}index.md`), `llms.txt does not link the ${code} Markdown pages`);
+  const home = await readFile(path.join(rootDir, "dist", urlPath, "index.html"), "utf8");
+  expect(home.includes(`type="text/markdown" href="${SITE_URL}${urlPath}index.md"`), `${urlPath} does not advertise its Markdown copy`);
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home)?.[1] ?? "null");
+  const graph: any[] = ld?.["@graph"] ?? [];
+  const person = graph.find((node) => node["@type"] === "Person");
+  expect(Boolean(person?.worksFor) && (person?.hasCredential?.length ?? 0) === certifications.length, `${urlPath} structured data lacks employer or credentials`);
+  for (const project of projects) {
+    expect(graph.some((node) => node["@type"] === "SoftwareSourceCode" && node.name === project.title), `${urlPath} structured data lacks project "${project.title}"`);
+  }
+}
 
 if (errors.length > 0) {
   console.error(errors.join("\n"));
