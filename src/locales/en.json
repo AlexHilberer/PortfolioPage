@@ -122,6 +122,14 @@
         "delivery": "Challenger models get compared through cross-validation, and every promotion decision gets logged."
       }
     },
+    "modern-hadoop": {
+      "description": "The classic Hadoop ecosystem is considered outdated, so I wanted to run it exactly the way it was meant to be run. This project runs HDFS, YARN, Hive on Tez, HBase, Spark and Flink in Docker, and every engine genuinely works with the others, with nothing mocked.",
+      "highlights": {
+        "engines": "Matching versions of Hadoop, Hive, Tez, HBase, Spark and Flink run on a deliberately small cluster with two workers.",
+        "orchestration": "Each engine has its own Airflow DAG, and one pipeline sends the same data through all of them in turn.",
+        "control": "A Streamlit panel starts the jobs and shows their logs live, with Superset and JupyterLab on top."
+      }
+    },
     "certprepper": {
       "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question, with practice and timed mock exams for learners and AI-assisted tooling that keeps the question bank correct. It runs self-hosted on my own hardware behind single sign-on.",
       "highlights": {
@@ -146,7 +154,20 @@
         "delivery": "A push to main deploys the matching service through a self-hosted GitHub Actions runner."
       }
     },
-    "detailsLabel": "View details"
+    "detailsLabel": "View details",
+    "categories": {
+      "ai": {
+        "title": "AI Engineering"
+      },
+      "data": {
+        "title": "Data Engineering"
+      },
+      "software": {
+        "title": "Software Development"
+      }
+    },
+    "count_one": "{{count}} project",
+    "count_other": "{{count}} projects"
   },
   "contact": {
     "heading": "Contact",

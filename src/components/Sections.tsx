@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { categories } from "../data/categories";
 import { certifications, type Certification } from "../data/certifications";
 import { exploring } from "../data/exploring";
 import { currentRole, profile } from "../data/profile";
@@ -137,47 +139,107 @@ export function Work({ lang }: { lang: LangCode }) {
   );
 }
 
-export function Projects({ lang }: { lang: LangCode }) {
+function ProjectCard({ project, lang }: { project: (typeof projects)[number]; lang: LangCode }) {
   const { t } = useTranslation();
   // Keys combine a project id with its own highlight ids, so they are validated
   // at runtime by scripts/check-build.ts rather than by the compiler.
   const tx = (key: string) => t(key as never) as string;
   return (
+    <article className={"featured" in project ? "project-entry project-entry--featured" : "project-entry"}>
+      <span className="project-entry__environment">
+        <IssuerIcon name={project.environment} />
+        <span>{t(`projects.environments.${project.environment}`)}</span>
+      </span>
+      <h3 className="project-entry__title">{project.title}</h3>
+      <p className="project-entry__description">{tx(`projects.${project.id}.description`)}</p>
+      <ul className="project-entry__highlights">
+        {project.highlights.map((highlight) => (
+          <li key={highlight}>{tx(`projects.${project.id}.highlights.${highlight}`)}</li>
+        ))}
+      </ul>
+      <ul className="tag-list">
+        {project.tech.map((tech) => (
+          <li className="tag" key={tech}>{tech}</li>
+        ))}
+      </ul>
+      {"page" in project ? (
+        <a className="text-link project-entry__link" href={HOMELAB_PATHS[lang]}>
+          {t("projects.detailsLabel")}
+          <ArrowIcon />
+        </a>
+      ) : (
+        <a className="text-link project-entry__link" href={project.link} target="_blank" rel="noopener noreferrer">
+          {t("projects.linkLabel")}
+          <ArrowIcon />
+        </a>
+      )}
+    </article>
+  );
+}
+
+export function Projects({ lang }: { lang: LangCode }) {
+  const { t } = useTranslation();
+  const tx = (key: string) => t(key as never) as string;
+  const sorted = [...projects].sort(byOrder);
+  const featured = sorted.filter((project) => "featured" in project);
+  const groups = [...categories]
+    .sort(byOrder)
+    .map((category) => ({
+      category,
+      items: sorted.filter((project) => "category" in project && project.category === category.id)
+    }))
+    .filter((group) => group.items.length > 0);
+
+  // /#cat-data opens that category (the shared name closes the others).
+  useEffect(() => {
+    const fromHash = () => {
+      const element = document.getElementById(window.location.hash.slice(1));
+      if (element instanceof HTMLDetailsElement && element.classList.contains("project-cat")) {
+        element.open = true;
+        element.scrollIntoView({ block: "center" });
+      }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  return (
     <section id="projects">
       <div className="container">
         <h2 className="section-heading">{t("projects.heading")}</h2>
         <p className="section-intro">{t("projects.intro")}</p>
-        <div className="projects-grid">
-          {[...projects].sort(byOrder).map((project) => (
-            <article className={"featured" in project ? "project-entry project-entry--featured" : "project-entry"} key={project.id}>
-              <span className="project-entry__environment">
-                <IssuerIcon name={project.environment} />
-                <span>{t(`projects.environments.${project.environment}`)}</span>
-              </span>
-              <h3 className="project-entry__title">{project.title}</h3>
-              <p className="project-entry__description">{tx(`projects.${project.id}.description`)}</p>
-              <ul className="project-entry__highlights">
-                {project.highlights.map((highlight) => (
-                  <li key={highlight}>{tx(`projects.${project.id}.highlights.${highlight}`)}</li>
+        <div className="projects-featured">
+          {featured.map((project) => (
+            <ProjectCard project={project} lang={lang} key={project.id} />
+          ))}
+        </div>
+        <div className="project-cats">
+          {groups.map(({ category, items }) => (
+            <details className="project-cat" name="projects" id={`cat-${category.id}`} key={category.id}>
+              <summary className="project-cat__summary">
+                <span className="project-cat__icon">
+                  <IssuerIcon name={category.icon} bare />
+                </span>
+                <span className="project-cat__head">
+                  <span className="project-cat__title">{tx(`projects.categories.${category.id}.title`)}</span>
+                  <span className="project-cat__count">{t("projects.count" as never, { count: items.length })}</span>
+                </span>
+                <span className="project-cat__chips">
+                  {items.map((project) => (
+                    <span className="project-cat__chip" key={project.id}>{project.title}</span>
+                  ))}
+                </span>
+                <svg className="project-cat__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className="project-cat__panel projects-grid">
+                {items.map((project) => (
+                  <ProjectCard project={project} lang={lang} key={project.id} />
                 ))}
-              </ul>
-              <ul className="tag-list">
-                {project.tech.map((tech) => (
-                  <li className="tag" key={tech}>{tech}</li>
-                ))}
-              </ul>
-              {"page" in project ? (
-                <a className="text-link project-entry__link" href={HOMELAB_PATHS[lang]}>
-                  {t("projects.detailsLabel")}
-                  <ArrowIcon />
-                </a>
-              ) : (
-                <a className="text-link project-entry__link" href={project.link} target="_blank" rel="noopener noreferrer">
-                  {t("projects.linkLabel")}
-                  <ArrowIcon />
-                </a>
-              )}
-            </article>
+              </div>
+            </details>
           ))}
         </div>
       </div>

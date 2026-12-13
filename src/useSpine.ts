@@ -28,6 +28,7 @@ export function useSpine() {
     let link: { start: number; end: number; length: number } | null = null;
 
     const measure = () => {
+      lastPen = -1;
       const scroll = window.scrollY;
       spans = containers.map((element) => {
         const box = element.getBoundingClientRect();
@@ -79,6 +80,7 @@ export function useSpine() {
     };
 
     let frame = 0;
+    let lastPen = -1;
     const update = () => {
       frame = 0;
       // Reading line at 60% of the viewport; over the last stretch of the page it
@@ -86,6 +88,8 @@ export function useSpine() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const nearEnd = clamp((window.scrollY - (max - 320)) / 320);
       const pen = window.scrollY + window.innerHeight * (0.6 + 0.4 * nearEnd);
+      if (pen === lastPen) return;
+      lastPen = pen;
       for (const span of spans) {
         span.element.style.setProperty("--fill", clamp((pen - span.start) / span.length).toFixed(4));
       }

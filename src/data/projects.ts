@@ -6,6 +6,7 @@ export const projects = [
     environment: "onprem",
     highlights: ["identity", "orchestration", "analytics"],
     tech: ["Apache Spark", "Apache Iceberg", "Apache Airflow", "Trino", "Apache Ranger"],
+    category: "data",
     order: 1
   },
   {
@@ -15,6 +16,7 @@ export const projects = [
     environment: "onprem",
     highlights: ["access", "governance", "tools"],
     tech: ["LibreChat", "Authentik", "Cube", "Apache Superset", "Azure AI Foundry"],
+    category: "ai",
     order: 2
   },
   {
@@ -24,7 +26,18 @@ export const projects = [
     environment: "onprem",
     highlights: ["lifecycle", "monitoring", "delivery"],
     tech: ["Apache Airflow", "MLflow", "PostgreSQL", "SHAP", "scikit-learn"],
+    category: "ai",
     order: 3
+  },
+  {
+    id: "modern-hadoop",
+    title: "Modern Hadoop Stack",
+    link: "https://github.com/AlexHilberer/Modern_Hadoop",
+    environment: "onprem",
+    highlights: ["engines", "orchestration", "control"],
+    tech: ["HDFS", "YARN", "Hive on Tez", "HBase", "Spark"],
+    category: "data",
+    order: 4
   },
   {
     id: "certprepper",
@@ -33,7 +46,8 @@ export const projects = [
     environment: "selfbuilt",
     highlights: ["import", "quality", "assistants"],
     tech: ["Django", "React", "PostgreSQL", "MCP", "Agentic Pipelining"],
-    order: 4
+    category: "software",
+    order: 5
   },
   {
     id: "expense-tracker",
@@ -42,7 +56,8 @@ export const projects = [
     environment: "selfbuilt",
     highlights: ["extraction", "checks", "matching"],
     tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence", "Agentic Pipelining"],
-    order: 5
+    category: "software",
+    order: 6
   },
   {
     id: "homelab",
