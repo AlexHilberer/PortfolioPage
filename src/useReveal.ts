@@ -10,7 +10,8 @@ const TARGETS = [
   ".principles-list",
   ".exploring",
   ".work-now",
-  ".project-entry",
+  ".project-entry--featured",
+  ".project-cat",
   ".credentials-more",
   ".cert-card",
   ".contact__intro",
@@ -24,6 +25,22 @@ const TARGETS = [
  * Skipped entirely for visitors who prefer reduced motion.
  */
 export function useReveal() {
+  // Endless logo animations only run while a logo is on screen and the tab is visible.
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const logos = Array.from(document.querySelectorAll<SVGElement>(".logo"));
+    const watcher = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle("logo--paused", !entry.isIntersecting);
+    });
+    logos.forEach((logo) => watcher.observe(logo));
+    const onVisibility = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      watcher.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -36,7 +53,7 @@ export function useReveal() {
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px 12% 0px", threshold: 0 }
     );
 
     const elements = Array.from(document.querySelectorAll<HTMLElement>(TARGETS));
@@ -44,7 +61,7 @@ export function useReveal() {
       // Anything already on screen stays put: no flash on load.
       if (element.getBoundingClientRect().top < window.innerHeight) return;
       const siblings = element.parentElement ? Array.from(element.parentElement.children) : [];
-      element.style.transitionDelay = `${Math.min(siblings.indexOf(element), 5) * 70}ms`;
+      element.style.transitionDelay = `${Math.min(siblings.indexOf(element), 3) * 40}ms`;
       element.classList.add("reveal");
       observer.observe(element);
       void index;

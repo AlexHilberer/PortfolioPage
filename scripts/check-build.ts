@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absoluteUrl, homelabUrl } from "../src/i18n/config";
 import { locales } from "../src/i18n";
 import { exploring } from "../src/data/exploring";
+import { categories } from "../src/data/categories";
 import { projects } from "../src/data/projects";
 import { profile } from "../src/data/profile";
 import { legalContent } from "../src/content/legal";
@@ -47,6 +48,17 @@ for (const { code } of LANGUAGES) {
 }
 for (const project of projects) {
   expect(project.tech.length <= 5, `Project "${project.id}" has more than five technology tags.`);
+  if (!("featured" in project)) {
+    expect(
+      "category" in project && categories.some((c) => c.id === project.category),
+      `Project "${project.id}" needs a known category.`
+    );
+  }
+}
+for (const { code } of LANGUAGES) {
+  for (const c of categories) {
+    expect(Boolean(get(locales[code], `projects.categories.${c.id}.title`)), `locales/${code}.json is missing the title of category "${c.id}"`);
+  }
 }
 
 // No semicolons in any visible text: sentences continue instead.
@@ -69,6 +81,8 @@ for (const { code, path: urlPath } of LANGUAGES) {
     'hreflang="x-default"',
     locales[code].hero.location,
     'class="project-entry"',
+    'name="projects"',
+    "Modern Hadoop Stack",
     'class="exploring-item"',
     "cert-card",
     `href="${profile.resume[code]}"`,

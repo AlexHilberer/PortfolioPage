@@ -1027,8 +1027,8 @@
 /* ===================== Reveal on scroll (enhancement, see useReveal) ===================== */
 .js-reveal .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transform: translateY(10px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
 }
 
 .js-reveal .reveal.is-visible {
@@ -1487,4 +1487,168 @@ body.nav-menu-open::after {
 .homelab-popup__close:focus-visible {
   border-color: var(--color-accent-bright);
   color: var(--color-text);
+}
+
+/* ===================== Project categories (accordion) ===================== */
+.projects-featured {
+  margin-bottom: 20px;
+}
+
+.project-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-cat {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.project-cat:hover,
+.project-cat[open] {
+  border-color: var(--color-accent-line);
+}
+
+.project-cat[open] {
+  box-shadow: var(--glow);
+}
+
+.project-cat__summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+
+.project-cat__summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-cat__summary:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.project-cat__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--color-accent-line);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-accent);
+}
+
+.project-cat__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.project-cat__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-cat__title {
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.project-cat__count {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.project-cat__chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.project-cat__chip {
+  padding: 4px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.project-cat__chevron {
+  flex: none;
+  color: var(--color-accent);
+  transition: transform 0.25s var(--ease);
+}
+
+.project-cat[open] .project-cat__chevron {
+  transform: rotate(180deg);
+}
+
+.project-cat__panel {
+  padding: 4px 22px 22px;
+}
+
+.project-cat[open] .project-cat__panel {
+  animation: project-cat-open 0.3s var(--ease);
+}
+
+.project-cat__panel .project-entry {
+  background: var(--color-bg);
+}
+
+@keyframes project-cat-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .project-cat__chips {
+    display: none;
+  }
+
+  .project-cat__head {
+    flex: 1;
+  }
+
+  .project-cat__summary {
+    padding: 14px 16px;
+  }
+
+  .project-cat__panel {
+    padding: 2px 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-cat[open] .project-cat__panel {
+    animation: none;
+  }
+}
+
+/* Off-screen logos and hidden tabs do not animate. */
+.logo--paused:not(.logo--intro) *,
+.tab-hidden .logo * {
+  animation-play-state: paused !important;
+}
+
+/* Phones: an opaque header avoids repainting a blur on every scroll frame. */
+@media (max-width: 900px) {
+  .nav {
+    background: rgba(11, 15, 20, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
