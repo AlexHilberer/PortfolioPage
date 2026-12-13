@@ -248,15 +248,19 @@ function CertGrid({ items, modifier }: { items: Certification[]; modifier?: stri
     <div className={"certifications-grid" + (modifier ? " certifications-grid--" + modifier : "")}>
       {items.map((cert) => (
         <div className="card cert-card" key={cert.id}>
-          <span className="cert-card__name">{cert.name}</span>
-          <span className="cert-card__code">{cert.code}</span>
-          <div className="cert-card__footer">
+          <div className="cert-card__head">
             <span className="cert-issuer">
               <IssuerIcon name={cert.issuerIcon} />
               <span>{cert.issuer}</span>
             </span>
-            <a className="cert-card__verify-link" href={cert.verifyUrl} target="_blank" rel="noopener noreferrer">
+            <span className="cert-card__dot" aria-hidden="true" />
+          </div>
+          <span className="cert-card__name">{cert.name}</span>
+          <span className="cert-card__code">{cert.code}</span>
+          <div className="cert-card__footer">
+            <a className="text-link cert-card__verify-link" href={cert.verifyUrl} target="_blank" rel="noopener noreferrer">
               {t("certifications.verifyLabel")}
+              <ArrowIcon />
             </a>
           </div>
         </div>
