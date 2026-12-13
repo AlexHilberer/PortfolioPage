@@ -171,8 +171,9 @@
     "diagram": {
       "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, scheduler, deployment runner and certificate authority",
       "heading": "Architecture",
-      "intro": "Arrows show who talks to whom. Components with a public repository are links.",
-      "openRepo": "open repository"
+      "intro": "Arrows show who talks to whom. Click a component for details and its repository.",
+      "close": "Close",
+      "showDetails": "show details"
     },
     "nodes": {
       "client": "Client",
@@ -197,7 +198,6 @@
       "deploy": "deploys"
     },
     "components": {
-      "heading": "Components",
       "notPublic": "Not published",
       "dns": "Resolves the local names of the domain from a hosts file and forwards everything else to public resolvers.",
       "proxy": "The single entry point for web traffic, with one wildcard certificate and a block per service, and selected services behind forward authentication.",

@@ -1307,26 +1307,6 @@ body.nav-menu-open::after {
   }
 }
 
-.homelab-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.homelab-tile {
-  padding: 22px;
-}
-
-.homelab-tile .project-entry__title {
-  font-size: 1.1rem;
-}
-
-.homelab-tile__private {
-  margin-top: auto;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-}
-
 .flow-steps {
   display: grid;
   grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
@@ -1406,14 +1386,7 @@ body.nav-menu-open::after {
   }
 }
 
-@media (max-width: 900px) {
-  .homelab-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
-  .homelab-tiles,
   .flow-steps {
     grid-template-columns: 1fr;
   }
@@ -1442,4 +1415,76 @@ body.nav-menu-open::after {
   .homelab__heading::before {
     display: none;
   }
+}
+
+/* component popup opened from the architecture diagram */
+.homelab-popup {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  box-shadow: var(--glow), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.homelab-popup::backdrop {
+  background: rgba(5, 8, 12, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.homelab-popup__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px 28px 24px;
+}
+
+.homelab-popup__title {
+  margin: 0;
+  padding-right: 36px;
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+}
+
+.homelab-popup__tech {
+  margin: 0;
+  color: var(--color-accent-bright);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.homelab-popup__text {
+  margin: 0 0 6px;
+  color: var(--color-text-muted);
+  font-size: 0.96rem;
+}
+
+.homelab-popup__private {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.homelab-popup__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.homelab-popup__close:hover,
+.homelab-popup__close:focus-visible {
+  border-color: var(--color-accent-bright);
+  color: var(--color-text);
 }
