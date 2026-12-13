@@ -79,7 +79,7 @@ export function homeMarkdown(lang: LangCode, locales: Locales): string {
   const out: string[] = [];
   out.push(`# ${profile.name}`, "", `${t.hero.role}, ${t.hero.location}`, "", t.hero.tagline, "");
   out.push(`- Website: ${absoluteUrl(lang)}`, `- GitHub: ${profile.githubUrl}`, `- LinkedIn: ${profile.linkedinUrl}`, `- Resume (PDF): ${SITE_URL}${profile.resume[lang]}`, "");
-  out.push(`## ${t.about.heading}`, "", t.about.intro, "", t.about.personal, "", `- ${t.about.principleOne}`, `- ${t.about.principleTwo}`, `- ${t.about.principleThree}`, "");
+  out.push(`## ${t.about.heading}`, "", t.about.intro, "", t.about.personal, "", `- ${t.about.principleOne}`, `- ${t.about.principleTwo}`, `- ${t.about.principleThree}`, `- ${t.about.principleFour}`, "");
   out.push(`## ${t.work.heading}`, "", t.work.story1, "", t.work.story2, "", t.work.story3, "", t.work.story4, "", t.work.outro, "");
   out.push(`### ${t.work.now.label}: ${currentRole.role}, ${currentRole.company}, ${currentRole.city} (${t.work.now.since.replace("{{date}}", formatMonth(currentRole.since, lang))})`, "");
   for (const key of currentRole.focus) out.push(`- ${t.work.now.focus[key]}`);

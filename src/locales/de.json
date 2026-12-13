@@ -25,7 +25,7 @@
   "hero": {
     "role": "Data & AI Systems Engineer",
     "location": "Saarland, Deutschland",
-    "tagline": "Ich baue Daten- und KI-Systeme, vor allem Datenplattformen, MLOps und agentische Infrastruktur, mit einem Hang dazu, mehr davon selbst zu hosten als eigentlich nötig wäre.",
+    "tagline": "Ich baue Daten- und KI-Systeme, von Datenplattformen über MLOps bis zu agentischer KI, am liebsten so, dass andere sie auch verstehen und weiterentwickeln können. Und ich hoste mehr davon selbst, als ich müsste.",
     "ctaProjects": "Projekte entdecken",
     "ctaContact": "Kontakt aufnehmen",
     "ctaResume": "Lebenslauf herunterladen"
@@ -37,6 +37,7 @@
     "principleOne": "Wenn etwas kaputtgeht, will ich das sofort sehen, nicht drei Wochen später in einem Log entdecken.",
     "principleTwo": "Zugriffe und Governance denke ich von Anfang an mit, nicht als Nachtrag, wenn es schon zu spät ist.",
     "principleThree": "Ich probiere neue Tools gerne aus, aber im Projekt landen nur die, die ein echtes Problem lösen.",
+    "principleFour": "Ich baue Dinge gern so, dass andere sie auch verstehen und weiterentwickeln können.",
     "exploring": {
       "heading": "Womit ich mich gerade beschäftige",
       "dataplatforms": {
@@ -67,7 +68,7 @@
     "story2": "Von da an ging es eher schleichend weiter. Ich habe mir zusätzliche Vorlesungen wie Advanced Business Analytics, Klassifikationsverfahren im Data Mining oder Maschinelles Lernen reingezogen, einfach weil mich das Thema nicht mehr losgelassen hat. Ein IT-Praktikum und meine Bachelorarbeit haben mir dann noch klarer gezeigt, wie viel es in der Informatik zu entdecken gibt und wie wenig ich eigentlich wusste, also habe ich mich für den Master in Artificial Intelligence & Data Science entschieden, quasi ein Fachwechsel von Wirtschaft zu Informatik.",
     "story3": "Am Anfang bin ich damit ziemlich auf die Nase gefallen, die Mathematik war deutlich härter als gedacht, aber mit ein paar zu vielen durchgemachten Nächten habe ich die Lücken aufgeholt.",
     "story4": "Parallel dazu bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort zum ersten Mal gesehen, wie Datenplattformen auf Enterprise-Niveau wirklich aussehen. Irgendwann kam der Gedanke, dass ich das, wenn es in der Cloud funktioniert, eigentlich auch selbst hinbekomme, mit Open Source und eigener Hardware. Genau daraus sind meine ersten eigenen Projekte entstanden.",
-    "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Saarbrücken und baue für Kunden Cloud-Plattformen und ML-Workflows.",
+    "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Saarbrücken und baue Cloud-Plattformen und ML-Workflows.",
     "resumeLinkLabel": "Vollständiger Lebenslauf",
     "now": {
       "label": "Heute",

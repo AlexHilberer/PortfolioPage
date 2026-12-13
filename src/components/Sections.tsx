@@ -64,6 +64,7 @@ export function About() {
               <li>{t("about.principleOne")}</li>
               <li>{t("about.principleTwo")}</li>
               <li>{t("about.principleThree")}</li>
+              <li>{t("about.principleFour")}</li>
             </ul>
           </div>
           <div className="exploring">
