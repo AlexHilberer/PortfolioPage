@@ -73,3 +73,7 @@ Add records to `src/data/certifications.ts` following the `Certification` type: 
 GitHub Pages is deployed through the custom GitHub Actions workflow, not from a branch directory. The workflow runs `npm ci`, `npm run build` and `npm run check`, then uploads `dist/`. In GitHub, Pages must use **GitHub Actions** as its publishing source.
 
 The custom domain remains configured in the GitHub Pages settings. Do not rely on the root `CNAME` file being published, because the build artifact intentionally excludes it.
+
+### Machine-readable output
+
+`scripts/agent-files.ts` generates, from the same data and locale files, the extra JSON-LD (employer, credentials, one `SoftwareSourceCode` per project), a Markdown copy of every indexed page (`index.md` next to each `index.html`, advertised with `<link rel="alternate" type="text/markdown">`) and `/llms.txt`. Nothing is maintained by hand. A new project, certification or category shows up automatically, and `npm run check` fails if one is missing.
