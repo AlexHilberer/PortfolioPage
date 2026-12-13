@@ -192,7 +192,9 @@ async function prerender() {
       const doc = mod.legalContent[language.code][page];
       const head = [
         `<title>${escapeHtml(doc.title)} | ${escapeHtml(mod.profile.name)}</title>`,
-        `<meta name="robots" content="noindex, follow" />`
+        `<meta name="description" content="${escapeHtml(doc.description)}" />`,
+        `<meta name="robots" content="noindex, follow" />`,
+        `<link rel="canonical" href="${SITE_URL + LEGAL_PATHS[page][language.code]}" />`
       ].join("\n  ");
       const html = template
         .replace(/<html lang="[^"]*">/, `<html lang="${language.code}">`)

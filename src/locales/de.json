@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Alexander Hilberer | Data & AI Systems Engineer",
+    "title": "Alexander Hilberer | Data & AI Systems Engineer im Saarland",
     "description": "Ich baue Daten- und KI-Systeme, die wirklich funktionieren, von Datenplattformen über MLOps bis zu agentischer KI. Und ich hoste mehr davon selbst, als ich müsste.",
     "jobTitle": "Data & AI Systems Engineer",
     "knowsAbout": [
@@ -292,7 +292,7 @@
       }
     },
     "meta": {
-      "title": "Homelab | Alexander Hilberer",
+      "title": "Homelab Architektur | Alexander Hilberer",
       "description": "Ein einzelner Server mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL und Deployment-Pipeline, alles als Code."
     }
   }

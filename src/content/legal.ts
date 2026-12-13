@@ -4,7 +4,7 @@ import type { LangCode } from "../i18n/config";
 /** A paragraph is plain text and links; `items` renders as a list. */
 export type Segment = string | { text: string; href: string };
 export type LegalSection = { heading?: string; paragraphs?: Segment[][]; items?: Segment[][] };
-export type LegalDoc = { title: string; updated: string; sections: LegalSection[] };
+export type LegalDoc = { title: string; description: string; updated: string; sections: LegalSection[] };
 export type LegalPageId = "impressum" | "datenschutz";
 
 const email = { text: profile.email, href: `mailto:${profile.email}` };
@@ -23,6 +23,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
   de: {
     impressum: {
       title: "Impressum",
+      description: "Impressum von Alexander Hilberer mit Kontaktdaten und Angaben zur Verantwortlichkeit für die Inhalte der Website hilberer.dev.",
       updated: "Stand: November 2026",
       sections: [
         { paragraphs: [[profile.name], ["Saarland, Deutschland"]] },
@@ -40,6 +41,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
     },
     datenschutz: {
       title: "Datenschutzerklärung",
+      description: "Datenschutzerklärung der Website hilberer.dev zu Hosting bei GitHub Pages, Server-Logs, lokalem Speicher im Browser und deinen Rechten nach DSGVO.",
       updated: "Stand: November 2026",
       sections: [
         {
@@ -118,6 +120,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
   en: {
     impressum: {
       title: "Legal notice",
+      description: "Legal notice of Alexander Hilberer with contact details and information on who is responsible for the content of the website hilberer.dev.",
       updated: "Last updated: November 2026",
       sections: [
         { paragraphs: [[profile.name], ["Saarland, Germany"]] },
@@ -135,6 +138,7 @@ export const legalContent: Record<LangCode, Record<LegalPageId, LegalDoc>> = {
     },
     datenschutz: {
       title: "Privacy policy",
+      description: "Privacy policy of the website hilberer.dev covering hosting on GitHub Pages, server logs, browser storage and your rights under the GDPR.",
       updated: "Last updated: November 2026",
       sections: [
         {
