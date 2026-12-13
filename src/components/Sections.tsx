@@ -225,11 +225,6 @@ export function Projects({ lang }: { lang: LangCode }) {
                   <span className="project-cat__title">{tx(`projects.categories.${category.id}.title`)}</span>
                   <span className="project-cat__count">{t("projects.count" as never, { count: items.length })}</span>
                 </span>
-                <span className="project-cat__chips">
-                  {items.map((project) => (
-                    <span className="project-cat__chip" key={project.id}>{project.title}</span>
-                  ))}
-                </span>
                 <svg className="project-cat__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m6 9 6 6 6-6" />
                 </svg>

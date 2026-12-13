@@ -35,7 +35,7 @@ export const projects = [
     link: "https://github.com/AlexHilberer/Modern_Hadoop",
     environment: "onprem",
     highlights: ["engines", "orchestration", "control"],
-    tech: ["HDFS", "YARN", "Hive on Tez", "HBase", "Spark"],
+    tech: ["Apache Hadoop", "Apache Hive", "Apache HBase", "Apache Spark", "Apache Flink"],
     category: "data",
     order: 4
   },
