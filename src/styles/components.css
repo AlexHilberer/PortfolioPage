@@ -696,8 +696,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 20px;
+  gap: 10px;
+  min-height: 218px;
+  padding: 18px 20px 14px;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -706,49 +707,59 @@
   box-shadow: var(--glow);
 }
 
-/* status node: filled = active, hollow = retired */
-.cert-card::before {
-  position: absolute;
-  top: 22px;
-  right: 20px;
+.cert-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* status dot: filled = active, hollow = retired */
+.cert-card__dot {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 10px rgba(69, 182, 168, 0.7);
-  content: "";
 }
 
 .certifications-grid--retired .cert-card {
   opacity: 0.72;
 }
 
-.certifications-grid--retired .cert-card::before {
+.certifications-grid--retired .cert-card__dot {
   border: 2px solid var(--color-text-muted);
   background: transparent;
   box-shadow: none;
 }
 
+/* three lines are always reserved, so short and long titles give equal cards */
 .cert-card__name {
-  padding-right: 22px;
+  display: -webkit-box;
+  min-height: calc(3 * 1.35em);
+  overflow: hidden;
   font-weight: 650;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .cert-card__code {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 1px solid var(--color-accent-line);
+  border-radius: 999px;
   color: var(--color-accent);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
 
 .cert-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
 }
 
 .cert-issuer {
@@ -760,13 +771,18 @@
 }
 
 .cert-card__verify-link {
-  color: var(--color-accent);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.86rem;
 }
 
-.cert-card__verify-link:hover {
-  color: var(--color-accent-bright);
+@media (max-width: 560px) {
+  .cert-card {
+    min-height: 0;
+  }
+
+  .cert-card__name {
+    min-height: calc(2 * 1.35em);
+    -webkit-line-clamp: 2;
+  }
 }
 
 .credentials-more {
