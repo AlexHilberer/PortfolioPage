@@ -27,6 +27,7 @@ This repository is Alexander Hilberer's portfolio site. It is a React + TypeScri
 - Preserve `target="_blank" rel="noopener noreferrer"` on external links.
 - Keep responsive behaviour and keyboard accessibility intact; interactive controls need correct semantics and ARIA state.
 - Reuse existing CSS variables, classes and component patterns before creating new ones. Put foundational rules in `base.css` or `theme.css`, structural layout in `layout.css`, and reusable or section components in `components.css`.
+- Visible texts (locales and legal content) contain no semicolons; the check fails on them. Continue the sentence with ", and ..." or split it.
 - Do not add third-party font, script or style requests; the check fails if `fonts.googleapis.com` appears. Add new fonts as WOFF2 files under `public/fonts/` with a `@font-face` in `theme.css`.
 - Design language: nodes, links and the wave (see the README). Reuse the spine, node bullets and `LogoMark` before inventing new decoration. Give every `LogoMark` on a page a unique `uid`, and keep the glow filter to the hero. Keep a single filtered group inside the logo: several filtered elements animating at once render a black square in Chrome.
 - Elements that animate in (`useReveal`) must stay fully visible without JavaScript and for reduced-motion visitors; never hide content in the server-rendered markup.
@@ -43,7 +44,7 @@ Add records to `src/data/projects.ts` with `id`, `title`, `link`, `environment` 
 
 ### Homelab page
 
-The homelab has a detail page per language (`HOMELAB_PATHS` in `src/i18n/config.ts`: `/homelab/`, `/en/homelab/`), prerendered, indexed and listed in the sitemap. Copy lives under `homelab.*` in the locales; language-neutral data (diagram nodes, edges, step ids, repository names) is in `src/data/homelab.ts`. `src/components/HomelabPage.tsx` renders the page, `HomelabDiagram.tsx` the inline-SVG architecture diagram. Keep the diagram and text generic: no IP addresses, ports or internal host names (the check fails on IP addresses). Only the public infrastructure repositories are linked; the deploy runner repository stays private and unlinked.
+The homelab has a detail page per language (`HOMELAB_PATHS` in `src/i18n/config.ts`: `/homelab/`, `/en/homelab/`), prerendered, indexed and listed in the sitemap. Copy lives under `homelab.*` in the locales; language-neutral data (diagram nodes, edges, design decision ids, repository names) is in `src/data/homelab.ts`. `src/components/HomelabPage.tsx` renders the page, `HomelabDiagram.tsx` the inline-SVG architecture diagram. Keep the diagram and text generic: no IP addresses, ports or internal host names (the check fails on IP addresses). Only the public infrastructure repositories are linked; the deploy runner repository stays private and unlinked.
 
 ### Exploring and Work
 

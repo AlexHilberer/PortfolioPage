@@ -37,6 +37,4 @@ export const PORTRAIT_NODE_HEIGHT = 54;
 export const repoUrl = (repo: string) => GITHUB + repo;
 
 export const homelabComponents: HomelabNodeId[] = ["dns", "proxy", "sso", "db", "scheduler", "runner"];
-export const homelabRequestSteps = ["lookup", "connect", "authenticate", "serve"] as const;
-export const homelabCertSteps = ["delegate", "request", "challenge", "issue", "renew"] as const;
-export const homelabDecisions = ["schemas", "sso", "dns01", "config"] as const;
+export const homelabDecisions = ["schemas", "sso", "config"] as const;
