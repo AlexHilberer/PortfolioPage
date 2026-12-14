@@ -20,7 +20,7 @@ export const certifications: Certification[] = [
     status: "retired",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/1A0821235FD8A139?sharingId=8D0C852D1B22410B",
-    order: 7
+    order: 9
   },
   {
     id: "ai-102",
@@ -31,7 +31,7 @@ export const certifications: Certification[] = [
     status: "retired",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/4E1216CDB5801C86?sharingId=8D0C852D1B22410B",
-    order: 8
+    order: 10
   },
   {
     id: "dp-600",
@@ -42,7 +42,7 @@ export const certifications: Certification[] = [
     status: "active",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/16DF041E74DE312C?sharingId=8D0C852D1B22410B",
-    order: 4
+    order: 6
   },
   {
     id: "dp-700",
@@ -53,7 +53,7 @@ export const certifications: Certification[] = [
     status: "active",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/C9DFB5E4DCE09CF5?sharingId=8D0C852D1B22410B",
-    order: 3
+    order: 5
   },
   {
     id: "gcp-mle",
@@ -75,7 +75,7 @@ export const certifications: Certification[] = [
     status: "active",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/12FE7CB9BC75200D?sharingId=8D0C852D1B22410B",
-    order: 5
+    order: 7
   },
   {
     id: "az-900",
@@ -86,7 +86,7 @@ export const certifications: Certification[] = [
     status: "active",
     group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/D4807E4A1B4BAE79?sharingId=8D0C852D1B22410B",
-    order: 6
+    order: 8
   },
   {
     id: "ai-300",
@@ -97,7 +97,7 @@ export const certifications: Certification[] = [
     status: "active",
     group: "primary",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/AlexanderHilberer-2441/A19EA22DDBDC4965?sharingId=8D0C852D1B22410B",
-    order: 2
+    order: 3
   },
   {
     id: "ai-103",
@@ -106,8 +106,19 @@ export const certifications: Certification[] = [
     issuer: "Microsoft",
     issuerIcon: "azure",
     status: "active",
-    group: "primary",
+    group: "supporting",
     verifyUrl: "https://learn.microsoft.com/api/credentials/share/de-de/AlexanderHilberer-2441/F43D63C50E6A7431?sharingId=8D0C852D1B22410B",
-    order: 3
+    order: 4
+  },
+  {
+    id: "ai-500",
+    code: "AI-500",
+    name: "Multi-Agent AI Solutions Expert",
+    issuer: "Microsoft",
+    issuerIcon: "azure",
+    status: "active",
+    group: "primary",
+    verifyUrl: "https://learn.microsoft.com/api/credentials/share/de-de/AlexanderHilberer-2441/C20A7C51EFA5160A?sharingId=8D0C852D1B22410B",
+    order: 2
   }
 ];
