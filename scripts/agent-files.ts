@@ -1,6 +1,6 @@
 import { categories } from "../src/data/categories";
 import { certifications } from "../src/data/certifications";
-import { homelabCertSteps, homelabComponents, homelabDecisions, homelabEdges, homelabNodes, homelabRequestSteps } from "../src/data/homelab";
+import { homelabCertSteps, homelabComponents, homelabDecisions, homelabDuties, homelabEdges, homelabMini, homelabNodes, homelabRequestSteps } from "../src/data/homelab";
 import { currentRole, profile } from "../src/data/profile";
 import { projects } from "../src/data/projects";
 import { HOMELAB_PATHS, LANGUAGES, SITE_URL, absoluteUrl, homelabUrl, type LangCode } from "../src/i18n/config";
@@ -116,9 +116,17 @@ export function homelabMarkdown(lang: LangCode, locales: Locales): string {
     out.push(`- ${h.nodes[node.id]}: ${node.tech}${repo}`);
   }
   out.push("", `${LABELS[lang].connections}:`, "");
-  for (const e of homelabEdges) out.push(`- ${h.nodes[e.from]} ${LABELS[lang].to} ${h.nodes[e.to]}: ${h.edges[e.label]}`);
+  for (const e of homelabEdges) out.push(`- ${h.nodes[e.from]} ${LABELS[lang].to} ${h.nodes[e.to]}: ${h.edges[e.label || "route"]}`);
   out.push("", `${LABELS[lang].details}:`, "");
-  for (const id of homelabComponents) out.push(`- **${h.nodes[id]}**: ${h.components[id]}`);
+  for (const id of homelabComponents) {
+    out.push(`- **${h.nodes[id]}**: ${h.components[id]}`);
+    for (const key of homelabDuties) out.push(`  - ${(h.duties as Record<string, Record<string, string>>)[id][key]}`);
+    const mini = homelabMini[id];
+    if (mini) {
+      const part = (side: "in" | "out") => mini[side].map((key) => (h.mini as Record<string, Record<string, Record<string, string>>>)[id][side][key]).join(", ");
+      out.push(`  - ${part("in")} → ${h.nodes[id]} → ${part("out")}`);
+    }
+  }
   out.push("", `## ${h.request.heading}`, "");
   homelabRequestSteps.forEach((s, i) => out.push(`${i + 1}. **${h.request.steps[s].title}**: ${h.request.steps[s].text}`));
   out.push("", `## ${h.certs.heading}`, "", h.certs.text, "");

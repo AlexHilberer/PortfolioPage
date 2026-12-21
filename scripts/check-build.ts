@@ -9,6 +9,7 @@ import { certifications } from "../src/data/certifications";
 import { projects } from "../src/data/projects";
 import { profile } from "../src/data/profile";
 import { legalContent } from "../src/content/legal";
+import { homelabComponents, homelabDuties, homelabMini, homelabNodes } from "../src/data/homelab";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors: string[] = [];
@@ -151,6 +152,31 @@ for (const { code } of LANGUAGES) {
   const home = await readFile(path.join(rootDir, "dist", LANGUAGES.find((l) => l.code === code)!.path, "index.html"), "utf8");
   expect(home.includes(`href="${target}"`), `home page (${code}) has no link to ${target}`);
   expect(!home.includes("Fabric Financial Analytics"), `home page (${code}) still shows the Fabric project`);
+}
+
+// 5b. Homelab copy: every component has its texts and a mini architecture, and the page stays neutral about providers.
+const NEUTRAL_FORBIDDEN = /metube|foundry|azure|openai|gpt-|anthropic|claude/i;
+for (const { code } of LANGUAGES) {
+  const homelab = locales[code].homelab as Record<string, unknown>;
+  for (const node of homelabNodes) expect(Boolean(get(homelab, `nodes.${node.id}`)), `locales/${code}.json is missing homelab.nodes.${node.id}`);
+  for (const id of homelabComponents) {
+    expect(Boolean(get(homelab, `components.${id}`)), `locales/${code}.json is missing homelab.components.${id}`);
+    for (const key of homelabDuties) {
+      const duty = String(get(homelab, `duties.${id}.${key}`) ?? "");
+      expect(duty !== "", `locales/${code}.json is missing homelab.duties.${id}.${key}`);
+    }
+    const mini = homelabMini[id];
+    expect(Boolean(mini), `homelabMini has no entry for "${id}"`);
+    for (const [side, keys] of Object.entries(mini ?? { in: [], out: [] })) {
+      for (const key of keys) {
+        const text = String(get(homelab, `mini.${id}.${side}.${key}`) ?? "");
+        expect(text !== "", `locales/${code}.json is missing homelab.mini.${id}.${side}.${key}`);
+        expect(text.length <= 36, `locales/${code}.json homelab.mini.${id}.${side}.${key} is too long for its box`);
+      }
+    }
+  }
+  const copy = JSON.stringify(homelab) + String(get(locales[code], "projects.homelab.description")) + homelabNodes.map((n) => n.tech).join(" ");
+  expect(!NEUTRAL_FORBIDDEN.test(copy), `the homelab copy (${code}) names a provider, a model or a download tool`);
 }
 
 const sitemap = await readFile(path.join(rootDir, "dist/sitemap.xml"), "utf8");

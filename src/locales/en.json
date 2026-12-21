@@ -148,7 +148,7 @@
       }
     },
     "homelab": {
-      "description": "The infrastructure behind some of my other projects, a single server running DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
+      "description": "The infrastructure behind some of my other projects, a single server running DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a gateway for AI services, a media and a file server, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
       "highlights": {
         "sso": "Authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
         "database": "One PostgreSQL with a schema and role per application, declarative migrations and rotating backups.",
@@ -189,9 +189,9 @@
   "homelab": {
     "back": "Back to projects",
     "title": "Homelab",
-    "intro": "A single server that runs the infrastructure behind some of my side projects, from name resolution and HTTPS with real certificates to single sign-on, one shared database, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own public repository.",
+    "intro": "A single server that runs the infrastructure behind some of my side projects, from name resolution and HTTPS with real certificates to single sign-on, one shared database, a gateway for AI services, a media and a file server, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own public repository.",
     "diagram": {
-      "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, scheduler, deployment runner and certificate authority",
+      "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, LLM gateway, media server, file server, scheduler, deployment runner and certificate authority",
       "heading": "Architecture",
       "intro": "Arrows show who talks to whom. Click a component for details and its repository.",
       "close": "Close",
@@ -206,7 +206,10 @@
       "db": "Database",
       "scheduler": "Scheduler",
       "runner": "Deploy runner",
-      "acme": "Certificates"
+      "acme": "Certificates",
+      "gateway": "LLM gateway",
+      "media": "Media server",
+      "files": "File server"
     },
     "edges": {
       "lookup": "name lookup",
@@ -217,7 +220,8 @@
       "schemas": "schema per app",
       "automation": "job scheduling",
       "dns01": "DNS-01",
-      "deploy": "deploys"
+      "deploy": "deploys",
+      "models": "model access"
     },
     "components": {
       "notPublic": "Not published",
@@ -226,7 +230,147 @@
       "sso": "One identity provider for all applications, with applications, policies and groups declared as blueprints.",
       "db": "One PostgreSQL with pgvector and TimescaleDB. Each application gets its own schema and role from declarative SQL files and versioned migrations, and backups rotate.",
       "scheduler": "A cron scheduler with a dashboard behind single sign-on that automates recurring tasks across the setup.",
-      "runner": "Self-hosted GitHub Actions runners, one per repository, deploy every push to main, with a lock so only one rebuild runs at a time."
+      "runner": "Self-hosted GitHub Actions runners, one per repository, deploy every push to main, with a lock so only one rebuild runs at a time.",
+      "gateway": "A central gateway for AI services. Applications call it with one key each, usage and cost are logged in the database, and the admin interface sits behind single sign-on.",
+      "media": "A music server with apps for phones and the browser. The library lives on the large disk, and sign-in goes through single sign-on instead of local passwords.",
+      "files": "A web file server with several sources, such as files, music and exports of other services, some of them read-only. Sign-in goes through single sign-on."
+    },
+    "mini": {
+      "dns": {
+        "in": {
+          "devices": "Devices at home"
+        },
+        "out": {
+          "hosts": "Local names from a hosts file",
+          "public": "Public resolvers"
+        }
+      },
+      "proxy": {
+        "in": {
+          "browsers": "Browsers"
+        },
+        "out": {
+          "services": "Services by host name",
+          "sso": "Single sign-on check",
+          "certs": "Wildcard certificate"
+        }
+      },
+      "sso": {
+        "in": {
+          "proxy": "Reverse proxy (forward auth)",
+          "apps": "Applications (OIDC)"
+        },
+        "out": {
+          "db": "Own schema in the database",
+          "blueprints": "Blueprints in Git"
+        }
+      },
+      "db": {
+        "in": {
+          "apps": "Applications",
+          "gateway": "LLM gateway",
+          "sso": "Single sign-on"
+        },
+        "out": {
+          "backups": "Rotating backups on disk"
+        }
+      },
+      "gateway": {
+        "in": {
+          "apps": "Applications, one key each",
+          "admins": "Admin UI via SSO"
+        },
+        "out": {
+          "providers": "Model providers",
+          "usage": "Usage and cost log in the database"
+        }
+      },
+      "media": {
+        "in": {
+          "clients": "Phone apps and browsers",
+          "proxy": "Reverse proxy"
+        },
+        "out": {
+          "library": "Music library on disk",
+          "sso": "Sign-in via SSO plugin"
+        }
+      },
+      "files": {
+        "in": {
+          "browsers": "Browsers",
+          "proxy": "Reverse proxy"
+        },
+        "out": {
+          "folders": "Folder sources, some read-only",
+          "sso": "Sign-in via SSO"
+        }
+      },
+      "scheduler": {
+        "in": {
+          "schedule": "Time schedule"
+        },
+        "out": {
+          "jobs": "Backups, cleanup, imports",
+          "sso": "Dashboard behind SSO"
+        }
+      },
+      "runner": {
+        "in": {
+          "push": "Push to main"
+        },
+        "out": {
+          "deploy": "Compose deploy per repository",
+          "lock": "One rebuild at a time"
+        }
+      }
+    },
+    "duties": {
+      "label": "Responsible for",
+      "dns": {
+        "a": "Resolves all local service names",
+        "b": "Keeps the name list in one file in Git",
+        "c": "Forwards unknown names to public resolvers"
+      },
+      "proxy": {
+        "a": "Terminates HTTPS for every service",
+        "b": "Gets and renews the wildcard certificate",
+        "c": "Asks single sign-on before protected services"
+      },
+      "sso": {
+        "a": "Signs users in for all applications",
+        "b": "Holds users, groups and access policies",
+        "c": "Declares applications as blueprints in Git"
+      },
+      "db": {
+        "a": "Stores the data of every application",
+        "b": "Separates applications by schema and role",
+        "c": "Creates rotating backups"
+      },
+      "gateway": {
+        "a": "Gives AI requests one entry point",
+        "b": "Issues one key per application",
+        "c": "Records usage and cost per key"
+      },
+      "media": {
+        "a": "Streams the music library to phones and browsers",
+        "b": "Keeps the library and cache on the large disk",
+        "c": "Signs users in through single sign-on"
+      },
+      "files": {
+        "a": "Gives browser access to the shared folders",
+        "b": "Separates writable from read-only sources",
+        "c": "Signs users in through single sign-on"
+      },
+      "scheduler": {
+        "a": "Runs recurring jobs such as backups and cleanup",
+        "b": "Shows status and history in a dashboard",
+        "c": "Sits behind single sign-on"
+      },
+      "runner": {
+        "a": "Deploys every push to main",
+        "b": "Runs one runner per repository",
+        "c": "Allows only one rebuild at a time"
+      }
     },
     "request": {
       "heading": "How a request flows",
@@ -294,7 +438,7 @@
     },
     "meta": {
       "title": "Homelab Architecture | Alexander Hilberer",
-      "description": "A single server running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL and a deployment pipeline, all as code."
+      "description": "A single server running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL, a gateway for AI services, a media and a file server and a deployment pipeline, all as code."
     }
   }
 }

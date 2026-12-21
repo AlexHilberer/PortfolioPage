@@ -148,7 +148,7 @@
       }
     },
     "homelab": {
-      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server mit DNS, einem Reverse Proxy mit echten Zertifikaten, Single Sign-on, einer gemeinsamen PostgreSQL, einem Job-Scheduler und einer Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
+      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server mit DNS, einem Reverse Proxy mit echten Zertifikaten, Single Sign-on, einer gemeinsamen PostgreSQL, einem Gateway für KI-Dienste, einem Medien- und einem Dateiserver, einem Job-Scheduler und einer Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
       "highlights": {
         "sso": "Authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
         "database": "Eine PostgreSQL mit Schema und Rolle pro Anwendung, deklarative Migrationen und rotierende Backups.",
@@ -189,9 +189,9 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu geplanten Jobs und einer Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
+    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu einem Gateway für KI-Dienste, einem Medien- und einem Dateiserver, geplanten Jobs und einer Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
     "diagram": {
-      "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, Scheduler, Deploy-Runner und Zertifizierungsstelle",
+      "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, LLM-Gateway, Medienserver, Dateiserver, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
       "intro": "Die Pfeile zeigen, wer mit wem spricht. Ein Klick auf einen Baustein zeigt Details und das Repository.",
       "close": "Schließen",
@@ -206,7 +206,10 @@
       "db": "Datenbank",
       "scheduler": "Scheduler",
       "runner": "Deploy-Runner",
-      "acme": "Zertifikate"
+      "acme": "Zertifikate",
+      "gateway": "LLM-Gateway",
+      "media": "Medienserver",
+      "files": "Dateiserver"
     },
     "edges": {
       "lookup": "Auflösung",
@@ -217,7 +220,8 @@
       "schemas": "Schema je App",
       "automation": "Job-Scheduling",
       "dns01": "DNS-01",
-      "deploy": "deployt"
+      "deploy": "deployt",
+      "models": "Modellzugriff"
     },
     "components": {
       "notPublic": "Nicht veröffentlicht",
@@ -226,7 +230,147 @@
       "sso": "Ein Identity Provider für alle Anwendungen, mit Anwendungen, Richtlinien und Zugriffsgruppen als Blueprints.",
       "db": "Eine PostgreSQL mit pgvector und TimescaleDB. Jede Anwendung erhält ihr eigenes Schema und ihre eigene Rolle aus deklarativen SQL-Dateien und versionierten Migrationen, und Backups rotieren.",
       "scheduler": "Ein Cron-Scheduler mit Dashboard hinter Single Sign-on, der wiederkehrende Abläufe im gesamten Setup automatisiert.",
-      "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft."
+      "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft.",
+      "gateway": "Ein zentrales Gateway für KI-Dienste. Anwendungen rufen es mit je einem eigenen Schlüssel auf, Nutzung und Kosten werden in der Datenbank protokolliert, und die Admin-Oberfläche liegt hinter Single Sign-on.",
+      "media": "Ein Musikserver mit Apps für Handy und Browser. Die Bibliothek liegt auf der großen Platte, und die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
+      "files": "Ein Web-Dateiserver mit mehreren Quellen, etwa Dateien, Musik und Exporte anderer Dienste, teils nur lesbar. Die Anmeldung läuft über Single Sign-on."
+    },
+    "mini": {
+      "dns": {
+        "in": {
+          "devices": "Geräte im Heimnetz"
+        },
+        "out": {
+          "hosts": "Lokale Namen aus einer Hosts-Datei",
+          "public": "Öffentliche Resolver"
+        }
+      },
+      "proxy": {
+        "in": {
+          "browsers": "Browser"
+        },
+        "out": {
+          "services": "Dienste nach Hostname",
+          "sso": "Anmeldeprüfung per SSO",
+          "certs": "Wildcard-Zertifikat"
+        }
+      },
+      "sso": {
+        "in": {
+          "proxy": "Reverse Proxy (Forward Auth)",
+          "apps": "Anwendungen (OIDC)"
+        },
+        "out": {
+          "db": "Eigenes Schema in der Datenbank",
+          "blueprints": "Blueprints in Git"
+        }
+      },
+      "db": {
+        "in": {
+          "apps": "Anwendungen",
+          "gateway": "LLM-Gateway",
+          "sso": "Single Sign-on"
+        },
+        "out": {
+          "backups": "Rotierende Backups auf Platte"
+        }
+      },
+      "gateway": {
+        "in": {
+          "apps": "Anwendungen, je ein Schlüssel",
+          "admins": "Admin-Oberfläche per SSO"
+        },
+        "out": {
+          "providers": "Modellanbieter",
+          "usage": "Nutzungsprotokoll in der Datenbank"
+        }
+      },
+      "media": {
+        "in": {
+          "clients": "Handy-Apps und Browser",
+          "proxy": "Reverse Proxy"
+        },
+        "out": {
+          "library": "Musikbibliothek auf der Platte",
+          "sso": "Anmeldung per SSO-Plugin"
+        }
+      },
+      "files": {
+        "in": {
+          "browsers": "Browser",
+          "proxy": "Reverse Proxy"
+        },
+        "out": {
+          "folders": "Ordnerquellen, teils nur lesbar",
+          "sso": "Anmeldung per SSO"
+        }
+      },
+      "scheduler": {
+        "in": {
+          "schedule": "Zeitplan"
+        },
+        "out": {
+          "jobs": "Backups, Aufräumen, Importe",
+          "sso": "Dashboard hinter SSO"
+        }
+      },
+      "runner": {
+        "in": {
+          "push": "Push auf main"
+        },
+        "out": {
+          "deploy": "Compose-Deploy je Repository",
+          "lock": "Ein Rebuild gleichzeitig"
+        }
+      }
+    },
+    "duties": {
+      "label": "Zuständig für",
+      "dns": {
+        "a": "Löst alle lokalen Dienstnamen auf",
+        "b": "Hält die Namensliste in einer Datei in Git",
+        "c": "Leitet unbekannte Namen an öffentliche Resolver weiter"
+      },
+      "proxy": {
+        "a": "Beendet HTTPS für jeden Dienst",
+        "b": "Besorgt und erneuert das Wildcard-Zertifikat",
+        "c": "Fragt vor geschützten Diensten das Single Sign-on"
+      },
+      "sso": {
+        "a": "Meldet Nutzer an allen Anwendungen an",
+        "b": "Verwaltet Nutzer, Gruppen und Zugriffsrichtlinien",
+        "c": "Deklariert Anwendungen als Blueprints in Git"
+      },
+      "db": {
+        "a": "Speichert die Daten jeder Anwendung",
+        "b": "Trennt Anwendungen per Schema und Rolle",
+        "c": "Erstellt rotierende Backups"
+      },
+      "gateway": {
+        "a": "Bietet KI-Anfragen einen einzigen Zugang",
+        "b": "Vergibt einen Schlüssel je Anwendung",
+        "c": "Protokolliert Nutzung und Kosten je Schlüssel"
+      },
+      "media": {
+        "a": "Streamt die Musikbibliothek auf Handy und Browser",
+        "b": "Hält Bibliothek und Cache auf der großen Platte",
+        "c": "Meldet Nutzer per Single Sign-on an"
+      },
+      "files": {
+        "a": "Gibt per Browser Zugriff auf die geteilten Ordner",
+        "b": "Trennt beschreibbare und schreibgeschützte Quellen",
+        "c": "Meldet Nutzer per Single Sign-on an"
+      },
+      "scheduler": {
+        "a": "Führt wiederkehrende Jobs wie Backups und Aufräumen aus",
+        "b": "Zeigt Status und Verlauf in einem Dashboard",
+        "c": "Liegt hinter Single Sign-on"
+      },
+      "runner": {
+        "a": "Deployt jeden Push auf main",
+        "b": "Betreibt einen Runner pro Repository",
+        "c": "Erlaubt nur einen Rebuild gleichzeitig"
+      }
     },
     "request": {
       "heading": "So läuft eine Anfrage",
@@ -294,7 +438,7 @@
     },
     "meta": {
       "title": "Homelab Architektur | Alexander Hilberer",
-      "description": "Ein einzelner Server mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL und Deployment-Pipeline, alles als Code."
+      "description": "Ein einzelner Server mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Medien- und Dateiserver und Deployment-Pipeline, alles als Code."
     }
   }
 }

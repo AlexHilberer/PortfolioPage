@@ -6,12 +6,14 @@ import {
   PORTRAIT_NODE_HEIGHT,
   PORTRAIT_NODE_WIDTH,
   homelabComponents,
+  homelabDuties,
   homelabEdges,
   homelabNodes,
   repoUrl,
   type HomelabNodeId
 } from "../data/homelab";
 import { ArrowIcon } from "./Icons";
+import { HomelabMini } from "./HomelabMini";
 
 const ARROW_GAP = 5;
 
@@ -27,7 +29,7 @@ const LAYOUTS: Layout[] = [
   { name: "wide", box: { width: 990, height: 460 }, nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT, pos: (n) => ({ x: n.x, y: n.y }) },
   {
     name: "portrait",
-    box: { width: 360, height: 520 },
+    box: { width: 360, height: 410 },
     nodeWidth: PORTRAIT_NODE_WIDTH,
     nodeHeight: PORTRAIT_NODE_HEIGHT,
     pos: (n) => ({ x: n.px, y: n.py })
@@ -95,9 +97,11 @@ function DiagramSvg({ layout, onOpen }: { layout: Layout; onOpen: (id: HomelabNo
           return (
             <g key={edge.from + edge.to}>
               <line className="homelab-diagram__edge" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} markerEnd={`url(#${arrowId})`} />
-              <text className="homelab-diagram__edge-label" x={g.mx} y={g.my} textAnchor="middle" dominantBaseline="middle">
-                {tx(`homelab.edges.${edge.label}`)}
-              </text>
+              {edge.label && (
+                <text className="homelab-diagram__edge-label" x={g.mx} y={g.my} textAnchor="middle" dominantBaseline="middle">
+                  {tx(`homelab.edges.${edge.label}`)}
+                </text>
+              )}
             </g>
           );
         })}
@@ -225,7 +229,14 @@ export function HomelabDiagram() {
               {tx(`homelab.nodes.${node.id}`)}
             </h3>
             <p className="homelab-popup__tech">{node.tech}</p>
+            <HomelabMini id={node.id} tech={node.tech} />
             <p className="homelab-popup__text">{tx(`homelab.components.${node.id}`)}</p>
+            <h4 className="homelab-popup__duties-title">{t("homelab.duties.label")}</h4>
+            <ul className="homelab-popup__duties">
+              {homelabDuties.map((key) => (
+                <li key={key}>{tx(`homelab.duties.${node.id}.${key}`)}</li>
+              ))}
+            </ul>
             {node.repo ? (
               <a className="text-link" href={repoUrl(node.repo)} target="_blank" rel="noopener noreferrer">
                 {t("projects.linkLabel")}
