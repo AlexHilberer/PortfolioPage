@@ -1,22 +1,15 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { homelabMini, type HomelabNodeId } from "../data/homelab";
 
-const WIDTH = 480;
-const BOX_W = 148;
-const BOX_H = 52;
-const GAP = 12;
-const CENTER_W = 136;
-const CENTER_H = 64;
 const MAX_CHARS = 18;
 
 /** Greedy wrap into at most two lines, so labels stay inside their box. */
-function wrap(text: string): string[] {
-  const words = text.split(" ");
+function wrap(text: string, max = MAX_CHARS): string[] {
   const lines: string[] = [];
   let line = "";
-  for (const word of words) {
-    if (line && (line + " " + word).length > MAX_CHARS) {
+  for (const word of text.split(" ")) {
+    if (line && (line + " " + word).length > max) {
       lines.push(line);
       line = word;
     } else {
@@ -27,11 +20,13 @@ function wrap(text: string): string[] {
   return lines.slice(0, 2);
 }
 
-function Label({ x, y, text, className }: { x: number; y: number; text: string; className: string }) {
-  const lines = wrap(text);
+type Scene = { text: (key: string) => string; name: string; tech: string; arrow: string };
+
+function Text({ x, y, text, className = "homelab-mini__label", anchor = "middle", max }: { x: number; y: number; text: string; className?: string; anchor?: "start" | "middle" | "end"; max?: number }) {
+  const lines = wrap(text, max);
   const first = y - (lines.length - 1) * 8 + 5;
   return (
-    <text className={className} x={x} textAnchor="middle">
+    <text className={className} x={x} textAnchor={anchor}>
       {lines.map((line, index) => (
         <tspan key={index} x={x} y={first + index * 16}>
           {line}
@@ -41,78 +36,296 @@ function Label({ x, y, text, className }: { x: number; y: number; text: string; 
   );
 }
 
-/** Small architecture sketch inside the component popup: callers on the left, the component in the middle, what it uses on the right. */
+function Box({ x, y, w, h, text, icon, dashed, max }: { x: number; y: number; w: number; h: number; text: string; icon?: ReactNode; dashed?: boolean; max?: number }) {
+  return (
+    <g>
+      <rect className={`homelab-mini__box${dashed ? " homelab-mini__box--dashed" : ""}`} x={x} y={y} width={w} height={h} rx="10" />
+      {icon}
+      <Text x={x + w / 2 + (icon ? 8 : 0)} y={y + h / 2} text={text} max={max ?? (icon ? 15 : MAX_CHARS)} />
+    </g>
+  );
+}
+
+/** The component itself: highlighted, with its name and technology. */
+function Center({ x, y, w, h, scene, round }: { x: number; y: number; w: number; h: number; scene: Scene; round?: boolean }) {
+  return (
+    <g>
+      <rect className="homelab-mini__box homelab-mini__box--center" x={x} y={y} width={w} height={h} rx={round ? h / 2 : 14} />
+      <text className="homelab-mini__name" x={x + w / 2} y={y + h / 2 - 2} textAnchor="middle">
+        {scene.name}
+      </text>
+      <text className="homelab-mini__tech" x={x + w / 2} y={y + h / 2 + 17} textAnchor="middle">
+        {scene.tech}
+      </text>
+    </g>
+  );
+}
+
+function Arrow({ scene, x1, y1, x2, y2, dashed, both }: { scene: Scene; x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }) {
+  return (
+    <line
+      className={`homelab-mini__edge${dashed ? " homelab-mini__edge--dashed" : ""}`}
+      x1={x1}
+      y1={y1}
+      x2={x2}
+      y2={y2}
+      markerEnd={`url(#${scene.arrow})`}
+      markerStart={both ? `url(#${scene.arrow})` : undefined}
+    />
+  );
+}
+
+function Elbow({ scene, d }: { scene: Scene; d: string }) {
+  return <path className="homelab-mini__edge" d={d} fill="none" markerEnd={`url(#${scene.arrow})`} />;
+}
+
+/* Small icons, drawn at (x, y) as the top left corner. */
+function Lock({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="homelab-mini__icon" transform={`translate(${x} ${y})`}>
+      <rect x="0" y="7" width="14" height="10" rx="2" />
+      <path d="M3 7V5a4 4 0 0 1 8 0v2" fill="none" />
+    </g>
+  );
+}
+
+function Key({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="homelab-mini__icon" transform={`translate(${x} ${y})`}>
+      <circle cx="5" cy="9" r="4" fill="none" />
+      <path d="M9 9h10M15 9v4M18 9v3" fill="none" />
+    </g>
+  );
+}
+
+function Clock({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  return (
+    <g className="homelab-mini__icon">
+      <circle cx={cx} cy={cy} r={r} fill="none" />
+      <path d={`M${cx} ${cy - r * 0.6}V${cy}L${cx + r * 0.45} ${cy + r * 0.3}`} fill="none" />
+    </g>
+  );
+}
+
+function Folder({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="homelab-mini__icon" transform={`translate(${x} ${y})`}>
+      <path d="M0 4a2 2 0 0 1 2-2h5l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z" fill="none" />
+    </g>
+  );
+}
+
+function Disc({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number; fill?: boolean }) {
+  const ry = 11;
+  return (
+    <g className={`homelab-mini__disc${fill ? " homelab-mini__disc--center" : ""}`}>
+      <path d={`M${x} ${y + ry}V${y + h - ry}a${w / 2} ${ry} 0 0 0 ${w} 0V${y + ry}`} />
+      <ellipse cx={x + w / 2} cy={y + ry} rx={w / 2} ry={ry} />
+    </g>
+  );
+}
+
+function DnsScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={82} w={118} h={56} text={s.text("devices")} />
+      <Arrow scene={s} x1={124} y1={110} x2={168} y2={110} />
+      <Center x={170} y={68} w={130} h={84} scene={s} />
+      <Elbow scene={s} d="M302 96C330 96 332 44 356 44" />
+      <Elbow scene={s} d="M302 124C330 124 332 176 356 176" />
+      <Text x={330} y={76} text={s.text("local")} className="homelab-mini__note" anchor="middle" max={14} />
+      <Text x={330} y={150} text={s.text("other")} className="homelab-mini__note" anchor="middle" max={14} />
+      <Box x={358} y={14} w={118} h={60} text={s.text("hosts")} icon={<Folder x={366} y={35} />} max={10} />
+      <Box x={358} y={146} w={118} h={60} text={s.text("public")} />
+    </>
+  );
+}
+
+function ProxyScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={82} w={100} h={56} text={s.text("browsers")} />
+      <Arrow scene={s} x1={106} y1={110} x2={160} y2={110} />
+      <Text x={133} y={98} text={s.text("https")} className="homelab-mini__note" max={10} />
+      <Center x={162} y={62} w={150} h={96} scene={s} />
+      <Lock x={292} y={52} />
+      <Arrow scene={s} x1={314} y1={90} x2={352} y2={34} />
+      <Arrow scene={s} x1={314} y1={110} x2={352} y2={110} both dashed />
+      <Arrow scene={s} x1={314} y1={130} x2={352} y2={186} dashed />
+      <Box x={354} y={6} w={122} h={56} text={s.text("services")} />
+      <Box x={354} y={84} w={122} h={56} text={s.text("sso")} dashed max={12} />
+      <Box x={354} y={160} w={122} h={56} text={s.text("certs")} icon={<Lock x={362} y={178} />} dashed max={11} />
+    </>
+  );
+}
+
+function SsoScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <circle className="homelab-mini__ring" cx={240} cy={110} r={78} />
+      <Box x={4} y={84} w={140} h={52} text={s.text("proxy")} />
+      <Arrow scene={s} x1={146} y1={110} x2={188} y2={110} />
+      <Box x={150} y={2} w={180} h={44} text={s.text("apps")} max={22} />
+      <Arrow scene={s} x1={240} y1={48} x2={240} y2={72} />
+      <Center x={176} y={72} w={128} h={76} scene={s} round />
+      <Box x={338} y={84} w={138} h={52} text={s.text("db")} />
+      <Arrow scene={s} x1={306} y1={110} x2={336} y2={110} />
+      <Box x={170} y={174} w={140} h={44} text={s.text("blueprints")} dashed />
+      <Arrow scene={s} x1={240} y1={172} x2={240} y2={150} dashed />
+    </>
+  );
+}
+
+function DbScene({ s }: { s: Scene }) {
+  const slabs = [26, 80, 134];
+  return (
+    <>
+      {(["apps", "gateway", "sso"] as const).map((key, index) => (
+        <g key={key}>
+          <Box x={4} y={slabs[index] - 4} w={118} h={44} text={s.text(key)} />
+          <Arrow scene={s} x1={124} y1={slabs[index] + 18} x2={186} y2={slabs[index] + 22} />
+        </g>
+      ))}
+      {slabs.map((y, index) => (
+        <Disc key={y} x={190} y={y} w={120} h={46} fill={index === 1} />
+      ))}
+      <text className="homelab-mini__name" x={250} y={slabs[1] + 33} textAnchor="middle">{s.name}</text>
+      <Text x={250} y={210} text={s.text("stack")} className="homelab-mini__note" max={30} />
+      <Arrow scene={s} x1={312} y1={110} x2={340} y2={110} />
+      <Box x={342} y={80} w={136} h={60} text={s.text("backups")} max={12} />
+    </>
+  );
+}
+
+function GatewayScene({ s }: { s: Scene }) {
+  return (
+    <>
+      {[16, 66, 116].map((y) => (
+        <g key={y}>
+          <rect className="homelab-mini__box" x={6} y={y} width={92} height={38} rx="10" />
+          <Key x={14} y={y + 10} />
+          <rect className="homelab-mini__bar" x={42} y={y + 17} width={46} height={5} rx="2.5" />
+          <Arrow scene={s} x1={100} y1={y + 19} x2={150} y2={Math.min(Math.max(y + 19, 62), 96)} />
+        </g>
+      ))}
+      <Text x={52} y={182} text={s.text("apps")} className="homelab-mini__note" max={20} />
+      <path className="homelab-mini__funnel" d="M150 40H300L262 110V138H188V110Z" />
+      <text className="homelab-mini__name" x={225} y={72} textAnchor="middle">{s.name}</text>
+      <text className="homelab-mini__tech" x={225} y={90} textAnchor="middle">{s.tech}</text>
+      <Text x={225} y={118} text={s.text("one")} className="homelab-mini__note" max={16} />
+      <Arrow scene={s} x1={274} y1={82} x2={350} y2={84} />
+      <Box x={352} y={52} w={124} h={64} text={s.text("providers")} />
+      <Arrow scene={s} x1={225} y1={140} x2={225} y2={166} />
+      <Disc x={196} y={168} w={58} h={40} />
+      <Text x={262} y={194} text={s.text("usage")} className="homelab-mini__note" anchor="start" max={22} />
+      <Box x={352} y={138} w={124} h={48} text={s.text("admins")} icon={<Lock x={360} y={152} />} dashed />
+      <Arrow scene={s} x1={350} y1={138} x2={288} y2={108} dashed />
+    </>
+  );
+}
+
+function MediaScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Disc x={8} y={52} w={92} h={64} />
+      <Text x={54} y={146} text={s.text("library")} className="homelab-mini__note" max={16} />
+      <Arrow scene={s} x1={104} y1={84} x2={166} y2={84} />
+      <Center x={168} y={42} w={140} h={84} scene={s} />
+      <Arrow scene={s} x1={310} y1={84} x2={372} y2={84} />
+      <Text x={342} y={70} text={s.text("play")} className="homelab-mini__note" max={12} />
+      <rect className="homelab-mini__box" x={374} y={32} width={96} height={104} rx="14" />
+      <path className="homelab-mini__play" d="M412 70 L436 84 L412 98 Z" />
+      <Text x={422} y={120} text={s.text("clients")} className="homelab-mini__note" max={14} />
+      <Box x={168} y={170} w={140} h={46} text={s.text("sso")} icon={<Lock x={176} y={186} />} dashed />
+      <Arrow scene={s} x1={238} y1={168} x2={238} y2={128} dashed />
+    </>
+  );
+}
+
+function FilesScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={82} w={100} h={56} text={s.text("browsers")} />
+      <Arrow scene={s} x1={106} y1={110} x2={150} y2={110} />
+      <Center x={152} y={64} w={140} h={92} scene={s} />
+      <path className="homelab-mini__edge" d="M294 110H322M322 38V182" fill="none" />
+      <Elbow scene={s} d="M322 38H350" />
+      <Elbow scene={s} d="M322 110H350" />
+      <Elbow scene={s} d="M322 182H350" />
+      <Box x={352} y={10} w={124} h={56} text={s.text("writable")} icon={<Folder x={360} y={28} />} />
+      <Box x={352} y={82} w={124} h={56} text={s.text("readonly")} icon={<Lock x={360} y={99} />} />
+      <Box x={352} y={154} w={124} h={56} text={s.text("sso")} icon={<Lock x={360} y={171} />} dashed max={11} />
+    </>
+  );
+}
+
+function SchedulerScene({ s }: { s: Scene }) {
+  const pills: [number, string][] = [[24, "backup"], [172, "cleanup"], [320, "imports"]];
+  return (
+    <>
+      <Center x={4} y={10} w={150} h={70} scene={s} />
+      <Clock cx={196} cy={44} r={20} />
+      <Text x={228} y={44} text={s.text("schedule")} className="homelab-mini__note" anchor="start" max={16} />
+      <line className="homelab-mini__edge" x1={10} y1={150} x2={466} y2={150} markerEnd={`url(#${s.arrow})`} />
+      {pills.map(([x, key]) => (
+        <g key={key}>
+          <line className="homelab-mini__edge homelab-mini__edge--dashed" x1={x + 66} y1={118} x2={x + 66} y2={148} />
+          <circle className="homelab-mini__dot" cx={x + 66} cy={150} r={5} />
+          <Box x={x} y={92} w={132} h={30} text={s.text(key)} />
+        </g>
+      ))}
+      <Box x={110} y={174} w={260} h={40} text={s.text("sso")} icon={<Lock x={118} y={187} />} dashed />
+    </>
+  );
+}
+
+function RunnerScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={66} w={96} h={68} text={s.text("push")} max={9} />
+      <Arrow scene={s} x1={102} y1={100} x2={126} y2={100} />
+      <Center x={128} y={56} w={132} h={88} scene={s} />
+      <Arrow scene={s} x1={262} y1={100} x2={286} y2={100} />
+      <Box x={288} y={66} w={96} h={68} text={s.text("lock")} max={10} />
+      <Lock x={329} y={40} />
+      <Arrow scene={s} x1={386} y1={100} x2={408} y2={100} />
+      <Box x={410} y={66} w={66} h={68} text={s.text("live")} />
+      <Text x={146} y={170} text={s.text("runner")} className="homelab-mini__note" max={24} />
+    </>
+  );
+}
+
+const SCENES: Record<string, (props: { s: Scene }) => ReactNode> = {
+  dns: DnsScene,
+  proxy: ProxyScene,
+  sso: SsoScene,
+  db: DbScene,
+  gateway: GatewayScene,
+  media: MediaScene,
+  files: FilesScene,
+  scheduler: SchedulerScene,
+  runner: RunnerScene
+};
+
+/** Small architecture sketch inside the component popup, one drawing per component. */
 export function HomelabMini({ id, tech }: { id: HomelabNodeId; tech: string }) {
   const { t } = useTranslation();
-  const tx = (key: string) => t(key as never) as string;
-  const markerId = "mini-arrow-" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const mini = homelabMini[id];
-  if (!mini) return null;
-
-  const rows = Math.max(mini.in.length, mini.out.length);
-  const height = Math.max(rows * BOX_H + (rows - 1) * GAP, CENTER_H);
-  const centerX = (WIDTH - CENTER_W) / 2;
-  const centerY = (height - CENTER_H) / 2;
-  const column = (count: number) => {
-    const total = count * BOX_H + (count - 1) * GAP;
-    const top = (height - total) / 2;
-    return Array.from({ length: count }, (_, index) => top + index * (BOX_H + GAP));
-  };
-  const leftTops = column(mini.in.length);
-  const rightTops = column(mini.out.length);
-  const leftTexts = mini.in.map((key) => tx(`homelab.mini.${id}.in.${key}`));
-  const rightTexts = mini.out.map((key) => tx(`homelab.mini.${id}.out.${key}`));
-  const name = tx(`homelab.nodes.${id}`);
-  const description = `${leftTexts.join(", ")} → ${name} → ${rightTexts.join(", ")}`;
-
+  const arrow = "mini-arrow-" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  const keys = homelabMini[id];
+  const Drawing = SCENES[id];
+  if (!keys || !Drawing) return null;
+  const text = (key: string) => t(`homelab.mini.${id}.${key}` as never) as string;
+  const name = t(`homelab.nodes.${id}` as never) as string;
+  const scene: Scene = { text, name, tech, arrow };
+  const description = `${name}: ${keys.map(text).join(", ")}`;
   return (
-    <svg className="homelab-mini" viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={description}>
+    <svg className="homelab-mini" viewBox="0 0 480 220" role="img" aria-label={description}>
       <defs>
-        <marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker id={arrow} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M1 1.5L8.5 5L1 8.5z" className="homelab-diagram__arrow" />
         </marker>
       </defs>
-      {leftTops.map((top, index) => (
-        <line
-          key={"l" + index}
-          className="homelab-mini__edge"
-          x1={BOX_W + 4}
-          y1={top + BOX_H / 2}
-          x2={centerX - 4}
-          y2={centerY + CENTER_H / 2}
-          markerEnd={`url(#${markerId})`}
-        />
-      ))}
-      {rightTops.map((top, index) => (
-        <line
-          key={"r" + index}
-          className="homelab-mini__edge"
-          x1={centerX + CENTER_W + 4}
-          y1={centerY + CENTER_H / 2}
-          x2={WIDTH - BOX_W - 4}
-          y2={top + BOX_H / 2}
-          markerEnd={`url(#${markerId})`}
-        />
-      ))}
-      {leftTops.map((top, index) => (
-        <g key={"lb" + index}>
-          <rect className="homelab-mini__box" x={0} y={top} width={BOX_W} height={BOX_H} rx="10" />
-          <Label className="homelab-mini__label" x={BOX_W / 2} y={top + BOX_H / 2} text={leftTexts[index]} />
-        </g>
-      ))}
-      {rightTops.map((top, index) => (
-        <g key={"rb" + index}>
-          <rect className="homelab-mini__box" x={WIDTH - BOX_W} y={top} width={BOX_W} height={BOX_H} rx="10" />
-          <Label className="homelab-mini__label" x={WIDTH - BOX_W / 2} y={top + BOX_H / 2} text={rightTexts[index]} />
-        </g>
-      ))}
-      <rect className="homelab-mini__box homelab-mini__box--center" x={centerX} y={centerY} width={CENTER_W} height={CENTER_H} rx="14" />
-      <text className="homelab-mini__name" x={WIDTH / 2} y={centerY + CENTER_H / 2 - 3} textAnchor="middle">
-        {name}
-      </text>
-      <text className="homelab-mini__tech" x={WIDTH / 2} y={centerY + CENTER_H / 2 + 16} textAnchor="middle">
-        {tech}
-      </text>
+      <Drawing s={scene} />
     </svg>
   );
 }

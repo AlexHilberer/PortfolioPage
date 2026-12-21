@@ -122,10 +122,7 @@ export function homelabMarkdown(lang: LangCode, locales: Locales): string {
     out.push(`- **${h.nodes[id]}**: ${h.components[id]}`);
     for (const key of homelabDuties) out.push(`  - ${(h.duties as Record<string, Record<string, string>>)[id][key]}`);
     const mini = homelabMini[id];
-    if (mini) {
-      const part = (side: "in" | "out") => mini[side].map((key) => (h.mini as Record<string, Record<string, Record<string, string>>>)[id][side][key]).join(", ");
-      out.push(`  - ${part("in")} → ${h.nodes[id]} → ${part("out")}`);
-    }
+    if (mini) out.push(`  - ${mini.map((key) => (h.mini as Record<string, Record<string, string>>)[id][key]).join(", ")}`);
   }
   out.push("", `## ${h.request.heading}`, "");
   homelabRequestSteps.forEach((s, i) => out.push(`${i + 1}. **${h.request.steps[s].title}**: ${h.request.steps[s].text}`));

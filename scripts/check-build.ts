@@ -167,12 +167,10 @@ for (const { code } of LANGUAGES) {
     }
     const mini = homelabMini[id];
     expect(Boolean(mini), `homelabMini has no entry for "${id}"`);
-    for (const [side, keys] of Object.entries(mini ?? { in: [], out: [] })) {
-      for (const key of keys) {
-        const text = String(get(homelab, `mini.${id}.${side}.${key}`) ?? "");
-        expect(text !== "", `locales/${code}.json is missing homelab.mini.${id}.${side}.${key}`);
-        expect(text.length <= 36, `locales/${code}.json homelab.mini.${id}.${side}.${key} is too long for its box`);
-      }
+    for (const key of mini ?? []) {
+      const text = String(get(homelab, `mini.${id}.${key}`) ?? "");
+      expect(text !== "", `locales/${code}.json is missing homelab.mini.${id}.${key}`);
+      expect(text.length <= 36, `locales/${code}.json homelab.mini.${id}.${key} is too long for its drawing`);
     }
   }
   const copy = JSON.stringify(homelab) + String(get(locales[code], "projects.homelab.description")) + homelabNodes.map((n) => n.tech).join(" ");

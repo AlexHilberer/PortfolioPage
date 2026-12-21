@@ -148,11 +148,11 @@
       }
     },
     "homelab": {
-      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server mit DNS, einem Reverse Proxy mit echten Zertifikaten, Single Sign-on, einer gemeinsamen PostgreSQL, einem Gateway für KI-Dienste, einem Medien- und einem Dateiserver, einem Job-Scheduler und einer Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes öffentliches Repository.",
+      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server, auf dem zentral ist, was sich teilen lässt: ein Reverse Proxy mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste, dazu ein Medienserver, ein Dateiserver, ein Job-Scheduler und eine Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
       "highlights": {
         "sso": "Authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
-        "database": "Eine PostgreSQL mit Schema und Rolle pro Anwendung, deklarative Migrationen und rotierende Backups.",
-        "delivery": "Ein Push auf main rollt den passenden Dienst über einen selbst gehosteten GitHub-Actions-Runner aus."
+        "database": "Eine zentrale PostgreSQL mit Schema und Rolle pro Anwendung, auch für den Anmeldedienst und das KI-Gateway, mit deklarativen Migrationen und rotierenden Backups.",
+        "gateway": "Ein zentrales Gateway für KI-Dienste mit einem Schlüssel pro Anwendung, dessen Schlüssel, Nutzung und Kosten in der zentralen PostgreSQL liegen."
       }
     },
     "detailsLabel": "Details ansehen",
@@ -189,7 +189,7 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt, von Namensauflösung und HTTPS mit echten Zertifikaten über Single Sign-on und eine gemeinsame Datenbank bis zu einem Gateway für KI-Dienste, einem Medien- und einem Dateiserver, geplanten Jobs und einer Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes öffentliches Repository.",
+    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt und einer Regel folgt: Was sich teilen lässt, ist zentral. Ein Einstiegspunkt mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste bedienen jede Anwendung, dazu kommen ein Medienserver, ein Dateiserver, geplante Jobs und eine Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
     "diagram": {
       "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, LLM-Gateway, Medienserver, Dateiserver, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
@@ -237,91 +237,63 @@
     },
     "mini": {
       "dns": {
-        "in": {
-          "devices": "Geräte im Heimnetz"
-        },
-        "out": {
-          "hosts": "Lokale Namen aus einer Hosts-Datei",
-          "public": "Öffentliche Resolver"
-        }
+        "devices": "Geräte zuhause",
+        "local": "Bekannt",
+        "other": "Andere",
+        "hosts": "Hosts-Datei",
+        "public": "Öffentliche Resolver"
       },
       "proxy": {
-        "in": {
-          "browsers": "Browser"
-        },
-        "out": {
-          "services": "Dienste nach Hostname",
-          "sso": "Anmeldeprüfung per SSO",
-          "certs": "Wildcard-Zertifikat"
-        }
+        "browsers": "Browser",
+        "https": "HTTPS",
+        "services": "Dienste nach Hostname",
+        "sso": "Anmeldung",
+        "certs": "Zertifikat"
       },
       "sso": {
-        "in": {
-          "proxy": "Reverse Proxy (Forward Auth)",
-          "apps": "Anwendungen (OIDC)"
-        },
-        "out": {
-          "db": "Eigenes Schema in der Datenbank",
-          "blueprints": "Blueprints in Git"
-        }
+        "proxy": "Reverse Proxy",
+        "apps": "Anwendungen (OIDC)",
+        "db": "Eigenes Schema in der Datenbank",
+        "blueprints": "Blueprints in Git"
       },
       "db": {
-        "in": {
-          "apps": "Anwendungen",
-          "gateway": "LLM-Gateway",
-          "sso": "Single Sign-on"
-        },
-        "out": {
-          "backups": "Rotierende Backups auf Platte"
-        }
+        "apps": "Anwendungen",
+        "gateway": "KI-Gateway",
+        "sso": "Single Sign-on",
+        "stack": "Ein Schema pro Dienst",
+        "backups": "Rotierende Backups"
       },
       "gateway": {
-        "in": {
-          "apps": "Anwendungen, je ein Schlüssel",
-          "admins": "Admin-Oberfläche per SSO"
-        },
-        "out": {
-          "providers": "Modellanbieter",
-          "usage": "Nutzungsprotokoll in der Datenbank"
-        }
+        "apps": "Apps, je ein Schlüssel",
+        "one": "Ein Endpunkt",
+        "providers": "Modellanbieter",
+        "usage": "Nutzung und Kosten",
+        "admins": "Admin-UI per SSO"
       },
       "media": {
-        "in": {
-          "clients": "Handy-Apps und Browser",
-          "proxy": "Reverse Proxy"
-        },
-        "out": {
-          "library": "Musikbibliothek auf der Platte",
-          "sso": "Anmeldung per SSO-Plugin"
-        }
+        "library": "Musikbibliothek",
+        "play": "Stream",
+        "clients": "Handy-Apps und Browser",
+        "sso": "Anmeldung per SSO-Plugin"
       },
       "files": {
-        "in": {
-          "browsers": "Browser",
-          "proxy": "Reverse Proxy"
-        },
-        "out": {
-          "folders": "Ordnerquellen, teils nur lesbar",
-          "sso": "Anmeldung per SSO"
-        }
+        "browsers": "Browser",
+        "writable": "Schreibbare Ordner",
+        "readonly": "Nur lesbare Ordner",
+        "sso": "Anmeldung per SSO"
       },
       "scheduler": {
-        "in": {
-          "schedule": "Zeitplan"
-        },
-        "out": {
-          "jobs": "Backups, Aufräumen, Importe",
-          "sso": "Dashboard hinter SSO"
-        }
+        "schedule": "Zeitplan",
+        "backup": "Backups",
+        "cleanup": "Aufräumen",
+        "imports": "Importe",
+        "sso": "Dashboard hinter SSO"
       },
       "runner": {
-        "in": {
-          "push": "Push auf main"
-        },
-        "out": {
-          "deploy": "Compose-Deploy je Repository",
-          "lock": "Ein Rebuild gleichzeitig"
-        }
+        "push": "Push auf main",
+        "runner": "Ein Runner pro Repository",
+        "lock": "Deploy-Sperre",
+        "live": "Live"
       }
     },
     "duties": {
@@ -389,7 +361,7 @@
         },
         "serve": {
           "title": "Ausliefern",
-          "text": "Die Anwendung liest und schreibt ihr eigenes Schema in der gemeinsamen Datenbank."
+          "text": "Die Anwendung liest und schreibt ihr eigenes Schema in der gemeinsamen Datenbank und ruft für KI-Funktionen das zentrale Gateway auf."
         }
       }
     },
@@ -423,12 +395,20 @@
       "heading": "Entwurfsentscheidungen",
       "items": {
         "schemas": {
-          "title": "Eine Datenbank, ein Schema pro App.",
-          "text": "Eine Instanz zum Sichern und Wiederherstellen statt eines Datenbank-Containers pro Anwendung."
+          "title": "Eine zentrale PostgreSQL, ein Schema pro App.",
+          "text": "Eine Instanz zum Sichern und Wiederherstellen statt eines Datenbank-Containers pro Anwendung. Auch der Anmeldedienst und das KI-Gateway halten ihren Zustand dort."
         },
         "sso": {
           "title": "Single Sign-on überall.",
           "text": "Anwendungen sprechen entweder OIDC oder sind per Forward Authentication geschützt, keine braucht einen eigenen Passwortspeicher."
+        },
+        "gateway": {
+          "title": "Ein zentrales Gateway für KI-Dienste.",
+          "text": "Anwendungen sprechen einen einheitlichen Standard-Endpunkt mit einem eigenen Schlüssel an. Schlüssel, Nutzung und Kosten liegen in der zentralen Datenbank, und ein Anbieter lässt sich wechseln, ohne eine Anwendung anzufassen."
+        },
+        "storage": {
+          "title": "Schnelle Platte für Zustand, große Platte für Daten.",
+          "text": "Datenbanken und Konfiguration bleiben auf der schnellen Platte, während Medien, Dateien, Backups und Container-Images auf der großen liegen."
         },
         "config": {
           "title": "Konfiguration als Code.",

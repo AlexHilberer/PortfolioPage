@@ -148,11 +148,11 @@
       }
     },
     "homelab": {
-      "description": "The infrastructure behind some of my other projects, a single server running DNS, a reverse proxy with real certificates, single sign-on, one shared PostgreSQL, a gateway for AI services, a media and a file server, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own public repository.",
+      "description": "The infrastructure behind some of my other projects, a single server where whatever can be shared is central: one reverse proxy with real certificates, one identity provider, one PostgreSQL and one gateway for AI services, next to a media server, a file server, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own repository, linked where it is public.",
       "highlights": {
         "sso": "Authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
-        "database": "One PostgreSQL with a schema and role per application, declarative migrations and rotating backups.",
-        "delivery": "A push to main deploys the matching service through a self-hosted GitHub Actions runner."
+        "database": "One central PostgreSQL with a schema and role per application, also for the sign-on service and the AI gateway, with declarative migrations and rotating backups.",
+        "gateway": "One central gateway for AI services with a key per application, its keys, usage and cost stored in the central PostgreSQL."
       }
     },
     "detailsLabel": "View details",
@@ -189,7 +189,7 @@
   "homelab": {
     "back": "Back to projects",
     "title": "Homelab",
-    "intro": "A single server that runs the infrastructure behind some of my side projects, from name resolution and HTTPS with real certificates to single sign-on, one shared database, a gateway for AI services, a media and a file server, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own public repository.",
+    "intro": "A single server that runs the infrastructure behind some of my side projects, built around one rule: whatever can be shared is central. One entry point with real certificates, one identity provider, one PostgreSQL and one gateway for AI services serve every application, next to a media server, a file server, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own repository, linked where it is public.",
     "diagram": {
       "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, LLM gateway, media server, file server, scheduler, deployment runner and certificate authority",
       "heading": "Architecture",
@@ -237,91 +237,63 @@
     },
     "mini": {
       "dns": {
-        "in": {
-          "devices": "Devices at home"
-        },
-        "out": {
-          "hosts": "Local names from a hosts file",
-          "public": "Public resolvers"
-        }
+        "devices": "Devices at home",
+        "local": "Known",
+        "other": "Others",
+        "hosts": "Hosts file",
+        "public": "Public resolvers"
       },
       "proxy": {
-        "in": {
-          "browsers": "Browsers"
-        },
-        "out": {
-          "services": "Services by host name",
-          "sso": "Single sign-on check",
-          "certs": "Wildcard certificate"
-        }
+        "browsers": "Browsers",
+        "https": "HTTPS",
+        "services": "Services by host name",
+        "sso": "Sign-in",
+        "certs": "Certificate"
       },
       "sso": {
-        "in": {
-          "proxy": "Reverse proxy (forward auth)",
-          "apps": "Applications (OIDC)"
-        },
-        "out": {
-          "db": "Own schema in the database",
-          "blueprints": "Blueprints in Git"
-        }
+        "proxy": "Reverse proxy",
+        "apps": "Applications (OIDC)",
+        "db": "Own schema in the database",
+        "blueprints": "Blueprints in Git"
       },
       "db": {
-        "in": {
-          "apps": "Applications",
-          "gateway": "LLM gateway",
-          "sso": "Single sign-on"
-        },
-        "out": {
-          "backups": "Rotating backups on disk"
-        }
+        "apps": "Applications",
+        "gateway": "AI gateway",
+        "sso": "Single sign-on",
+        "stack": "One schema per service",
+        "backups": "Rotating backups"
       },
       "gateway": {
-        "in": {
-          "apps": "Applications, one key each",
-          "admins": "Admin UI via SSO"
-        },
-        "out": {
-          "providers": "Model providers",
-          "usage": "Usage and cost log in the database"
-        }
+        "apps": "Apps, one key each",
+        "one": "One endpoint",
+        "providers": "Model providers",
+        "usage": "Usage and cost",
+        "admins": "Admin UI via SSO"
       },
       "media": {
-        "in": {
-          "clients": "Phone apps and browsers",
-          "proxy": "Reverse proxy"
-        },
-        "out": {
-          "library": "Music library on disk",
-          "sso": "Sign-in via SSO plugin"
-        }
+        "library": "Music library",
+        "play": "Stream",
+        "clients": "Phone apps and browsers",
+        "sso": "Sign-in via SSO plugin"
       },
       "files": {
-        "in": {
-          "browsers": "Browsers",
-          "proxy": "Reverse proxy"
-        },
-        "out": {
-          "folders": "Folder sources, some read-only",
-          "sso": "Sign-in via SSO"
-        }
+        "browsers": "Browsers",
+        "writable": "Writable folders",
+        "readonly": "Read-only folders",
+        "sso": "Sign-in via SSO"
       },
       "scheduler": {
-        "in": {
-          "schedule": "Time schedule"
-        },
-        "out": {
-          "jobs": "Backups, cleanup, imports",
-          "sso": "Dashboard behind SSO"
-        }
+        "schedule": "Time schedule",
+        "backup": "Backups",
+        "cleanup": "Cleanup",
+        "imports": "Imports",
+        "sso": "Dashboard behind SSO"
       },
       "runner": {
-        "in": {
-          "push": "Push to main"
-        },
-        "out": {
-          "deploy": "Compose deploy per repository",
-          "lock": "One rebuild at a time"
-        }
+        "push": "Push to main",
+        "runner": "One runner per repository",
+        "lock": "Deploy lock",
+        "live": "Live"
       }
     },
     "duties": {
@@ -389,7 +361,7 @@
         },
         "serve": {
           "title": "Serve",
-          "text": "The application reads and writes its own schema in the shared database."
+          "text": "The application reads and writes its own schema in the shared database, and calls the central gateway for AI features."
         }
       }
     },
@@ -423,12 +395,20 @@
       "heading": "Design decisions",
       "items": {
         "schemas": {
-          "title": "One database, one schema per app.",
-          "text": "One instance to back up and restore instead of a database container per application."
+          "title": "One central PostgreSQL, one schema per app.",
+          "text": "One instance to back up and restore instead of a database container per application. The sign-on service and the AI gateway keep their state there as well."
         },
         "sso": {
           "title": "Single sign-on everywhere.",
           "text": "Applications either speak OIDC or are protected by forward authentication, so none needs its own password store."
+        },
+        "gateway": {
+          "title": "One central gateway for AI services.",
+          "text": "Applications call one standard endpoint with a key of their own. Keys, usage and cost live in the central database, and a provider can change without touching an application."
+        },
+        "storage": {
+          "title": "Fast disk for state, large disk for data.",
+          "text": "Databases and configuration stay on the fast disk, while media, files, backups and container images live on the large one."
         },
         "config": {
           "title": "Configuration as code.",

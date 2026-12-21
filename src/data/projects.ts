@@ -66,7 +66,7 @@ export const projects = [
     page: "homelab",
     featured: true,
     environment: "onprem",
-    highlights: ["sso", "database", "delivery"],
+    highlights: ["sso", "database", "gateway"],
     tech: ["Caddy", "Authentik", "PostgreSQL", "CoreDNS", "Let's Encrypt"],
     order: 0
   }

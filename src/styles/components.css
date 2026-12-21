@@ -1525,6 +1525,68 @@ body.nav-menu-open::after {
   font-size: 12.5px;
 }
 
+.homelab-mini__box--dashed {
+  stroke-dasharray: 5 4;
+}
+
+.homelab-mini__edge--dashed {
+  stroke-dasharray: 5 4;
+}
+
+.homelab-mini__note {
+  fill: var(--color-text-muted);
+  font-size: 12.5px;
+}
+
+.homelab-mini__icon {
+  stroke: var(--color-accent-bright);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: var(--color-accent-soft);
+}
+
+.homelab-mini__disc path,
+.homelab-mini__disc ellipse {
+  fill: var(--color-bg-elevated);
+  stroke: var(--color-border);
+  stroke-width: 1.2;
+}
+
+.homelab-mini__disc--center path,
+.homelab-mini__disc--center ellipse {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent-bright);
+  stroke-width: 1.8;
+}
+
+.homelab-mini__ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+  opacity: 0.5;
+}
+
+.homelab-mini__funnel {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent-bright);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.homelab-mini__bar {
+  fill: var(--color-border);
+}
+
+.homelab-mini__dot {
+  fill: var(--color-accent-bright);
+}
+
+.homelab-mini__play {
+  fill: var(--color-accent-bright);
+}
+
 .homelab-popup__text {
   margin: 0 0 6px;
   color: var(--color-text-muted);

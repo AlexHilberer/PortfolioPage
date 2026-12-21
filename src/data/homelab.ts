@@ -13,7 +13,7 @@ export const homelabNodes: { id: HomelabNodeId; tech: string; x: number; y: numb
   { id: "runner", tech: "GitHub Actions", x: 630, y: 400, px: 304, py: 260 },
   { id: "scheduler", tech: "cronn", x: 900, y: 60, px: 56, py: 370, repo: "local-cronn" },
   { id: "db", tech: "PostgreSQL", x: 900, y: 230, px: 180, py: 370, repo: "central_postgres" },
-  { id: "gateway", tech: "LiteLLM", x: 900, y: 400, px: 304, py: 370 },
+  { id: "gateway", tech: "LiteLLM", x: 900, y: 400, px: 304, py: 370, repo: "local_litellm" },
   { id: "media", tech: "Jellyfin", x: 90, y: 400, px: 304, py: 40, repo: "local-jellyfin" },
   { id: "files", tech: "Quantum", x: 90, y: 60, px: 56, py: 40, repo: "local_quantum" }
 ];
@@ -44,21 +44,21 @@ export const repoUrl = (repo: string) => GITHUB + repo;
 
 export const homelabComponents: HomelabNodeId[] = ["dns", "proxy", "sso", "db", "gateway", "media", "files", "scheduler", "runner"];
 
-/** Mini architecture per component: the callers on the left and what the component uses on the right. Entries are keys below `homelab.mini.<id>.in` and `.out`. */
-export const homelabMini: Partial<Record<HomelabNodeId, { in: string[]; out: string[] }>> = {
-  dns: { in: ["devices"], out: ["hosts", "public"] },
-  proxy: { in: ["browsers"], out: ["services", "sso", "certs"] },
-  sso: { in: ["proxy", "apps"], out: ["db", "blueprints"] },
-  db: { in: ["apps", "gateway", "sso"], out: ["backups"] },
-  gateway: { in: ["apps", "admins"], out: ["providers", "usage"] },
-  media: { in: ["clients", "proxy"], out: ["library", "sso"] },
-  files: { in: ["browsers", "proxy"], out: ["folders", "sso"] },
-  scheduler: { in: ["schedule"], out: ["jobs", "sso"] },
-  runner: { in: ["push"], out: ["deploy", "lock"] }
+/** Mini architecture per component: the label keys of its drawing, texts below `homelab.mini.<id>.<key>`. The drawings are in `HomelabMini.tsx`. */
+export const homelabMini: Partial<Record<HomelabNodeId, string[]>> = {
+  dns: ["devices", "local", "other", "hosts", "public"],
+  proxy: ["browsers", "https", "services", "sso", "certs"],
+  sso: ["proxy", "apps", "db", "blueprints"],
+  db: ["apps", "gateway", "sso", "stack", "backups"],
+  gateway: ["apps", "one", "providers", "usage", "admins"],
+  media: ["library", "play", "clients", "sso"],
+  files: ["browsers", "writable", "readonly", "sso"],
+  scheduler: ["schedule", "backup", "cleanup", "imports", "sso"],
+  runner: ["push", "runner", "lock", "live"]
 };
 export const homelabRequestSteps = ["lookup", "connect", "authenticate", "serve"] as const;
 export const homelabCertSteps = ["delegate", "request", "challenge", "issue", "renew"] as const;
-export const homelabDecisions = ["schemas", "sso", "config"] as const;
+export const homelabDecisions = ["schemas", "sso", "gateway", "storage", "config"] as const;
 
 /** Every component lists three duties, keys `a` to `c` below `homelab.duties.<id>`. */
 export const homelabDuties = ["a", "b", "c"] as const;
