@@ -155,7 +155,7 @@ for (const { code } of LANGUAGES) {
 }
 
 // 5b. Homelab copy: every component has its texts and a mini architecture, and the page stays neutral about providers.
-const NEUTRAL_FORBIDDEN = /metube|foundry|azure|openai|gpt-|anthropic|claude/i;
+const NEUTRAL_FORBIDDEN = /metube|foundry|azure|openai|gpt-|anthropic|claude|raspberry|\bpi\b|\bdisk\b|platte/i;
 for (const { code } of LANGUAGES) {
   const homelab = locales[code].homelab as Record<string, unknown>;
   for (const node of homelabNodes) expect(Boolean(get(homelab, `nodes.${node.id}`)), `locales/${code}.json is missing homelab.nodes.${node.id}`);

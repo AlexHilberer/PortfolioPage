@@ -223,7 +223,9 @@ export function HomelabDiagram() {
         {node && (
           <div className="homelab-popup__card">
             <button className="homelab-popup__close" type="button" aria-label={t("homelab.diagram.close")} onClick={close}>
-              ×
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M2 2L12 12M12 2L2 12" fill="none" />
+              </svg>
             </button>
             <h3 className="homelab-popup__title" id="homelab-popup-title">
               {tx(`homelab.nodes.${node.id}`)}

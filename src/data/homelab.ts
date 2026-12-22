@@ -29,6 +29,7 @@ export const homelabEdges: { from: HomelabNodeId; to: HomelabNodeId; label: stri
   { from: "apps", to: "sso", label: "oidc" },
   { from: "apps", to: "db", label: "schemas" },
   { from: "apps", to: "gateway", label: "models" },
+  { from: "gateway", to: "db", label: "usage" },
   { from: "scheduler", to: "db", label: "automation" },
   { from: "scheduler", to: "apps", label: "automation" },
   { from: "proxy", to: "acme", label: "dns01" },
@@ -58,7 +59,7 @@ export const homelabMini: Partial<Record<HomelabNodeId, string[]>> = {
 };
 export const homelabRequestSteps = ["lookup", "connect", "authenticate", "serve"] as const;
 export const homelabCertSteps = ["delegate", "request", "challenge", "issue", "renew"] as const;
-export const homelabDecisions = ["schemas", "sso", "gateway", "storage", "config"] as const;
+export const homelabDecisions = ["schemas", "sso", "gateway", "config"] as const;
 
 /** Every component lists three duties, keys `a` to `c` below `homelab.duties.<id>`. */
 export const homelabDuties = ["a", "b", "c"] as const;

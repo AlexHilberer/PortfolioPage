@@ -148,7 +148,7 @@
       }
     },
     "homelab": {
-      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelner Server, auf dem zentral ist, was sich teilen lässt: ein Reverse Proxy mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste, dazu ein Medienserver, ein Dateiserver, ein Job-Scheduler und eine Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
+      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelnes Setup, in dem zentral ist, was sich teilen lässt: ein Reverse Proxy mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste, dazu ein Medienserver, ein Dateiserver, ein Job-Scheduler und eine Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
       "highlights": {
         "sso": "Authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
         "database": "Eine zentrale PostgreSQL mit Schema und Rolle pro Anwendung, auch für den Anmeldedienst und das KI-Gateway, mit deklarativen Migrationen und rotierenden Backups.",
@@ -189,7 +189,7 @@
   "homelab": {
     "back": "Zurück zu den Projekten",
     "title": "Homelab",
-    "intro": "Ein einzelner Server, der die Infrastruktur hinter einigen meiner Nebenprojekte betreibt und einer Regel folgt: Was sich teilen lässt, ist zentral. Ein Einstiegspunkt mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste bedienen jede Anwendung, dazu kommen ein Medienserver, ein Dateiserver, geplante Jobs und eine Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
+    "intro": "Ein einzelnes Setup, das die Infrastruktur hinter einigen meiner Nebenprojekte betreibt und einer Regel folgt: Was sich teilen lässt, ist zentral. Ein Einstiegspunkt mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste bedienen jede Anwendung, dazu kommen ein Medienserver, ein Dateiserver, geplante Jobs und eine Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
     "diagram": {
       "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, LLM-Gateway, Medienserver, Dateiserver, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
@@ -221,7 +221,8 @@
       "automation": "Job-Scheduling",
       "dns01": "DNS-01",
       "deploy": "deployt",
-      "models": "Modellzugriff"
+      "models": "Modellzugriff",
+      "usage": "Schlüssel und Nutzung"
     },
     "components": {
       "notPublic": "Nicht veröffentlicht",
@@ -232,7 +233,7 @@
       "scheduler": "Ein Cron-Scheduler mit Dashboard hinter Single Sign-on, der wiederkehrende Abläufe im gesamten Setup automatisiert.",
       "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft.",
       "gateway": "Ein zentrales Gateway für KI-Dienste. Anwendungen rufen es mit je einem eigenen Schlüssel auf, Nutzung und Kosten werden in der Datenbank protokolliert, und die Admin-Oberfläche liegt hinter Single Sign-on.",
-      "media": "Ein Musikserver mit Apps für Handy und Browser. Die Bibliothek liegt auf der großen Platte, und die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
+      "media": "Ein Musikserver mit Apps für Handy und Browser. Die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
       "files": "Ein Web-Dateiserver mit mehreren Quellen, etwa Dateien, Musik und Exporte anderer Dienste, teils nur lesbar. Die Anmeldung läuft über Single Sign-on."
     },
     "mini": {
@@ -325,7 +326,7 @@
       },
       "media": {
         "a": "Streamt die Musikbibliothek auf Handy und Browser",
-        "b": "Hält Bibliothek und Cache auf der großen Platte",
+        "b": "Verwaltet die Musikbibliothek und ihren Cache",
         "c": "Meldet Nutzer per Single Sign-on an"
       },
       "files": {
@@ -406,10 +407,6 @@
           "title": "Ein zentrales Gateway für KI-Dienste.",
           "text": "Anwendungen sprechen einen einheitlichen Standard-Endpunkt mit einem eigenen Schlüssel an. Schlüssel, Nutzung und Kosten liegen in der zentralen Datenbank, und ein Anbieter lässt sich wechseln, ohne eine Anwendung anzufassen."
         },
-        "storage": {
-          "title": "Schnelle Platte für Zustand, große Platte für Daten.",
-          "text": "Datenbanken und Konfiguration bleiben auf der schnellen Platte, während Medien, Dateien, Backups und Container-Images auf der großen liegen."
-        },
         "config": {
           "title": "Konfiguration als Code.",
           "text": "Compose-Dateien, Proxy-Regeln, DNS-Einträge und SSO-Blueprints liegen in Git und werden von dort deployt."
@@ -418,7 +415,7 @@
     },
     "meta": {
       "title": "Homelab Architektur | Alexander Hilberer",
-      "description": "Ein einzelner Server mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Medien- und Dateiserver und Deployment-Pipeline, alles als Code."
+      "description": "Ein einzelnes Setup mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Medien- und Dateiserver und Deployment-Pipeline, alles als Code."
     }
   }
 }

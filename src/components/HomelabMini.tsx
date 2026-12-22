@@ -181,8 +181,8 @@ function DbScene({ s }: { s: Scene }) {
     <>
       {(["apps", "gateway", "sso"] as const).map((key, index) => (
         <g key={key}>
-          <Box x={4} y={slabs[index] - 4} w={118} h={44} text={s.text(key)} />
-          <Arrow scene={s} x1={124} y1={slabs[index] + 18} x2={186} y2={slabs[index] + 22} />
+          <Box x={4} y={slabs[index]} w={118} h={46} text={s.text(key)} />
+          <Arrow scene={s} x1={124} y1={slabs[index] + 23} x2={186} y2={slabs[index] + 23} />
         </g>
       ))}
       {slabs.map((y, index) => (
@@ -199,12 +199,12 @@ function DbScene({ s }: { s: Scene }) {
 function GatewayScene({ s }: { s: Scene }) {
   return (
     <>
-      {[16, 66, 116].map((y) => (
+      {[16, 66, 116].map((y, index) => (
         <g key={y}>
           <rect className="homelab-mini__box" x={6} y={y} width={92} height={38} rx="10" />
           <Key x={14} y={y + 10} />
           <rect className="homelab-mini__bar" x={42} y={y + 17} width={46} height={5} rx="2.5" />
-          <Arrow scene={s} x1={100} y1={y + 19} x2={150} y2={Math.min(Math.max(y + 19, 62), 96)} />
+          <Arrow scene={s} x1={100} y1={y + 19} x2={[153, 166, 178][index]} y2={[52, 75, 98][index]} />
         </g>
       ))}
       <Text x={52} y={182} text={s.text("apps")} className="homelab-mini__note" max={20} />
@@ -212,13 +212,13 @@ function GatewayScene({ s }: { s: Scene }) {
       <text className="homelab-mini__name" x={225} y={72} textAnchor="middle">{s.name}</text>
       <text className="homelab-mini__tech" x={225} y={90} textAnchor="middle">{s.tech}</text>
       <Text x={225} y={118} text={s.text("one")} className="homelab-mini__note" max={16} />
-      <Arrow scene={s} x1={274} y1={82} x2={350} y2={84} />
+      <Arrow scene={s} x1={278} y1={84} x2={350} y2={84} />
       <Box x={352} y={52} w={124} h={64} text={s.text("providers")} />
       <Arrow scene={s} x1={225} y1={140} x2={225} y2={166} />
       <Disc x={196} y={168} w={58} h={40} />
       <Text x={262} y={194} text={s.text("usage")} className="homelab-mini__note" anchor="start" max={22} />
       <Box x={352} y={138} w={124} h={48} text={s.text("admins")} icon={<Lock x={360} y={152} />} dashed />
-      <Arrow scene={s} x1={350} y1={138} x2={288} y2={108} dashed />
+      <Arrow scene={s} x1={350} y1={146} x2={270} y2={112} dashed />
     </>
   );
 }
