@@ -274,7 +274,7 @@
       "media": {
         "library": "Musikbibliothek",
         "play": "Stream",
-        "clients": "Handy-Apps und Browser",
+        "clients": "Client-Geräte",
         "sso": "Anmeldung per SSO-Plugin"
       },
       "files": {

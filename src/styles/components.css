@@ -1560,6 +1560,12 @@ body.nav-menu-open::after {
   stroke-width: 1.8;
 }
 
+.homelab-mini__group {
+  fill: none;
+  stroke: var(--color-accent-bright);
+  stroke-width: 1.6;
+}
+
 .homelab-mini__ring {
   fill: none;
   stroke: var(--color-accent);
