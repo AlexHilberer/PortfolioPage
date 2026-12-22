@@ -176,22 +176,23 @@ function SsoScene({ s }: { s: Scene }) {
 }
 
 function DbScene({ s }: { s: Scene }) {
-  const slabs = [26, 80, 134];
+  const rows = [92, 128, 164];
   return (
     <>
       {(["apps", "gateway", "sso"] as const).map((key, index) => (
         <g key={key}>
-          <Box x={4} y={slabs[index]} w={118} h={46} text={s.text(key)} />
-          <Arrow scene={s} x1={124} y1={slabs[index] + 23} x2={186} y2={slabs[index] + 23} />
+          <Box x={4} y={rows[index] - 18} w={118} h={36} text={s.text(key)} max={16} />
+          <Arrow scene={s} x1={124} y1={rows[index]} x2={206} y2={rows[index]} />
         </g>
       ))}
-      {slabs.map((y, index) => (
-        <Disc key={y} x={190} y={y} w={120} h={46} fill={index === 1} />
+      <Disc x={190} y={8} w={160} h={204} fill />
+      <text className="homelab-mini__name" x={270} y={46} textAnchor="middle">{s.name}</text>
+      <Text x={270} y={66} text={s.text("stack")} className="homelab-mini__note" max={30} />
+      {rows.map((y) => (
+        <rect key={y} className="homelab-mini__box" x={208} y={y - 12} width={124} height={24} rx="6" />
       ))}
-      <text className="homelab-mini__name" x={250} y={slabs[1] + 33} textAnchor="middle">{s.name}</text>
-      <Text x={250} y={210} text={s.text("stack")} className="homelab-mini__note" max={30} />
-      <Arrow scene={s} x1={312} y1={110} x2={340} y2={110} />
-      <Box x={342} y={80} w={136} h={60} text={s.text("backups")} max={12} />
+      <Arrow scene={s} x1={352} y1={128} x2={372} y2={128} />
+      <Box x={374} y={100} w={102} h={56} text={s.text("backups")} max={11} />
     </>
   );
 }
@@ -199,26 +200,24 @@ function DbScene({ s }: { s: Scene }) {
 function GatewayScene({ s }: { s: Scene }) {
   return (
     <>
-      {[16, 66, 116].map((y, index) => (
+      {[35, 85, 135].map((y) => (
         <g key={y}>
-          <rect className="homelab-mini__box" x={6} y={y} width={92} height={38} rx="10" />
-          <Key x={14} y={y + 10} />
-          <rect className="homelab-mini__bar" x={42} y={y + 17} width={46} height={5} rx="2.5" />
-          <Arrow scene={s} x1={100} y1={y + 19} x2={[153, 166, 178][index]} y2={[52, 75, 98][index]} />
+          <rect className="homelab-mini__box" x={6} y={y - 19} width={92} height={38} rx="10" />
+          <Key x={14} y={y - 9} />
+          <rect className="homelab-mini__bar" x={42} y={y - 2} width={46} height={5} rx="2.5" />
+          <Arrow scene={s} x1={100} y1={y} x2={168} y2={y} />
         </g>
       ))}
       <Text x={52} y={182} text={s.text("apps")} className="homelab-mini__note" max={20} />
-      <path className="homelab-mini__funnel" d="M150 40H300L262 110V138H188V110Z" />
-      <text className="homelab-mini__name" x={225} y={72} textAnchor="middle">{s.name}</text>
-      <text className="homelab-mini__tech" x={225} y={90} textAnchor="middle">{s.tech}</text>
-      <Text x={225} y={118} text={s.text("one")} className="homelab-mini__note" max={16} />
-      <Arrow scene={s} x1={278} y1={84} x2={350} y2={84} />
-      <Box x={352} y={52} w={124} h={64} text={s.text("providers")} />
-      <Arrow scene={s} x1={225} y1={140} x2={225} y2={166} />
-      <Disc x={196} y={168} w={58} h={40} />
-      <Text x={262} y={194} text={s.text("usage")} className="homelab-mini__note" anchor="start" max={22} />
-      <Box x={352} y={138} w={124} h={48} text={s.text("admins")} icon={<Lock x={360} y={152} />} dashed />
-      <Arrow scene={s} x1={350} y1={146} x2={270} y2={112} dashed />
+      <Center x={170} y={20} w={150} h={120} scene={s} />
+      <Text x={245} y={122} text={s.text("one")} className="homelab-mini__note" max={16} />
+      <Arrow scene={s} x1={322} y1={72} x2={364} y2={72} />
+      <Box x={366} y={44} w={110} h={56} text={s.text("providers")} max={12} />
+      <Arrow scene={s} x1={245} y1={142} x2={245} y2={166} />
+      <Disc x={216} y={168} w={58} h={40} />
+      <Text x={284} y={194} text={s.text("usage")} className="homelab-mini__note" anchor="start" max={22} />
+      <Arrow scene={s} x1={364} y1={132} x2={322} y2={132} dashed />
+      <Box x={366} y={110} w={110} h={44} text={s.text("admins")} icon={<Lock x={372} y={122} />} dashed max={9} />
     </>
   );
 }
