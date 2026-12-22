@@ -148,7 +148,6 @@ function ProxyScene({ s }: { s: Scene }) {
       <Arrow scene={s} x1={106} y1={110} x2={160} y2={110} />
       <Text x={133} y={98} text={s.text("https")} className="homelab-mini__note" max={10} />
       <Center x={162} y={62} w={150} h={96} scene={s} />
-      <Lock x={292} y={52} />
       <Arrow scene={s} x1={314} y1={90} x2={352} y2={34} />
       <Arrow scene={s} x1={314} y1={110} x2={352} y2={110} both dashed />
       <Arrow scene={s} x1={314} y1={130} x2={352} y2={186} dashed />
