@@ -233,7 +233,7 @@
       "scheduler": "Ein Cron-Scheduler mit Dashboard hinter Single Sign-on, der wiederkehrende Abläufe im gesamten Setup automatisiert.",
       "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft.",
       "gateway": "Ein zentrales Gateway für KI-Dienste. Anwendungen rufen es mit je einem eigenen Schlüssel auf, Nutzung und Kosten werden in der Datenbank protokolliert, und die Admin-Oberfläche liegt hinter Single Sign-on.",
-      "media": "Ein Musikserver mit Apps für Handy und Browser. Die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
+      "media": "Ein Musikserver mit Apps für Client-Geräte und Browser. Die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
       "files": "Ein Web-Dateiserver mit mehreren Quellen, etwa Dateien, Musik und Exporte anderer Dienste, teils nur lesbar. Die Anmeldung läuft über Single Sign-on."
     },
     "mini": {
@@ -325,7 +325,7 @@
         "c": "Protokolliert Nutzung und Kosten je Schlüssel"
       },
       "media": {
-        "a": "Streamt die Musikbibliothek auf Handy und Browser",
+        "a": "Streamt die Musikbibliothek auf Client-Geräte und Browser",
         "b": "Verwaltet die Musikbibliothek und ihren Cache",
         "c": "Meldet Nutzer per Single Sign-on an"
       },
