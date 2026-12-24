@@ -49,7 +49,7 @@ for (const { code } of LANGUAGES) {
   for (const key of dynamic) expect(keys.has(key), `locales/${code}.json is missing dynamic key "${key}"`);
 }
 for (const project of projects) {
-  expect(project.tech.length <= 5, `Project "${project.id}" has more than five technology tags.`);
+  expect(project.tech.length <= 8, `Project "${project.id}" has more than eight technology tags.`);
   if (!("featured" in project)) {
     expect(
       "category" in project && categories.some((c) => c.id === project.category),

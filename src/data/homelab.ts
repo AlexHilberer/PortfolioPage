@@ -1,8 +1,8 @@
 const GITHUB = "https://github.com/AlexHilberer/";
 
-export type HomelabNodeId = "client" | "dns" | "proxy" | "sso" | "apps" | "db" | "gateway" | "media" | "files" | "scheduler" | "runner" | "acme";
+export type HomelabNodeId = "client" | "dns" | "proxy" | "sso" | "apps" | "db" | "gateway" | "media" | "files" | "scheduler" | "runner" | "acme" | "monitoring";
 
-/** Diagram nodes: centre position in a 990 x 460 box (`x`, `y`) and in the 360 x 410 portrait box for narrow screens (`px`, `py`). `repo` marks the public repositories; the runner and the external services have none. */
+/** Diagram nodes: centre position in a 990 x 560 box (`x`, `y`) and in the 360 x 520 portrait box for narrow screens (`px`, `py`). `repo` marks the public repositories; the runner and the external services have none. */
 export const homelabNodes: { id: HomelabNodeId; tech: string; x: number; y: number; px: number; py: number; repo?: string }[] = [
   { id: "client", tech: "Laptop / phone", x: 90, y: 230, px: 180, py: 40 },
   { id: "dns", tech: "CoreDNS", x: 360, y: 60, px: 56, py: 150, repo: "local-coredns" },
@@ -13,7 +13,8 @@ export const homelabNodes: { id: HomelabNodeId; tech: string; x: number; y: numb
   { id: "runner", tech: "GitHub Actions", x: 630, y: 400, px: 304, py: 260 },
   { id: "scheduler", tech: "cronn", x: 900, y: 60, px: 56, py: 370, repo: "local-cronn" },
   { id: "db", tech: "PostgreSQL", x: 900, y: 230, px: 180, py: 370, repo: "central_postgres" },
-  { id: "gateway", tech: "LiteLLM", x: 900, y: 400, px: 304, py: 370, repo: "local_litellm" },
+  { id: "gateway", tech: "LiteLLM", x: 900, y: 400, px: 304, py: 480, repo: "local_litellm" },
+  { id: "monitoring", tech: "Prometheus / Grafana", x: 820, y: 510, px: 304, py: 370 },
   { id: "media", tech: "Jellyfin", x: 90, y: 400, px: 304, py: 40, repo: "local-jellyfin" },
   { id: "files", tech: "Quantum", x: 90, y: 60, px: 56, py: 40, repo: "local_quantum" }
 ];
@@ -33,7 +34,8 @@ export const homelabEdges: { from: HomelabNodeId; to: HomelabNodeId; label: stri
   { from: "scheduler", to: "db", label: "automation" },
   { from: "scheduler", to: "apps", label: "automation" },
   { from: "proxy", to: "acme", label: "dns01" },
-  { from: "runner", to: "apps", label: "deploy" }
+  { from: "runner", to: "apps", label: "deploy" },
+  { from: "monitoring", to: "apps", label: "metrics" }
 ];
 
 export const NODE_WIDTH = 160;
@@ -43,7 +45,7 @@ export const PORTRAIT_NODE_HEIGHT = 54;
 
 export const repoUrl = (repo: string) => GITHUB + repo;
 
-export const homelabComponents: HomelabNodeId[] = ["dns", "proxy", "sso", "db", "gateway", "media", "files", "scheduler", "runner"];
+export const homelabComponents: HomelabNodeId[] = ["dns", "proxy", "sso", "db", "gateway", "media", "files", "monitoring", "scheduler", "runner"];
 
 /** Mini architecture per component: the label keys of its drawing, texts below `homelab.mini.<id>.<key>`. The drawings are in `HomelabMini.tsx`. */
 export const homelabMini: Partial<Record<HomelabNodeId, string[]>> = {
@@ -54,6 +56,7 @@ export const homelabMini: Partial<Record<HomelabNodeId, string[]>> = {
   gateway: ["apps", "one", "providers", "usage", "admins"],
   media: ["library", "play", "clients", "sso"],
   files: ["browsers", "writable", "readonly", "sso"],
+  monitoring: ["hosts", "checks", "dashboards", "sso"],
   scheduler: ["schedule", "backup", "cleanup", "imports", "sso"],
   runner: ["push", "runner", "lock", "live"]
 };

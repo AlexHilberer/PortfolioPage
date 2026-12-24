@@ -26,10 +26,10 @@ type Layout = {
 };
 
 const LAYOUTS: Layout[] = [
-  { name: "wide", box: { width: 990, height: 460 }, nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT, pos: (n) => ({ x: n.x, y: n.y }) },
+  { name: "wide", box: { width: 990, height: 560 }, nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT, pos: (n) => ({ x: n.x, y: n.y }) },
   {
     name: "portrait",
-    box: { width: 360, height: 410 },
+    box: { width: 360, height: 520 },
     nodeWidth: PORTRAIT_NODE_WIDTH,
     nodeHeight: PORTRAIT_NODE_HEIGHT,
     pos: (n) => ({ x: n.px, y: n.py })

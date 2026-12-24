@@ -67,7 +67,7 @@ export const projects = [
     featured: true,
     environment: "onprem",
     highlights: ["sso", "database", "gateway"],
-    tech: ["Caddy", "Authentik", "PostgreSQL", "CoreDNS", "Let's Encrypt"],
+    tech: ["Caddy", "Authentik", "PostgreSQL", "CoreDNS", "Let's Encrypt", "LiteLLM", "Grafana", "Prometheus"],
     order: 0
   }
 ] as const;

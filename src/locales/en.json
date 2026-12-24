@@ -148,7 +148,7 @@
       }
     },
     "homelab": {
-      "description": "The infrastructure behind some of my other projects, one setup where whatever can be shared is central: one reverse proxy with real certificates, one identity provider, one PostgreSQL and one gateway for AI services, next to a media server, a file server, a job scheduler and a deployment pipeline. Everything is configuration in Git, and each part has its own repository, linked where it is public.",
+      "description": "The infrastructure behind some of my other projects, one setup where whatever can be shared is central: one reverse proxy with real certificates, one identity provider, one PostgreSQL and one gateway for AI services, next to a media server, a file server, a job scheduler, monitoring with dashboards and a deployment pipeline. Everything is configuration in Git, and each part has its own repository, linked where it is public.",
       "highlights": {
         "sso": "Authentik signs users in for every application, through OIDC or forward authentication, declared as blueprints.",
         "database": "One central PostgreSQL with a schema and role per application, also for the sign-on service and the AI gateway, with declarative migrations and rotating backups.",
@@ -191,7 +191,7 @@
     "title": "Homelab",
     "intro": "One setup that runs the infrastructure behind some of my side projects, built around one rule: whatever can be shared is central. One entry point with real certificates, one identity provider, one PostgreSQL and one gateway for AI services serve every application, next to a media server, a file server, scheduled jobs and a deployment pipeline. All configuration lives in Git, and each infrastructure component has its own repository, linked where it is public.",
     "diagram": {
-      "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, LLM gateway, media server, file server, scheduler, deployment runner and certificate authority",
+      "label": "Architecture of the homelab with client, DNS, reverse proxy, applications, single sign-on, database, LLM gateway, media server, file server, monitoring, scheduler, deployment runner and certificate authority",
       "heading": "Architecture",
       "intro": "Arrows show who talks to whom. Click a component for details and its repository.",
       "close": "Close",
@@ -209,7 +209,8 @@
       "acme": "Certificates",
       "gateway": "LLM gateway",
       "media": "Media server",
-      "files": "File server"
+      "files": "File server",
+      "monitoring": "Monitoring"
     },
     "edges": {
       "lookup": "name lookup",
@@ -222,7 +223,8 @@
       "dns01": "DNS-01",
       "deploy": "deploys",
       "models": "model access",
-      "usage": "keys and usage"
+      "usage": "keys and usage",
+      "metrics": "metrics"
     },
     "components": {
       "notPublic": "Not published",
@@ -234,7 +236,8 @@
       "runner": "Self-hosted GitHub Actions runners, one per repository, deploy every push to main, with a lock so only one rebuild runs at a time.",
       "gateway": "A central gateway for AI services. Applications call it with one key each, usage and cost are logged in the database, and the admin interface sits behind single sign-on.",
       "media": "A music server with apps for client devices and the browser. Sign-in goes through single sign-on instead of local passwords.",
-      "files": "A web file server with several sources, such as files, music and exports of other services, some of them read-only. Sign-in goes through single sign-on."
+      "files": "A web file server with several sources, such as files, music and exports of other services, some of them read-only. Sign-in goes through single sign-on.",
+      "monitoring": "Collects metrics from the host, every container and the gateways, checks each service the way it is used, and shows history, deploys and image updates in dashboards, with alerts. Sign-in goes through single sign-on."
     },
     "mini": {
       "dns": {
@@ -295,6 +298,12 @@
         "runner": "One runner per repository",
         "lock": "Deploy lock",
         "live": "Live"
+      },
+      "monitoring": {
+        "hosts": "Host, containers, gateways",
+        "checks": "Checks of every service",
+        "dashboards": "Dashboards and alerts",
+        "sso": "Sign-in via SSO"
       }
     },
     "duties": {
@@ -343,6 +352,11 @@
         "a": "Deploys every push to main",
         "b": "Runs one runner per repository",
         "c": "Allows only one rebuild at a time"
+      },
+      "monitoring": {
+        "a": "Keeps the history of host and containers",
+        "b": "Checks every service and its certificate",
+        "c": "Shows deploys and available image updates"
       }
     },
     "request": {
@@ -415,7 +429,7 @@
     },
     "meta": {
       "title": "Homelab Architecture | Alexander Hilberer",
-      "description": "One setup running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL, a gateway for AI services, a media and a file server and a deployment pipeline, all as code."
+      "description": "One setup running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL, a gateway for AI services, a media and a file server, monitoring and a deployment pipeline, all as code."
     }
   }
 }

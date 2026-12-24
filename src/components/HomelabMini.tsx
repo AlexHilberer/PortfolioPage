@@ -300,6 +300,22 @@ function RunnerScene({ s }: { s: Scene }) {
   );
 }
 
+function MonitoringScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={34} w={130} h={52} text={s.text("hosts")} />
+      <Arrow scene={s} x1={136} y1={60} x2={178} y2={84} />
+      <Box x={4} y={118} w={130} h={52} text={s.text("checks")} />
+      <Arrow scene={s} x1={136} y1={144} x2={178} y2={120} />
+      <Center x={180} y={54} w={130} h={92} scene={s} />
+      <Arrow scene={s} x1={312} y1={84} x2={346} y2={60} />
+      <Box x={348} y={34} w={128} h={52} text={s.text("dashboards")} />
+      <Arrow scene={s} x1={312} y1={118} x2={346} y2={144} dashed />
+      <Box x={348} y={116} w={128} h={66} text={s.text("sso")} icon="lock" dashed max={14} />
+    </>
+  );
+}
+
 const SCENES: Record<string, (props: { s: Scene }) => ReactNode> = {
   dns: DnsScene,
   proxy: ProxyScene,
@@ -308,6 +324,7 @@ const SCENES: Record<string, (props: { s: Scene }) => ReactNode> = {
   gateway: GatewayScene,
   media: MediaScene,
   files: FilesScene,
+  monitoring: MonitoringScene,
   scheduler: SchedulerScene,
   runner: RunnerScene
 };

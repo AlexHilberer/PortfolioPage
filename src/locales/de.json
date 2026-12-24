@@ -148,7 +148,7 @@
       }
     },
     "homelab": {
-      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelnes Setup, in dem zentral ist, was sich teilen lässt: ein Reverse Proxy mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste, dazu ein Medienserver, ein Dateiserver, ein Job-Scheduler und eine Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
+      "description": "Die Infrastruktur hinter einigen meiner anderen Projekte, ein einzelnes Setup, in dem zentral ist, was sich teilen lässt: ein Reverse Proxy mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste, dazu ein Medienserver, ein Dateiserver, ein Job-Scheduler, Monitoring mit Dashboards und eine Deployment-Pipeline. Alles ist Konfiguration in Git, und jeder Baustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
       "highlights": {
         "sso": "Authentik meldet Nutzer für jede Anwendung an, per OIDC oder Forward Authentication, deklariert als Blueprints.",
         "database": "Eine zentrale PostgreSQL mit Schema und Rolle pro Anwendung, auch für den Anmeldedienst und das KI-Gateway, mit deklarativen Migrationen und rotierenden Backups.",
@@ -191,7 +191,7 @@
     "title": "Homelab",
     "intro": "Ein einzelnes Setup, das die Infrastruktur hinter einigen meiner Nebenprojekte betreibt und einer Regel folgt: Was sich teilen lässt, ist zentral. Ein Einstiegspunkt mit echten Zertifikaten, ein Identity Provider, eine PostgreSQL und ein Gateway für KI-Dienste bedienen jede Anwendung, dazu kommen ein Medienserver, ein Dateiserver, geplante Jobs und eine Deployment-Pipeline. Die gesamte Konfiguration liegt in Git, und jeder Infrastrukturbaustein hat ein eigenes Repository, verlinkt wo es öffentlich ist.",
     "diagram": {
-      "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, LLM-Gateway, Medienserver, Dateiserver, Scheduler, Deploy-Runner und Zertifizierungsstelle",
+      "label": "Architektur des Homelabs mit Client, DNS, Reverse Proxy, Anwendungen, Single Sign-on, Datenbank, LLM-Gateway, Medienserver, Dateiserver, Monitoring, Scheduler, Deploy-Runner und Zertifizierungsstelle",
       "heading": "Architektur",
       "intro": "Die Pfeile zeigen, wer mit wem spricht. Ein Klick auf einen Baustein zeigt Details und das Repository.",
       "close": "Schließen",
@@ -209,7 +209,8 @@
       "acme": "Zertifikate",
       "gateway": "LLM-Gateway",
       "media": "Medienserver",
-      "files": "Dateiserver"
+      "files": "Dateiserver",
+      "monitoring": "Monitoring"
     },
     "edges": {
       "lookup": "Auflösung",
@@ -222,7 +223,8 @@
       "dns01": "DNS-01",
       "deploy": "deployt",
       "models": "Modellzugriff",
-      "usage": "Schlüssel und Nutzung"
+      "usage": "Schlüssel und Nutzung",
+      "metrics": "Metriken"
     },
     "components": {
       "notPublic": "Nicht veröffentlicht",
@@ -234,7 +236,8 @@
       "runner": "Selbst gehostete GitHub-Actions-Runner, einer pro Repository, deployen jeden Push auf main, mit einem Lock, damit immer nur ein Rebuild gleichzeitig läuft.",
       "gateway": "Ein zentrales Gateway für KI-Dienste. Anwendungen rufen es mit je einem eigenen Schlüssel auf, Nutzung und Kosten werden in der Datenbank protokolliert, und die Admin-Oberfläche liegt hinter Single Sign-on.",
       "media": "Ein Musikserver mit Apps für Client-Geräte und Browser. Die Anmeldung läuft über Single Sign-on statt über lokale Passwörter.",
-      "files": "Ein Web-Dateiserver mit mehreren Quellen, etwa Dateien, Musik und Exporte anderer Dienste, teils nur lesbar. Die Anmeldung läuft über Single Sign-on."
+      "files": "Ein Web-Dateiserver mit mehreren Quellen, etwa Dateien, Musik und Exporte anderer Dienste, teils nur lesbar. Die Anmeldung läuft über Single Sign-on.",
+      "monitoring": "Sammelt Metriken von Host, jedem Container und den Gateways, prüft jeden Dienst so, wie er genutzt wird, und zeigt Verlauf, Deployments und verfügbare Image-Updates in Dashboards, mit Alarmen. Die Anmeldung läuft über Single Sign-on."
     },
     "mini": {
       "dns": {
@@ -295,6 +298,12 @@
         "runner": "Ein Runner pro Repository",
         "lock": "Deploy-Sperre",
         "live": "Live"
+      },
+      "monitoring": {
+        "hosts": "Host, Container, Gateways",
+        "checks": "Prüfung jedes Dienstes",
+        "dashboards": "Dashboards und Alarme",
+        "sso": "Anmeldung per SSO"
       }
     },
     "duties": {
@@ -343,6 +352,11 @@
         "a": "Deployt jeden Push auf main",
         "b": "Betreibt einen Runner pro Repository",
         "c": "Erlaubt nur einen Rebuild gleichzeitig"
+      },
+      "monitoring": {
+        "a": "Hält den Verlauf von Host und Containern",
+        "b": "Prüft jeden Dienst und sein Zertifikat",
+        "c": "Zeigt Deployments und verfügbare Image-Updates"
       }
     },
     "request": {
@@ -415,7 +429,7 @@
     },
     "meta": {
       "title": "Homelab Architektur | Alexander Hilberer",
-      "description": "Ein einzelnes Setup mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Medien- und Dateiserver und Deployment-Pipeline, alles als Code."
+      "description": "Ein einzelnes Setup mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Medien- und Dateiserver, Monitoring und Deployment-Pipeline, alles als Code."
     }
   }
 }
