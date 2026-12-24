@@ -31,6 +31,7 @@ This repository is Alexander Hilberer's portfolio site. It is a React + TypeScri
 - Do not add third-party font, script or style requests; the check fails if `fonts.googleapis.com` appears. Add new fonts as WOFF2 files under `public/fonts/` with a `@font-face` in `theme.css`.
 - Design language: nodes, links and the wave (see the README). Reuse the spine, node bullets and `LogoMark` before inventing new decoration. Give every `LogoMark` on a page a unique `uid`, and keep the glow filter to the hero. Keep a single filtered group inside the logo: several filtered elements animating at once render a black square in Chrome.
 - Elements that animate in (`useReveal`) must stay fully visible without JavaScript and for reduced-motion visitors; never hide content in the server-rendered markup.
+- Commit messages are one short imperative line with no `Co-Authored-By` trailer and no mention of AI or assisting tools.
 - Keep the output contract: each language is generated at `dist/<LANGUAGES.path>/index.html`, with the default language at `dist/index.html`.
 
 ## Content Changes
