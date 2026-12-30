@@ -2188,7 +2188,7 @@ body.nav-menu-open::after {
 
 .case-plot__row {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(160px, 2fr) 104px;
+  grid-template-columns: minmax(150px, 1fr) minmax(160px, 2fr) 140px;
   align-items: center;
   gap: 14px;
   font-size: 0.88rem;

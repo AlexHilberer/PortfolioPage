@@ -98,7 +98,7 @@ export const lakehouse: CaseStudy = {
         { id: "notebook", x: 550, y: 200, tech: "Token in every kernel", kind: "app" },
         { id: "sql", x: 780, y: 90, tech: "%sql as the user", kind: "compute" },
         { id: "session", x: 780, y: 310, tech: "spark_builder", kind: "compute" },
-        { id: "masks", x: 1010, y: 90, tech: "Table and column policies", kind: "policy" },
+        { id: "masks", x: 1010, y: 90, tech: "Table, column rules", kind: "policy" },
         { id: "roles", x: 1010, y: 310, tech: "Principal roles", kind: "policy" }
       ],
       edges: [

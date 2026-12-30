@@ -22,7 +22,7 @@ export const skillatlas: CaseStudy = {
       nodes: [
         { id: "boards", x: 90, y: 70, tech: "Six job boards", kind: "data" },
         { id: "scrape", x: 320, y: 70, tech: "Incremental, per board", kind: "rule" },
-        { id: "bronze", x: 550, y: 70, tech: "JSONB, payload 30 days", kind: "bronze" },
+        { id: "bronze", x: 550, y: 70, tech: "JSONB, kept 30 days", kind: "bronze" },
         { id: "clean", x: 780, y: 70, tech: "Normalise, MinHash", kind: "rule" },
         { id: "silver", x: 1010, y: 70, tech: "One row per real job", kind: "silver" },
         { id: "extract", x: 1010, y: 210, tech: "Rules and dictionary", kind: "rule" },
@@ -59,7 +59,7 @@ export const skillatlas: CaseStudy = {
       nodes: [
         { id: "ad", x: 90, y: 70, tech: "From any board", kind: "bronze" },
         { id: "norm", x: 320, y: 70, tech: "Company, title, city", kind: "rule" },
-        { id: "same", x: 550, y: 70, tech: "Same company, open jobs", kind: "rule" },
+        { id: "same", x: 550, y: 70, tech: "Open jobs, same firm", kind: "rule" },
         { id: "text", x: 780, y: 70, tech: "MinHash 0.8, title 85", kind: "check" },
         { id: "attach", x: 1010, y: 70, tech: "Ad joins the job", kind: "silver" },
         { id: "new", x: 780, y: 210, tech: "A new job", kind: "silver" },
