@@ -1956,58 +1956,58 @@ body.nav-menu-open::after {
 
 /* node colours: one definition for the diagram boxes, the legend swatches and the flow cards on narrow screens */
 .homelab-diagram__box--model,
-.arch-flow__node--model {
+.arch-flow .arch-flow__node--model {
   --k: var(--color-accent);
 }
 
 .homelab-diagram__box--fact,
-.arch-flow__node--fact,
+.arch-flow .arch-flow__node--fact,
 .homelab-diagram__box--compute,
-.arch-flow__node--compute {
+.arch-flow .arch-flow__node--compute {
   --k: #f59e0b;
 }
 
 .homelab-diagram__box--dim,
-.arch-flow__node--dim,
+.arch-flow .arch-flow__node--dim,
 .homelab-diagram__box--app,
-.arch-flow__node--app {
+.arch-flow .arch-flow__node--app {
   --k: #60a5fa;
 }
 
 .homelab-diagram__box--bridge,
-.arch-flow__node--bridge,
+.arch-flow .arch-flow__node--bridge,
 .homelab-diagram__box--identity,
-.arch-flow__node--identity {
+.arch-flow .arch-flow__node--identity {
   --k: #c084fc;
 }
 
 .homelab-diagram__box--bronze,
-.arch-flow__node--bronze {
+.arch-flow .arch-flow__node--bronze {
   --k: #cd7f32;
 }
 
 .homelab-diagram__box--silver,
-.arch-flow__node--silver {
+.arch-flow .arch-flow__node--silver {
   --k: #b4bcc8;
 }
 
 .homelab-diagram__box--gold,
-.arch-flow__node--gold {
+.arch-flow .arch-flow__node--gold {
   --k: #e6c14a;
 }
 
 .homelab-diagram__box--edge,
-.arch-flow__node--edge {
+.arch-flow .arch-flow__node--edge {
   --k: #94a3b8;
 }
 
 .homelab-diagram__box--policy,
-.arch-flow__node--policy {
+.arch-flow .arch-flow__node--policy {
   --k: #f472b6;
 }
 
 .homelab-diagram__box--store,
-.arch-flow__node--store {
+.arch-flow .arch-flow__node--store {
   --k: #34d399;
 }
 
@@ -2028,19 +2028,19 @@ body.nav-menu-open::after {
   stroke: var(--k);
 }
 
-.arch-flow__node--model,
-.arch-flow__node--fact,
-.arch-flow__node--dim,
-.arch-flow__node--bridge,
-.arch-flow__node--bronze,
-.arch-flow__node--silver,
-.arch-flow__node--gold,
-.arch-flow__node--edge,
-.arch-flow__node--identity,
-.arch-flow__node--app,
-.arch-flow__node--compute,
-.arch-flow__node--policy,
-.arch-flow__node--store {
+.arch-flow .arch-flow__node--model,
+.arch-flow .arch-flow__node--fact,
+.arch-flow .arch-flow__node--dim,
+.arch-flow .arch-flow__node--bridge,
+.arch-flow .arch-flow__node--bronze,
+.arch-flow .arch-flow__node--silver,
+.arch-flow .arch-flow__node--gold,
+.arch-flow .arch-flow__node--edge,
+.arch-flow .arch-flow__node--identity,
+.arch-flow .arch-flow__node--app,
+.arch-flow .arch-flow__node--compute,
+.arch-flow .arch-flow__node--policy,
+.arch-flow .arch-flow__node--store {
   border-color: var(--k);
   background: color-mix(in srgb, var(--k) 14%, var(--color-bg-inset));
 }
@@ -2051,7 +2051,7 @@ body.nav-menu-open::after {
 }
 
 .homelab-diagram__box--check,
-.arch-flow__node--check {
+.arch-flow .arch-flow__node--check {
   stroke: var(--color-accent-bright);
   stroke-dasharray: 6 4;
   border-style: dashed;
@@ -2059,7 +2059,7 @@ body.nav-menu-open::after {
 }
 
 .homelab-diagram__box--human,
-.arch-flow__node--human {
+.arch-flow .arch-flow__node--human {
   stroke: var(--color-accent-bright);
   stroke-width: 2.5;
   stroke-dasharray: 1.5 5;
@@ -2075,7 +2075,7 @@ body.nav-menu-open::after {
   rx: 4px;
 }
 
-.arch-flow__node--data {
+.arch-flow .arch-flow__node--data {
   border-radius: 4px;
   background: var(--color-bg-elevated);
 }
