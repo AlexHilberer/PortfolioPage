@@ -103,16 +103,6 @@ export const certprepper: CaseStudy = {
       ]
     }
   ],
-  charts: [
-    {
-      id: "cost",
-      unit: "%",
-      rows: [
-        { id: "tokens", value: 49, max: 100 },
-        { id: "time", value: 92, max: 100 }
-      ]
-    }
-  ],
   results: [
     { id: "found", a: 1.0, b: 1.0, verdict: "same" },
     { id: "text", a: 0.727, b: 0.674, verdict: "edge" },

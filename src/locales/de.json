@@ -596,8 +596,7 @@
           "title": "Gespart durch niedrigeren Reasoning-Aufwand",
           "rows": {
             "matching": "Tokens im Matching",
-            "extraction": "Tokens in der Extraktion",
-            "time": "Zeit der Extraktion"
+            "extraction": "Tokens in der Extraktion"
           }
         }
       },
@@ -733,15 +732,6 @@
               "title": "Review",
               "text": "Der Hochladende nimmt an, ändert oder verwirft. Als ungeprüft hinzugefügt."
             }
-          }
-        }
-      },
-      "charts": {
-        "cost": {
-          "title": "Luna braucht mehr als Terra",
-          "rows": {
-            "tokens": "Ausgabe-Tokens",
-            "time": "Zeit aller Fenster"
           }
         }
       },

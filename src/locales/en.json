@@ -596,8 +596,7 @@
           "title": "Saved by a lower reasoning effort",
           "rows": {
             "matching": "Matching tokens",
-            "extraction": "Extraction tokens",
-            "time": "Extraction time"
+            "extraction": "Extraction tokens"
           }
         }
       },
@@ -733,15 +732,6 @@
               "title": "Review",
               "text": "The uploader accepts, edits or drops. Added as unverified."
             }
-          }
-        }
-      },
-      "charts": {
-        "cost": {
-          "title": "Luna uses more than Terra",
-          "rows": {
-            "tokens": "Output tokens",
-            "time": "Time of all windows"
           }
         }
       },

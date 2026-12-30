@@ -76,8 +76,7 @@ export const expenseTracker: CaseStudy = {
       unit: "%",
       rows: [
         { id: "matching", value: 16, max: 100 },
-        { id: "extraction", value: 8, max: 100 },
-        { id: "time", value: 25, max: 100 }
+        { id: "extraction", value: 8, max: 100 }
       ]
     }
   ],
