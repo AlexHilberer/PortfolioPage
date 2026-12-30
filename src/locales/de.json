@@ -457,8 +457,6 @@
       "architecture": "Architektur und Datenfluss",
       "pipelines": "So funktioniert es",
       "evaluation": "Evaluation",
-      "rejected": "Probiert und verworfen",
-      "limits": "Grenzen",
       "kinds": {
         "rule": "Regel",
         "model": "Modell",

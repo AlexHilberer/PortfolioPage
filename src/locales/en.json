@@ -457,8 +457,6 @@
       "architecture": "Architecture and data flow",
       "pipelines": "How it works",
       "evaluation": "Evaluation",
-      "rejected": "Tried and rejected",
-      "limits": "Limits",
       "kinds": {
         "rule": "Rule",
         "model": "Model",
