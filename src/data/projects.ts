@@ -3,6 +3,7 @@ export const projects = [
     id: "onprem-data-lakehouse",
     title: "On-Prem Data Lakehouse",
     link: "https://github.com/AlexHilberer/On-Prem-Data-Lakehouse",
+    page: "lakehouse",
     environment: "onprem",
     highlights: ["identity", "orchestration", "analytics"],
     tech: ["Apache Spark", "Apache Iceberg", "Apache Airflow", "Trino", "Apache Ranger"],
@@ -28,16 +29,6 @@ export const projects = [
     tech: ["Apache Airflow", "MLflow", "PostgreSQL", "SHAP", "scikit-learn"],
     category: "ai",
     order: 3
-  },
-  {
-    id: "modern-hadoop",
-    title: "Modern Hadoop Stack",
-    link: "https://github.com/AlexHilberer/Modern_Hadoop",
-    environment: "onprem",
-    highlights: ["engines", "orchestration", "control"],
-    tech: ["Apache Hadoop", "Apache Hive", "Apache HBase", "Apache Spark", "Apache Flink"],
-    category: "data",
-    order: 4
   },
   {
     id: "certprepper",

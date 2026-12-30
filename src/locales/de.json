@@ -123,14 +123,6 @@
         "delivery": "Challenger-Modelle werden per Cross-Validation verglichen, jede Promotion-Entscheidung wird protokolliert."
       }
     },
-    "modern-hadoop": {
-      "description": "Das klassische Hadoop-Ökosystem gilt als überholt, deshalb wollte ich es genau so betreiben, wie es gedacht ist. Dieses Projekt lässt HDFS, YARN, Hive on Tez, HBase, Spark und Flink in Docker laufen, und jede Engine arbeitet wirklich mit den anderen zusammen, ohne Mocks.",
-      "highlights": {
-        "engines": "Passende Versionen von Hadoop, Hive, Tez, HBase, Spark und Flink laufen auf einem bewusst kleinen Cluster mit zwei Workern.",
-        "orchestration": "Jede Engine hat ihren eigenen Airflow-DAG, und eine Pipeline schickt dieselben Daten nacheinander durch alle.",
-        "control": "Ein Streamlit-Panel startet die Jobs und zeigt deren Log live, Superset und JupyterLab liegen obendrauf."
-      }
-    },
     "certprepper": {
       "description": "Ein Trainer für Zertifizierungsprüfungen, der den ganzen Weg vom PDF-Fragenkatalog bis zur geprüften, durchsuchbaren Frage abdeckt, mit Übungs- und Probeprüfungen für Lernende und KI-gestützten Werkzeugen, die den Fragenbestand korrekt halten. Läuft selbst gehostet auf eigener Hardware hinter Single Sign-on.",
       "highlights": {
@@ -463,7 +455,7 @@
   "cases": {
     "common": {
       "architecture": "Architektur und Datenfluss",
-      "pipelines": "Die Modell-Pipelines",
+      "pipelines": "So funktioniert es",
       "evaluation": "Evaluation",
       "rejected": "Probiert und verworfen",
       "limits": "Grenzen",
@@ -472,7 +464,19 @@
         "model": "Modell",
         "check": "Prüfung",
         "human": "Mensch",
-        "data": "Daten"
+        "data": "Daten",
+        "fact": "Faktentabelle",
+        "dim": "Dimension",
+        "bridge": "Brückentabelle",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "edge": "Einstieg",
+        "identity": "Identität",
+        "app": "Anwendung",
+        "compute": "Rechnen",
+        "policy": "Richtlinie",
+        "store": "Speicher"
       },
       "verdict": {
         "better": "besser",
@@ -487,24 +491,36 @@
         "importEval": "Import-Evaluation",
         "importPipeline": "Import-Pipeline",
         "dataPipeline": "Datenpipeline",
-        "decisions": "Entwurfsentscheidungen"
+        "decisions": "Entwurfsentscheidungen",
+        "architecture": "Architektur",
+        "security": "Sicherheit",
+        "operations": "Betrieb",
+        "dataModel": "Datenmodell"
+      },
+      "insights": "In Zahlen",
+      "cell": {
+        "allow": "erlaubt",
+        "deny": "verweigert",
+        "mask": "maskiert"
       }
     },
     "expense-tracker": {
       "meta": {
         "title": "Expense Tracker: Belege lesen und zuordnen mit Modellen | Alexander Hilberer",
-        "description": "Wie der Expense Tracker aus Belegfotos geprüfte Zeilen und Produkte macht: die Modell-Pipelines, die Prüfungen darum herum und eine Evaluation gegen von einer Person bestätigte Belege, mit Vergleich zu einem größeren Modell."
+        "description": "Wie der Expense Tracker aus Belegfotos geprüfte Zeilen und Produkte macht: die Modell-Pipelines, die Prüfungen darum herum und eine gemessene Evaluation."
       },
       "title": "Expense Tracker",
-      "intro": "Eine selbst gehostete Einkaufshistorie. Ein Foto oder PDF eines Belegs wird von einem Modell Zeile für Zeile gelesen, rechnerisch geprüft, generischen Produkten zugeordnet und zu einer Ausgabenanalyse. Diese Seite zeigt, wo die Modelle in diesem Ablauf sitzen, was sie umgibt und wie jede Änderung gemessen wurde. Es ist eine Referenzimplementierung, die ich selbst nutze, kein Produkt.",
+      "intro": "Eine selbst gehostete Einkaufshistorie. Ein Foto oder PDF eines Belegs wird von einem Modell Zeile für Zeile gelesen, rechnerisch geprüft, generischen Produkten zugeordnet und zu einer Ausgabenanalyse.",
       "stats": {
-        "reference": "bestätigte Produktzeilen als Referenz",
-        "tokens": "Tokens im Matching bei gleicher Qualität",
-        "checks": "der bestätigten Belege bestehen die Prüfungen"
+        "checks": "Rechenprüfungen bei jedem Beleg",
+        "rounds": "Werkzeugrunden höchstens je Zuordnung",
+        "alias": "Modellaufrufe für eine Zeile mit bekanntem Alias"
       },
-      "diagram": {
-        "label": "Datenfluss des Expense Trackers vom Beleg-Upload über Texterkennung, Extraktion, Prüfungen und Review bis zu Matching und Analyse",
-        "intro": "Belege laufen von links nach rechts und dann zurück über die untere Reihe. Gefüllte Kästen sind Modellaufrufe, gestrichelte sind automatische Prüfungen, gepunktete brauchen eine Person."
+      "diagrams": {
+        "flow": {
+          "title": "Vom Beleg zum Produkt",
+          "label": "Datenfluss des Expense Trackers vom Beleg-Upload über Texterkennung, Extraktion, Prüfungen und Review bis zu Matching und Analyse"
+        }
       },
       "groups": {
         "read": "Einen Beleg lesen",
@@ -525,7 +541,7 @@
       },
       "edges": {
         "passed": "bestanden",
-        "failed": "fehlgeschlagen",
+        "failed": "gescheitert",
         "lines": "Zeilen",
         "unknown": "unbekannt",
         "explores": "erkundet",
@@ -534,133 +550,123 @@
       "pipelines": {
         "extraction": {
           "title": "Einen Beleg lesen",
-          "text": "Das Modell sieht nie zuerst ein Bild. Es liest Textzeilen, sodass sich jeder Wert auf die Zeile zurückführen lässt, aus der er stammt.",
           "steps": {
             "text": {
               "title": "Text erkennen",
-              "text": "Document Intelligence liefert Zeilen mit Positionen, ein PDF mit Textebene überspringt diesen Schritt."
+              "text": "Zeilen mit Positionen oder die Textebene eines PDFs."
             },
             "read": {
               "title": "In JSON lesen",
-              "text": "Das Modell füllt ein striktes Schema mit Zeilen, Rabatten, Steuer und Zahlungen und merkt sich zu jedem Wert die Quellzeile."
+              "text": "Ein striktes Schema, jeder Wert behält seine Quellzeile."
             },
             "checks": {
               "title": "Rechnung prüfen",
-              "text": "Summen, Summen je Steuersatz, Menge mal Einzelpreis und ein Abgleich, dass jeder Betrag in seinen Zeilen vorkommt."
+              "text": "Summen, Summen je Satz, Menge mal Preis, OCR-Abgleich."
             },
             "reread": {
-              "title": "Erneut vom Bild lesen",
-              "text": "Nur wenn eine Prüfung scheitert, bekommt das Modell das Bild. Offene Punkte gehen danach ins Review."
+              "title": "Das Bild lesen",
+              "text": "Nur wenn eine Prüfung scheitert. Offenes geht ins Review."
             }
           }
         },
         "matching": {
           "title": "Zeilen einordnen",
-          "text": "Die meisten Zeilen erreichen das Modell gar nicht, weil ein gelernter Alias sie schon kennt. Der Rest wird Schritt für Schritt erkundet, statt den ganzen Katalog in einen Prompt zu kippen.",
           "steps": {
             "alias": {
               "title": "Aliase nachschlagen",
-              "text": "Der normalisierte Text wird erst für die Ladenkette gesucht, dann global. Ein Treffer kostet keinen Modellaufruf."
+              "text": "Erst die Ladenkette, dann global. Ein Treffer kostet keinen Modellaufruf."
             },
             "explore": {
               "title": "Katalog erkunden",
-              "text": "Das Modell ruft outline, products und search auf und sieht nur die Gruppen, die es braucht, bis zu acht Runden."
+              "text": "Werkzeuge outline, products und search, Schritt für Schritt."
             },
             "answer": {
               "title": "In striktem JSON antworten",
-              "text": "Ein vorhandenes Produkt oder ein neues mit Blattkategorie, Konfidenz und Packungsgröße. Niedrige Konfidenz schickt den Beleg ins Review."
+              "text": "Produkt, Blattkategorie und Konfidenz."
             },
             "learn": {
               "title": "Alias lernen",
-              "text": "Jede Antwort und jede Korrektur einer Person wird zum Alias, derselbe Text wird also nicht zweimal gefragt."
+              "text": "Jede Antwort und Korrektur wird zum Alias."
             }
           }
         }
       },
-      "eval": {
-        "intro": "Die Frage ist, wie gut das Modell einen Beleg liest und seine Zeilen einordnet. Die Referenz ist nicht von einem Modell beschriftet, sondern das, was eine Person in der App bestätigt oder korrigiert hat.",
-        "approach": {
-          "reference": {
-            "title": "Referenz.",
-            "text": "18 bestätigte Belege mit 98 Produktzeilen. Der Prompt sieht dieselben Textzeilen wie am Tag des Belegs, die Antwort wird mit dem bestätigten Stand verglichen."
-          },
-          "split": {
-            "title": "Dev und Test.",
-            "text": "Belege werden per Hash ihrer Id aufgeteilt, etwa 70 Prozent Dev und 30 Prozent Test. Fehler werden nur auf Dev gelesen, Test nimmt eine Änderung ab. Gelernte Aliase des Belegs selbst werden entfernt, damit nichts durchsickert."
-          },
-          "band": {
-            "title": "Rauschband.",
-            "text": "Bei so wenigen Belegen gilt die Streuung zwischen Läufen als 5 Prozentpunkte. Ein Unterschied darin heißt weder besser noch schlechter. Jede Einstellung läuft dreimal."
+      "charts": {
+        "effort": {
+          "title": "Gespart durch niedrigeren Reasoning-Aufwand",
+          "rows": {
+            "matching": "Tokens im Matching",
+            "extraction": "Tokens in der Extraktion",
+            "time": "Zeit der Extraktion"
           }
+        }
+      },
+      "eval": {
+        "facts": {
+          "reference": "98 Zeilen aus 18 von einer Person bestätigten Belegen",
+          "split": "Aufteilung in Dev und Test, je drei Läufe",
+          "band": "Unterschiede bis 0,05 zählen als gleich"
         },
-        "resultsHeading": "Was sich geändert hat und was es brachte",
+        "resultsHeading": "Übernommene Änderungen",
         "seriesBefore": "Vorher",
         "seriesAfter": "Nachher",
         "results": {
-          "checks": {
-            "label": "Belege, die die Prüfungen bestehen (Dev)",
-            "note": "Ein Eintrag im Steuerblock ohne gedruckten Satz wurde von der Prüfung verworfen. Jetzt bleibt er, wenn ein Artikel seinen Code trägt. Eine deterministische Korrektur, die ein unnötiges Review und ein bezahltes zweites Lesen vermeidet."
-          },
-          "effortLeaf": {
-            "label": "Kategorie am Blatt, Reasoning-Aufwand niedrig (Test)",
-            "note": "Übernommen wegen der Kosten. Etwa 16 Prozent weniger Tokens im Matching, 8 Prozent in der Extraktion und ein Viertel weniger Zeit in der Extraktion, bei unveränderter Qualität."
-          },
-          "effortParent": {
-            "label": "Kategorie eine Ebene höher, Reasoning-Aufwand niedrig (Test)",
-            "note": "Ebenfalls unverändert. Von Hand eingeordnete Zeilen fielen auf Dev nur auf 11 Zeilen ab, ein Hinweis zum Nachprüfen mit mehr Belegen und kein Befund."
-          }
+          "checks": "Belege, die die Prüfungen bestehen (Dev)",
+          "effortLeaf": "Blattkategorie, Aufwand niedrig (Test)",
+          "effortParent": "Eine Ebene höher, Aufwand niedrig (Test)"
         },
         "compare": {
-          "heading": "Im Vergleich mit einem größeren Modell",
-          "text": "Um zu sehen, wie weit ein stärkeres Modell käme, wurden dieselben Zeilen mit Terra zugeordnet. Es wurde nur als Obergrenze gemessen und wird nie in der Pipeline verwendet.",
-          "seriesA": "Luna, im Einsatz",
+          "heading": "Terra als gemessene Obergrenze",
+          "seriesA": "Luna",
           "seriesB": "Terra",
           "rows": {
-            "leaf": {
-              "label": "Kategorie am Blatt (Test)",
-              "note": "Innerhalb des Bandes von 0,05."
-            },
-            "parent": {
-              "label": "Kategorie eine Ebene höher (Test)",
-              "note": "Vier Punkte mehr, noch innerhalb des Bandes."
-            }
+            "leaf": "Blattkategorie (Test)",
+            "parent": "Eine Ebene höher (Test)"
           },
-          "verdict": "Terra macht keinen Unterschied, der seine Kosten wert wäre. Die verbleibenden Fehler sind Geschmack oder kryptische Texte, etwa ein an der Druckbreite abgeschnittener Name. Die Referenz ist die Grenze, nicht das Modell."
-        },
-        "rejected": {
-          "prompt": {
-            "title": "Ein anderer Matching-Prompt.",
-            "text": "Die sieben Dev-Fehler zeigen kein Muster, das ein Prompt beheben könnte. Die gelernten Aliase tragen die Gewohnheiten der Person ohnehin zum nächsten Beleg."
-          },
-          "reread": {
-            "title": "Das zweite Lesen messen.",
-            "text": "Es läuft nur, wenn die Prüfungen scheitern, und war erst einmal nötig, es gab also nichts zu messen."
-          }
-        },
-        "limits": "Etwa zwanzig Belege von wenigen Ketten ergeben breite Intervalle, und die Prompts wurden an ihnen geformt, die Extraktionszahlen sind also optimistisch. Wo eine Person einen Wert nie geändert hat, ist die Referenz die frühere Antwort des Modells. Die Texterkennung selbst gehört nicht zur Evaluation."
+          "verdict": "Innerhalb des Rauschbandes, ein größeres Modell bringt hier nichts."
+        }
       }
     },
     "certprepper": {
       "meta": {
         "title": "CertPrepper: Prüfungsfragen per Modell aus PDFs importieren | Alexander Hilberer",
-        "description": "Wie CertPrepper aus einem PDF mit Prüfungsfragen geprüfte, deduplizierte Fragen macht: die Modell-Pipeline, die Prüfungen darum herum und ein gemessener Vergleich zweier Modelle auf denselben Seiten."
+        "description": "Wie CertPrepper funktioniert: die Plattform, der modellgestützte PDF-Import mit seinen Prüfungen und ein gemessener Vergleich zweier Modelle auf denselben Seiten."
       },
       "title": "CertPrepper",
-      "intro": "Ein selbst hostbarer Trainer für Zertifizierungsprüfungen. Lernende üben und schreiben Probeprüfungen mit Zeitlimit, Betreuende halten die Fragen mit Hilfe von Modellen korrekt. Diese Seite folgt dem modelllastigsten Weg, dem Import eines PDFs voller Fragen, von den Seiten bis zur geprüften, deduplizierten Frage in der Datenbank. Zwei Assistenten (ein MCP-Server und ein Editor-Helfer) und der PDF-Export, gesetzt mit HTML und WeasyPrint, sind im Repository beschrieben. Es ist eine Referenzimplementierung, kein Produkt.",
+      "intro": "Ein selbst hostbarer Trainer für Zertifizierungsprüfungen. Lernende üben und schreiben Probeprüfungen mit Zeitlimit, Modelle helfen Betreuenden, die Fragen korrekt zu halten. Der modelllastigste Weg ist der Import eines PDFs voller Fragen.",
       "stats": {
-        "questions": "Testfragen im Modellvergleich",
-        "tokens": "Ausgabe-Tokens mit dem kleineren Modell",
-        "time": "Zeit aller Fenster mit dem kleineren Modell"
+        "types": "Fragetypen im Übungsmodus",
+        "modes": "Lernmodi je Prüfung",
+        "window": "Seiten je Lesefenster, plus Überlappung"
       },
-      "diagram": {
-        "label": "Datenfluss des CertPrepper-Imports vom hochgeladenen PDF über Seitenfenster, Zusammenfügen, Umwandlung und Prüfungsbereiche bis zu Vollständigkeitsprüfung, Dublettenabgleich, Review und Datenbank",
-        "intro": "Ein PDF läuft in zwei Stufen durch den Import-Worker. Zuerst wird es in überlappenden Seitenfenstern gelesen, dann wird jeder Kandidat zugeordnet, geprüft, mit den vorhandenen Fragen verglichen und vom Hochladenden geprüft. Gefüllte Kästen sind Modellaufrufe, gestrichelte sind automatische Prüfungen und der gepunktete Kasten ist ein Mensch."
+      "diagrams": {
+        "platform": {
+          "title": "Die Plattform",
+          "label": "Architektur von CertPrepper mit Browser, API, Warteschlangen, Import-Worker, PDF-Worker, Datenbank, Blob-Ordner, Modellserver und MCP-Server"
+        },
+        "import": {
+          "title": "Die Import-Pipeline",
+          "label": "Datenfluss des CertPrepper-Imports vom hochgeladenen PDF über Seitenfenster, Zusammenfügen, Umwandlung und Prüfungsbereiche bis zu Vollständigkeitsprüfung, Dublettenabgleich, Review und Datenbank"
+        }
       },
       "groups": {
+        "app": "Anwendung",
+        "jobs": "Hintergrundjobs",
+        "assist": "Assistenten",
         "read": "Das PDF lesen",
         "file": "Prüfen und einordnen"
       },
       "nodes": {
+        "browser": "Browser",
+        "api": "API",
+        "queues": "Warteschlangen",
+        "worker": "Import-Worker",
+        "exporter": "PDF-Worker",
+        "db": "Datenbank",
+        "blobs": "Blobs",
+        "model": "Modellserver",
+        "assistant": "KI-Assistent",
+        "mcp": "MCP-Server",
         "upload": "Upload",
         "pages": "Seiten",
         "windows": "Fenster lesen",
@@ -674,6 +680,11 @@
         "commit": "Fragen"
       },
       "edges": {
+        "JSON": "JSON",
+        "jobs": "Jobs",
+        "reads": "liest",
+        "files": "Dateien",
+        "MCP": "MCP",
         "questions": "Fragen",
         "pictures": "Bilder",
         "text": "Text",
@@ -684,127 +695,108 @@
       "pipelines": {
         "reading": {
           "title": "Das PDF lesen",
-          "text": "Ein langes PDF wird nie als Ganzes gesendet. Es wird in Fenster geschnitten und wieder zusammengesetzt, weil eine Frage oft über einen Seitenumbruch reicht.",
           "steps": {
             "windows": {
               "title": "Ein Fenster lesen",
-              "text": "Je sieben Seiten mit zwei Seiten Überlappung. Das Modell liefert jede Frage mit Optionen, Antworten und Erklärung als strukturierte Daten."
+              "text": "Sieben Seiten mit zwei Überlappung, Fragen als strukturierte Daten."
             },
             "pictures": {
-              "title": "Bilder in Text umwandeln",
-              "text": "Ein Bild gilt nur als Text, wenn das Modell sich zu mindestens 90 Prozent sicher ist, sonst bleibt es ein Bild."
+              "title": "Bilder zu Text",
+              "text": "Nur wenn das Modell sich zu 90 Prozent sicher ist."
             },
             "stitch": {
               "title": "Geschnittene Fragen verbinden",
-              "text": "Eine Frage, die am Rand eines Fensters endet, geht im nächsten weiter. Die Überlappung erlaubt es, beide Hälften zuzuordnen und zu verschmelzen."
+              "text": "Die Überlappung ordnet die beiden Hälften einer Frage zu."
             },
             "convert": {
               "title": "Sondertypen umwandeln",
-              "text": "Hotspot- und Drag-and-drop-Fragen werden in die Struktur gebracht, die der Übungsmodus braucht."
+              "text": "Hotspot und Drag and drop in die Übungsstruktur."
             }
           }
         },
         "gate": {
           "title": "Prüfen und einordnen",
-          "text": "Nichts, was ein Modell erzeugt hat, gelangt direkt in die Fragenbank. Jeder Kandidat muss ein Tor und einen Menschen passieren.",
           "steps": {
             "areas": {
-              "title": "Prüfungsbereiche zuordnen",
-              "text": "Das Modell ordnet jeden Kandidaten den Bereichen der gewählten Prüfung zu."
+              "title": "Bereiche zuordnen",
+              "text": "Jeder Kandidat wird den Bereichen der Prüfung zugeordnet."
             },
             "complete": {
               "title": "Vollständigkeitstor",
-              "text": "Ein Kandidat ohne Fragetext, mit zu wenigen Optionen oder ohne Antwort wird mit einem Grund zurückgehalten."
+              "text": "Ohne Fragetext, mit zu wenigen Optionen oder ohne Antwort wird zurückgehalten."
             },
             "dupes": {
               "title": "Nach Sinn vergleichen",
-              "text": "Embeddings finden Fragen, die es in der Prüfung schon gibt, auch wenn sie anders formuliert sind."
+              "text": "Embeddings finden Fragen, die es schon gibt."
             },
             "review": {
               "title": "Review",
-              "text": "Der Hochladende nimmt jeden Kandidaten an, ändert ihn oder verwirft ihn. Was hinzukommt, startet als ungeprüft."
+              "text": "Der Hochladende nimmt an, ändert oder verwirft. Als ungeprüft hinzugefügt."
             }
           }
         }
       },
+      "charts": {
+        "cost": {
+          "title": "Luna braucht mehr als Terra",
+          "rows": {
+            "tokens": "Ausgabe-Tokens",
+            "time": "Zeit aller Fenster"
+          }
+        }
+      },
       "eval": {
-        "intro": "Der Import nutzte das größere Modell Terra für drei Schritte, das Lesen der Fenster, das Umwandeln von Fragen und das Umsetzen von Bildern in Text. Die Frage war, ob das kleinere Luna übernehmen kann, gemessen auf denselben Seiten.",
-        "approach": {
-          "reference": {
-            "title": "Daten.",
-            "text": "Neun Seitenbereiche aus fünf PDFs von Dritten, teils mit Textebene, teils überwiegend Bilder mit langen Diskussionsfäden, dazu zwei erfundene PDFs mit exakten Antworten. PDFs und Labels bleiben privat, das Repository enthält nur das Messwerkzeug und Zahlen."
-          },
-          "split": {
-            "title": "Gold und Aufteilung.",
-            "text": "Zwei blinde Beschrifter haben jeden Testbereich abgeschrieben, und ein Feld zählt nur, wo beide übereinstimmen. Die Bereiche sind in Dev, das angesehen wurde, und Test geteilt, das einmal bewertet wurde. Jedes Modell las die Testbereiche dreimal."
-          },
-          "band": {
-            "title": "Rauschband.",
-            "text": "Ein Unterschied von 0,05 oder weniger ist weder besser noch schlechter. Bei 44 Fragen ist eine Frage etwa zwei Punkte wert."
-          }
+        "facts": {
+          "reference": "44 Testfragen aus PDFs von Dritten",
+          "split": "Zwei blinde Beschrifter, drei Läufe je Modell",
+          "band": "Unterschiede bis 0,05 zählen als gleich"
         },
-        "resultsHeading": "Terra gegen Luna auf 44 Testfragen",
-        "seriesBefore": "Terra, vorher",
-        "seriesAfter": "Luna, jetzt",
+        "resultsHeading": "Terra vorher, Luna jetzt",
+        "seriesBefore": "Terra",
+        "seriesAfter": "Luna",
         "results": {
-          "found": {
-            "label": "Gefundene Fragen",
-            "note": "Beide Modelle fanden alle 44 und erfanden keine."
-          },
-          "text": {
-            "label": "Fragetext identisch",
-            "note": "Luna kommt über drei Läufe auf 0,64 bis 0,71, Terra konstant auf 0,73. Der Abstand liegt am Rand des Bandes."
-          },
-          "options": {
-            "label": "Optionen identisch",
-            "note": "Innerhalb des Bandes."
-          },
-          "answer": {
-            "label": "Antwort aus dem Lösungsschlüssel",
-            "note": "Innerhalb des Bandes."
-          },
-          "explanation": {
-            "label": "Erklärung",
-            "note": "Innerhalb des Bandes, auch auf den beiden synthetischen Diskussions-PDFs mit Fäden, die länger als ein Fenster sind."
-          },
-          "stable": {
-            "label": "Fragen, die zwischen Läufen gleich bleiben",
-            "note": "Luna ändert sich zwischen wiederholten Läufen stärker, bei 8 statt 4 von 38 Fragen. Es schreibt außerdem etwa die Hälfte mehr Ausgabe-Tokens und braucht etwa doppelt so lang."
-          }
-        },
-        "rejected": {
-          "converter": {
-            "title": "Umwandlungs- und Bildschritte.",
-            "text": "Dafür gibt es in den gewählten Bereichen kein Gold, die Modelle wurden also nur untereinander verglichen. Der Fragetyp stimmt in 21 von 23 Fällen überein und die Bildentscheidung in 42 von 44. Das zeigt Übereinstimmung, keine Genauigkeit."
-          },
-          "edge": {
-            "title": "Vom Bereich abgeschnittene Fragen.",
-            "text": "Eine Frage, die ein Seitenbereich halbiert, zählt nicht als fehlend, weil kein Modell sie ganz hätte lesen können."
-          }
-        },
-        "rejectedHeading": "Sorgfältig gemessen",
-        "limits": "44 Testfragen sind wenig, und die Bereiche wurden von Hand gewählt. Beschrifter und Pipeline sind verschiedene Modellfamilien, aber beides sind Modelle, daher bleiben Hotspot-Antworten und die Erklärung einer Diskussionsseite Interpretationen. Der Preis pro Token gehört nicht zu den Zahlen, ob Luna günstiger ist, bleibt also offen. Luna wurde übernommen, weil Antworten, Optionen und Erklärungen hielten, nicht weil es besser ist. Terra bleibt die gemessene Referenz."
+          "found": "Gefundene Fragen",
+          "text": "Fragetext identisch",
+          "options": "Optionen identisch",
+          "answer": "Antwort aus dem Schlüssel",
+          "explanation": "Erklärung",
+          "stable": "Fragen stabil zwischen Läufen"
+        }
       }
     },
     "skillatlas": {
       "meta": {
-        "title": "SkillAtlas: Stellenanzeigen mit Regeln und Modellen klassifizieren | Alexander Hilberer",
-        "description": "Wie SkillAtlas Anzeigen von sechs Jobbörsen zu klassifizierten Jobs und Skills macht: die Pipeline, wo Regeln und wo Modelle entscheiden, und eine Evaluation gegen von Hand geprüfte Labels mit Vorher-nachher-Zahlen und einem Vergleich mit einem größeren Modell."
+        "title": "SkillAtlas: eine Data-Engineering-Pipeline für Stellenanzeigen | Alexander Hilberer",
+        "description": "Wie SkillAtlas Stellenanzeigen modelliert: inkrementelles Laden, Deduplizierung zu einer Zeile je Job, Bronze Silver Gold, ein Star Schema aus Views und wo Modelle den Rest klassifizieren."
       },
       "title": "SkillAtlas",
-      "intro": "Was verlangt der Daten- und KI-Arbeitsmarkt in meiner Region? SkillAtlas sammelt täglich Anzeigen von sechs Jobbörsen, führt sie zu echten Jobs zusammen und entscheidet je Job, ob es IT-Arbeit ist, welchen Typ und welches Level er hat, in welcher Branche die Firma ist und welche Skills verlangt werden. Regeln erledigen, was sie günstig können, Modelle den Rest, und eine Evaluation entscheidet jede Änderung. Es ist eine Referenzimplementierung, die ich selbst nutze, kein Produkt.",
+      "intro": "Was verlangt der Daten- und KI-Arbeitsmarkt in meiner Region? SkillAtlas lädt täglich Anzeigen von sechs Jobbörsen, führt sie zu echten Jobs zusammen und modelliert sie in ein Star Schema. Regeln extrahieren, was sie können, Modelle beurteilen den Rest.",
       "stats": {
-        "reference": "Jobs als Referenz beschriftet",
-        "skills": "F1 der Pflicht-Skills auf Test, erster Lauf bis jetzt",
-        "holdout": "Zufallsjobs im versiegelten Holdout, einmal bewertet"
+        "boards": "Jobbörsen, inkrementell geladen",
+        "funnel": "Anzeigen zu echten Jobs im ersten Ladevorgang",
+        "skills": "Skills mit 658 Schreibweisen in drei Sprachen"
       },
-      "diagram": {
-        "label": "Datenfluss von SkillAtlas von sechs Jobbörsen über Bronze und Silver zu Extraktion, Modellbeurteilung, Skill-Lesen und Skill-Agent, mit Wörterbuch, Review und den Gold-Views",
-        "intro": "Anzeigen werden gesammelt und zu einer Zeile je echtem Job dedupliziert. Dann extrahieren Regeln, was sie können, Modelle beurteilen den Rest, und ein Skill-Agent erweitert das Wörterbuch, was Texte zum erneuten Lesen zurückschickt. Gefüllte Kästen sind Modellaufrufe, der gepunktete Kasten ist ein Mensch."
+      "diagrams": {
+        "medallion": {
+          "title": "Bronze, Silver und Gold",
+          "label": "Datenfluss von SkillAtlas von sechs Jobbörsen über Bronze und Silver zu Extraktion, Modellbeurteilung, Skill-Lesen und Skill-Agent, mit Wörterbuch, Review und den Gold-Views"
+        },
+        "dedup": {
+          "title": "Eine Zeile je echtem Job",
+          "label": "Entscheidungsfluss, der eine Anzeige in einen bestehenden Job übernimmt oder einen neuen Job anlegt, mit Textähnlichkeit, Kandidatenpaaren, Embeddings und Review"
+        },
+        "star": {
+          "title": "Das Gold-Star-Schema",
+          "label": "Star Schema von SkillAtlas mit den Faktentabellen für Anzeigen und Passung, Dimensionen für Datum, Firma, Skill, Stadt und Suche und den Brückentabellen"
+        }
       },
       "groups": {
         "collect": "Sammeln und bereinigen",
-        "learn": "Lesen und lernen"
+        "learn": "Lesen und lernen",
+        "decide": "Entscheidungen für eine Anzeige",
+        "facts": "Fakten",
+        "dims": "Dimensionen",
+        "bridges": "Brücken"
       },
       "nodes": {
         "boards": "Jobbörsen",
@@ -818,7 +810,26 @@
         "agent": "Skill-Agent",
         "gold": "Gold",
         "dict": "Wörterbuch",
-        "review": "Review"
+        "review": "Review",
+        "ad": "Neue Anzeige",
+        "norm": "Normalisieren",
+        "same": "Gleiche Firma",
+        "text": "Textabgleich",
+        "attach": "Gehört zu Job",
+        "new": "Neuer Job",
+        "merged": "Gehört zu Job",
+        "pair": "Kandidat",
+        "embed": "Embedding",
+        "dim_date": "dim_date",
+        "dim_company": "dim_company",
+        "fact_posting": "fact_posting",
+        "fact_fit": "fact_fit",
+        "bridge_skill": "bridge_skill",
+        "bridge_city": "bridge_city",
+        "bridge_search": "bridge_search",
+        "dim_skill": "dim_skill",
+        "dim_city": "dim_city",
+        "dim_search": "dim_search"
       },
       "edges": {
         "jobs": "echte Jobs",
@@ -827,150 +838,289 @@
         "views": "Views",
         "terms": "Begriffe",
         "read again": "neu lesen",
-        "unsure": "unsicher"
+        "unsure": "unsicher",
+        "similar": "ähnlich",
+        "no match": "kein Treffer",
+        "looks alike": "sieht ähnlich aus",
+        "merge": "verschmelzen",
+        "unclear": "unklar",
+        "posted_on": "posted_on",
+        "company_id": "company_id",
+        "posting_id": "posting_id"
       },
       "pipelines": {
+        "transform": {
+          "title": "Anzeigen zu Jobs transformieren",
+          "steps": {
+            "normalise": {
+              "title": "Normalisieren",
+              "text": "Firma, Titel und Stadt, Gender-Suffixe entfernt."
+            },
+            "signature": {
+              "title": "MinHash-Signatur",
+              "text": "128 Permutationen über Drei-Wort-Shingles, bleibt nach dem Löschen des Textes."
+            },
+            "embedding": {
+              "title": "Nach Sinn vergleichen",
+              "text": "Embeddings entscheiden Kandidatenpaare, der Titel muss auch passen."
+            },
+            "latest": {
+              "title": "Die neueste Anzeige gewinnt",
+              "text": "Jede Entscheidung wird mit Regel und Score gespeichert."
+            }
+          }
+        },
         "judge": {
           "title": "Einen Job beurteilen",
-          "text": "IT-Relevanz, Jobtyp, Level und Branche wurden zuerst von Regeln entschieden, mit einem Modell für die unklaren Fälle. Die Evaluation zeigte, dass Regeln allein zu viel offen lassen, jetzt geht daher jeder Job ans Modell, und die Regeln behalten, was sie zuverlässig können.",
           "steps": {
             "rules": {
-              "title": "Regeln lesen die Signale",
-              "text": "Titelwörter, Berufsjahre und Formulierungen sind günstig und erklärbar."
+              "title": "Regeln lesen Signale",
+              "text": "Titelwörter, Berufsjahre, Formulierungen."
             },
             "model": {
               "title": "Das Modell beurteilt jeden Job",
-              "text": "Je Job aus Titel, Firma und Textanfang, mit einer Konfidenz. Dieser Schritt allein hob den Jobtyp auf Test von 0,58 auf 0,82."
+              "text": "Aus Titel, Firma und Textanfang, mit Konfidenz."
             },
             "priority": {
               "title": "Ein sicheres Urteil gewinnt",
-              "text": "Beim Level gewinnt ein Modellurteil mit Konfidenz ab 0,7 gegen Titel und Jahre. Ohne diese Konfidenz entscheiden die Regeln."
+              "text": "Konfidenz ab 0,7 schlägt Titel und Jahre."
             },
             "manual": {
               "title": "Ein Mensch kann übersteuern",
-              "text": "Ein von Hand gesetztes Level gewinnt immer und wird von einem späteren Lauf nie überschrieben."
+              "text": "Ein von Hand gesetztes Level gewinnt immer."
             }
           }
         },
         "skills": {
           "title": "Skills lesen",
-          "text": "Ein Matcher findet die Skills, die ein Wörterbuch kennt. Die Evaluation zeigte, dass die meisten übersehenen Skills von der Anzeige nur angedeutet werden oder gar nicht im Wörterbuch stehen, was ein Matcher nicht finden kann.",
           "steps": {
             "match": {
               "title": "Wörterbuch abgleichen",
-              "text": "349 Skills mit 658 Schreibweisen in drei Sprachen werden per Regel gefunden."
+              "text": "Skills mit ihren Schreibweisen, per Regel gefunden."
             },
             "read": {
               "title": "Die Anzeige lesen",
-              "text": "Ein Modell liest die ersten 6000 Zeichen und nennt Pflicht- und Wunsch-Skills, aufgelöst über das Wörterbuch."
+              "text": "Ein Modell nennt Pflicht- und Wunsch-Skills."
             },
             "agent": {
               "title": "Neue Begriffe beurteilen",
-              "text": "Ein Skill-Agent entscheidet mit dem umgebenden Text, ob ein unbekannter Begriff ein Skill, ein Alias eines bekannten oder Rauschen ist."
+              "text": "Skill, Alias oder Rauschen, mit dem umgebenden Text."
             },
             "consensus": {
               "title": "Zwei Läufe müssen übereinstimmen",
-              "text": "Der Agent beurteilt jeden Block zweimal und wendet nur an, was beide Läufe gleich vorschlagen. Der Rest wartet im Review, etwa ein Viertel der Begriffe."
+              "text": "Der Rest wartet im Review."
             }
           }
         }
       },
-      "eval": {
-        "intro": "Jede Änderung an der Klassifikation wird von einer Evaluation entschieden, die von Hand läuft und nie Daten ändert. Sie misst je Aufgabe, wie oft die Pipeline mit einer von Hand erstellten Referenz übereinstimmt.",
-        "approach": {
-          "reference": {
-            "title": "Referenz.",
-            "text": "446 Jobs, blind aus der ganzen Anzeige beschriftet von frischen Modellinstanzen mit einer schriftlichen Anleitung, dazu ein zweiter Beschrifter bei 100 Jobs (Übereinstimmung 0,90 bis 0,98). Die Labels teilen eine Modellfamilie mit dem System, sie zeigen daher Reproduzierbarkeit und nicht, dass die Anleitung stimmt."
-          },
-          "split": {
-            "title": "Dev und Test.",
-            "text": "Zwei Fünftel der Einträge, festgelegt per Hash des Schlüssels, sind Test. Regeln und Prompts werden nur an Dev-Fehlern getunt, Test nimmt eine Änderung ab. Danach wurden 400 Zufallsjobs als versiegelter Holdout gezogen und einmal bewertet."
-          },
-          "band": {
-            "title": "Rauschband.",
-            "text": "Bei 185 bis 261 Jobs je Aufgabe gilt die Streuung als 5 Prozentpunkte. Bis 0,05 ist weder besser noch schlechter, und eine Änderung im Band darf der Kosten wegen bleiben, heißt aber nicht besser."
+      "charts": {
+        "funnel": {
+          "title": "Von Anzeigen zu Jobs, erster 90-Tage-Ladevorgang",
+          "rows": {
+            "ads": "Verarbeitete Anzeigen",
+            "text": "Per Text zusammengeführt",
+            "meaning": "Per Bedeutung zusammengeführt",
+            "jobs": "Echte Jobs",
+            "boards": "Jobs auf zwei oder drei Börsen"
           }
         },
-        "resultsHeading": "Erste Baseline gegen jetzt (Test)",
+        "skillshare": {
+          "title": "Skills in Data-Engineering-Jobs",
+          "rows": {
+            "python": "Python",
+            "sql": "SQL",
+            "etl": "ETL",
+            "quality": "Datenqualität",
+            "warehouse": "Data Warehousing"
+          }
+        },
+        "languages": {
+          "title": "Verlangte Sprachen",
+          "rows": {
+            "luEnglish": "Luxemburg, Englisch",
+            "luFrench": "Luxemburg, Französisch",
+            "luGerman": "Luxemburg, Deutsch",
+            "deGerman": "Deutsche Seite, Deutsch"
+          }
+        }
+      },
+      "eval": {
+        "facts": {
+          "reference": "446 blind beschriftete Jobs",
+          "split": "Dev und Test plus versiegelter Holdout mit 400 Jobs",
+          "band": "Unterschiede bis 0,05 zählen als gleich"
+        },
+        "resultsHeading": "Erste Baseline und jetzt, Test",
         "seriesBefore": "Erste Baseline",
         "seriesAfter": "Jetzt",
         "results": {
-          "relevance": {
-            "label": "IT-Relevanz",
-            "note": "Jeder Titel geht ans Modell, viele erreichten es vorher nie."
-          },
-          "type": {
-            "label": "Jobtyp",
-            "note": "Ein Modellschritt für den Typ, erst je Titel und dann je Job mit Firma und Text. Der größte Gewinn, +0,24. Auf dem versiegelten Holdout zeigte er nur +0,03, innerhalb des Bandes."
-          },
-          "skills": {
-            "label": "Skills, F1 der Pflicht-Skills",
-            "note": "Ein Modell liest die Skills jeder Anzeige. Auf dem Holdout hielt der Gewinn, +0,15 mit besserem Recall."
-          },
-          "level": {
-            "label": "Level",
-            "note": "Hat sich nur bewegt, weil die Labels gegen den ganzen Text korrigiert wurden, nicht weil sich das System änderte. Die übrigen Fehler sind benachbarte Level."
-          },
-          "industry": {
-            "label": "Branche der Firma",
-            "note": "Das Modell prüft auch das Label der Börse, zu geringen Kosten, aber der Gewinn liegt im Band."
-          }
+          "relevance": "IT-Relevanz",
+          "type": "Jobtyp",
+          "skills": "Skills, F1 der Pflicht-Skills",
+          "level": "Level",
+          "industry": "Branche der Firma"
         },
-        "rejected": {
-          "rating": {
-            "title": "Ein Modellschritt je Skill.",
-            "text": "Pflicht, Wunsch oder nichts für jeden gefundenen Skill zu entscheiden ergab +0,04 und +0,02, kein Unterschied, für etwa 3 Millionen Tokens. Die ganze Anzeige einmal zu lesen brachte mehr für weniger."
-          },
-          "twice": {
-            "title": "Skills zweimal lesen.",
-            "text": "Nur zu behalten, was beide Läufe nennen, hob die Präzision und senkte den Recall etwa gleich stark, ein Gewinn von höchstens 0,015 bei einer Streuung bis 0,08. Die doppelten Tokens nicht wert."
-          },
-          "noise": {
-            "title": "Alte Rauschbegriffe neu beurteilen.",
-            "text": "Die 100 häufigsten ergaben 4 angewendete und 7 wartende Änderungen, mehrere davon zweifelhaft. Nur der Befehl bleibt."
-          },
-          "hidden": {
-            "title": "Versteckte Jobs als Sonstiges parken.",
-            "text": "Kein Gewinn, und der Jobtyp fiel auf Dev auf 0,51, die Änderung wurde zurückgenommen."
-          }
-        },
-        "limits": "Die Labels stammen von einem Modell, ein gemeinsamer blinder Fleck bliebe daher unsichtbar. Eine Prüfung von 30 widersprüchlichen Labels durch einen Menschen steht noch aus. Dev und Test wurden für etwa ein Dutzend Entscheidungen benutzt, deshalb gibt es den versiegelten Holdout. Der Holdout folgt der natürlichen Mischung der Anzeigen, seine Genauigkeiten liegen daher über den klassenbalancierten Testzahlen.",
         "compare": {
-          "heading": "Im Vergleich mit einem größeren Modell",
-          "text": "Um zu sehen, was ein stärkeres Modell brächte, wurde jeder Modellschritt mit Terra auf denselben beschrifteten Jobs noch einmal dreimal gelaufen, ohne etwas zu speichern. Das ist das Modell allein, ohne die Regeln. Es ist nur eine gemessene Obergrenze und wird nie in der Pipeline benutzt.",
-          "seriesA": "Luna, im Einsatz",
+          "heading": "Terra als gemessene Obergrenze",
+          "seriesA": "Luna",
           "seriesB": "Terra",
           "rows": {
-            "relevance": {
-              "label": "IT-Relevanz (Test)",
-              "note": "Innerhalb des Bandes."
-            },
-            "type": {
-              "label": "Jobtyp (Test)",
-              "note": "Innerhalb des Bandes, Luna liegt sogar leicht vorn."
-            },
-            "level": {
-              "label": "Level (Test)",
-              "note": "Innerhalb des Bandes, auch hier liegt Luna leicht vorn."
-            },
-            "industry": {
-              "label": "Branche der Firma (Test)",
-              "note": "Innerhalb des Bandes."
-            },
-            "skills": {
-              "label": "Gelesene Skills, F1 der Pflicht-Skills (Test)",
-              "note": "Terra liegt auf Test um 0,055 vorn, am Rand des Bandes, und auf Dev um 0,10."
-            },
-            "agent": {
-              "label": "Skill-Agent, Urteil bei neuen Begriffen richtig",
-              "note": "Terra beurteilt 159 von Hand beschriftete Begriffe etwa 0,10 besser."
-            },
-            "agentStable": {
-              "label": "Skill-Agent, Urteile die zwischen Läufen gleich bleiben",
-              "note": "Der Agent kippt mit Luna bei 55 Prozent der Begriffe und mit Terra bei 19 Prozent. Deshalb fragt die Pipeline Luna zweimal."
-            }
+            "relevance": "IT-Relevanz",
+            "type": "Jobtyp",
+            "level": "Level",
+            "industry": "Branche",
+            "skills": "Gelesene Skills, F1",
+            "agent": "Skill-Agent, Urteil richtig",
+            "agentStable": "Skill-Agent, stabil zwischen Läufen"
           },
-          "verdict": "Terra bringt bei den vier Job-Aufgaben nichts. Es liest Skills etwas besser und beurteilt neue Begriffe viel stabiler, aber diese Stabilität bekommt die Pipeline schon durch die Zwei-Läufe-Regel, und Terra wird nie übernommen. Der Luna-Referenzlauf stammt vom selben Tag davor, und das Wörterbuch ist seither leicht gewachsen."
+          "verdict": "Terra bringt bei den vier Job-Aufgaben nichts. Es beurteilt neue Begriffe stabiler, was die Zwei-Läufe-Regel schon leistet."
+        }
+      }
+    },
+    "lakehouse": {
+      "meta": {
+        "title": "On-Prem Data Lakehouse: Iceberg, Spark und Trino mit einer Identität | Alexander Hilberer",
+        "description": "Wie das On-Prem Data Lakehouse funktioniert: die Plattform, der Weg eines Retail-Datensatzes durch Bronze, Silver und Gold und wer was sehen darf."
+      },
+      "title": "On-Prem Data Lakehouse",
+      "intro": "Ein vollständiges Lakehouse, das mit einem Befehl startet. Offene Tabellenformate auf S3-kompatiblem Speicher, Spark und Trino als Engines, Airflow für die Pipeline, Dashboards darüber und ein Login für alles.",
+      "stats": {
+        "services": "Befehl startet die ganze Plattform",
+        "layers": "Schichten von Rohdaten bis zum Dashboard",
+        "engines": "Engines, jede mit eigenen Zugriffsregeln"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "Die Plattform",
+          "label": "Architektur des Lakehouse mit Traefik, OpenLDAP und authentik, den Anwendungen Airflow, JupyterHub, Superset und Cube, den Engines Spark und Trino, Ranger, dem Polaris-Katalog und dem Garage-Speicher"
+        },
+        "journey": {
+          "title": "Der Weg der Daten",
+          "label": "Datenfluss vom Generator über die PostgreSQL-Quelle und die Iceberg-Schichten Bronze, Silver und Gold und die Qualitätsprüfungen zu den semantischen Modellen und Dashboards"
+        },
+        "access": {
+          "title": "Eine Identität, zwei Durchsetzungsstellen",
+          "label": "Anmeldung einer Person über authentik in ein Notebook, dann SQL über Trino mit Ranger-Richtlinien oder Spark mit Polaris-Principal-Rollen"
+        }
+      },
+      "groups": {
+        "access": "Einstieg und Identität",
+        "apps": "Anwendungen",
+        "engines": "Engines und Richtlinien",
+        "storage": "Katalog und Speicher",
+        "layers": "Von der Quelle zu Gold",
+        "serve": "Prüfen und ausliefern",
+        "who": "Wer fragt",
+        "enforce": "Wer entscheidet"
+      },
+      "nodes": {
+        "user": "Browser",
+        "traefik": "Traefik",
+        "authentik": "authentik",
+        "ldap": "OpenLDAP",
+        "airflow": "Airflow",
+        "jupyter": "JupyterHub",
+        "superset": "Superset",
+        "cube": "Cube",
+        "spark": "Spark",
+        "trino": "Trino",
+        "ranger": "Ranger",
+        "polaris": "Polaris",
+        "garage": "Garage",
+        "generator": "Generator",
+        "source": "Quelle",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "lines": "Bestellzeilen",
+        "gold": "Gold",
+        "quality": "Qualitätsprüfung",
+        "dash": "Dashboards",
+        "fail": "Task scheitert",
+        "person": "Person",
+        "idp": "authentik",
+        "notebook": "Notebook",
+        "sql": "SQL",
+        "session": "Spark-Session",
+        "masks": "Ranger",
+        "roles": "Polaris"
+      },
+      "edges": {
+        "HTTPS": "HTTPS",
+        "sign-in": "Login",
+        "users": "Nutzer",
+        "jobs": "Jobs",
+        "SQL": "SQL",
+        "catalog": "Katalog",
+        "files": "Dateien",
+        "authorizes": "autorisiert",
+        "batch ids": "Batch-IDs",
+        "join": "Join",
+        "aggregate": "Aggregation",
+        "pass": "bestanden",
+        "fail": "gescheitert",
+        "login": "Login",
+        "token": "Token",
+        "Ranger": "Ranger",
+        "Polaris": "Polaris"
+      },
+      "pipelines": {
+        "daily": {
+          "title": "Die tägliche Pipeline",
+          "steps": {
+            "generate": {
+              "title": "Einen Zeitraum erzeugen",
+              "text": "Ein Seed macht die Daten reproduzierbar. Batch-IDs machen Wiederholungen sicher."
+            },
+            "bronze": {
+              "title": "Nach Bronze kopieren",
+              "text": "Fünf Quelltabellen nach Iceberg, wie geliefert."
+            },
+            "silver": {
+              "title": "Silver bauen",
+              "text": "Bereinigte Kunden und Produkte, Bestellungen zu Bestellzeilen verbunden."
+            },
+            "gold": {
+              "title": "Nach Gold aggregieren",
+              "text": "Umsatz-, Produkt- und Kundenmodelle für die Dashboards."
+            }
+          }
+        },
+        "gate": {
+          "title": "Bevor etwas ausgeliefert wird",
+          "steps": {
+            "checks": {
+              "title": "Qualitätsprüfungen",
+              "text": "Spark prüft die Gold-Tabellen."
+            },
+            "serve": {
+              "title": "Bestanden oder gescheitert",
+              "text": "Bestanden speist Cube. Ein Fehler lässt den Airflow-Task scheitern."
+            },
+            "semantic": {
+              "title": "Semantische Modelle",
+              "text": "Cube definiert die Kennzahlen einmal."
+            },
+            "dashboards": {
+              "title": "Dashboards",
+              "text": "Drei Dashboards in Superset auf der Gold-Schicht."
+            }
+          }
+        }
+      },
+      "matrices": {
+        "access": {
+          "title": "Dieselbe Frage, zwei Personen",
+          "cols": {
+            "alice": "alice, Analystin",
+            "bob": "bob, Engineer"
+          },
+          "rows": {
+            "emails": "Kunden-E-Mails in Trino",
+            "gold": "Gold lesen",
+            "bronzeTrino": "Bronze in Trino lesen",
+            "bronzeSpark": "Bronze in Spark lesen",
+            "create": "Tabelle in Spark anlegen"
+          }
         }
       }
     }

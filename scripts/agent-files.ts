@@ -159,31 +159,50 @@ export function projectMarkdown(lang: LangCode, page: ProjectPageId, locales: Lo
   const common = t.cases.common;
   const out: string[] = [`# ${c.title}`, "", c.intro, "", `${LABELS[lang].author}: ${profile.name} (${absoluteUrl(lang)})`, "", `${LABELS[lang].repository}: ${profile.githubUrl}/${study.repo}`, ""];
   for (const stat of study.stats) out.push(`- ${stat.value} ${c.stats[stat.id]}`);
-  out.push("", `## ${common.architecture}`, "", c.diagram.intro, "");
-  for (const n of study.nodes) out.push(`- ${c.nodes[n.id]} (${common.kinds[n.kind]}): ${n.tech}`);
-  out.push("", `${LABELS[lang].connections}:`, "");
-  for (const e of study.edges) out.push(`- ${c.nodes[e.from]} ${LABELS[lang].to} ${c.nodes[e.to]}${e.label ? `: ${c.edges[e.label]}` : ""}`);
-  out.push("", `## ${common.pipelines}`, "");
-  for (const pl of study.pipelines) {
-    out.push(`### ${c.pipelines[pl.id].title}`, "", c.pipelines[pl.id].text, "");
-    pl.steps.forEach((st, i) => out.push(`${i + 1}. **${c.pipelines[pl.id].steps[st.id].title}** (${common.kinds[st.kind]}): ${c.pipelines[pl.id].steps[st.id].text}`));
+  out.push("", `## ${common.architecture}`, "");
+  for (const d of study.diagrams) {
+    out.push(`### ${c.diagrams[d.id].title}`, "", c.diagrams[d.id].label, "");
+    for (const n of d.nodes) out.push(`- ${c.nodes[n.id]} (${common.kinds[n.kind]}): ${n.tech}`);
+    out.push("", `${LABELS[lang].connections}:`, "");
+    for (const e of d.edges) out.push(`- ${c.nodes[e.from]} ${LABELS[lang].to} ${c.nodes[e.to]}${e.label ? `: ${c.edges[e.label]}` : ""}`);
     out.push("");
   }
-  out.push(`## ${common.evaluation}`, "", c.eval.intro, "");
-  for (const k of ["reference", "split", "band"]) out.push(`- **${c.eval.approach[k].title}** ${c.eval.approach[k].text}`);
-  const rows = (list: typeof study.results, ns: Record<string, any>, a: string, b: string) => {
-    for (const r of list) out.push(`- **${ns[r.id].label}**: ${a} ${r.a.toFixed(2)}, ${b} ${r.b.toFixed(2)} (${common.verdict[r.verdict]}). ${ns[r.id].note}`);
-  };
-  out.push("", `### ${c.eval.resultsHeading}`, "");
-  rows(study.results, c.eval.results, c.eval.seriesBefore, c.eval.seriesAfter);
-  if (study.compare) {
-    out.push("", `### ${c.eval.compare.heading}`, "", c.eval.compare.text, "");
-    rows(study.compare.rows, c.eval.compare.rows, c.eval.compare.seriesA, c.eval.compare.seriesB);
-    out.push("", c.eval.compare.verdict);
+  if (study.pipelines) {
+    out.push(`## ${common.pipelines}`, "");
+    for (const pl of study.pipelines) {
+      out.push(`### ${c.pipelines[pl.id].title}`, "");
+      pl.steps.forEach((st, i) => out.push(`${i + 1}. **${c.pipelines[pl.id].steps[st.id].title}** (${common.kinds[st.kind]}): ${c.pipelines[pl.id].steps[st.id].text}`));
+      out.push("");
+    }
   }
-  out.push("", `### ${common.rejected}`, "");
-  for (const id of study.rejected) out.push(`- **${c.eval.rejected[id].title}** ${c.eval.rejected[id].text}`);
-  out.push("", `### ${common.limits}`, "", c.eval.limits, "");
+  if (study.charts || study.matrices) {
+    out.push(`## ${common.insights}`, "");
+    for (const ch of study.charts ?? []) {
+      out.push(`### ${c.charts[ch.id].title}`, "");
+      for (const r of ch.rows) out.push(`- ${c.charts[ch.id].rows[r.id]}: ${r.value.toLocaleString("en-US")}${ch.unit ?? ""}`);
+      out.push("");
+    }
+    for (const m of study.matrices ?? []) {
+      out.push(`### ${c.matrices[m.id].title}`, "");
+      for (const r of m.rows) out.push(`- ${c.matrices[m.id].rows[r.id]}: ${m.cols.map((col, i) => `${c.matrices[m.id].cols[col]} ${common.cell[r.cells[i]]}`).join(", ")}`);
+      out.push("");
+    }
+  }
+  if (study.results) {
+    out.push(`## ${common.evaluation}`, "");
+    for (const k of ["reference", "split", "band"]) out.push(`- ${c.eval.facts[k]}`);
+    const rows = (list: NonNullable<typeof study.results>, ns: Record<string, string>, a: string, b: string) => {
+      for (const r of list) out.push(`- **${ns[r.id]}**: ${a} ${r.a.toFixed(2)}, ${b} ${r.b.toFixed(2)} (${common.verdict[r.verdict]})`);
+    };
+    out.push("", `### ${c.eval.resultsHeading}`, "");
+    rows(study.results, c.eval.results, c.eval.seriesBefore, c.eval.seriesAfter);
+    if (study.compare) {
+      out.push("", `### ${c.eval.compare.heading}`, "");
+      rows(study.compare.rows, c.eval.compare.rows, c.eval.compare.seriesA, c.eval.compare.seriesB);
+      out.push("", c.eval.compare.verdict);
+    }
+    out.push("");
+  }
   return out.join("\n");
 }
 
@@ -194,7 +213,7 @@ export function llmsTxt(locales: Locales): string {
   for (const l of LANGUAGES) {
     lines.push(`- [Portfolio (${l.code})](${SITE_URL}${markdownPath(l.code, "home")}): background, projects, certifications and contact`);
     lines.push(`- [Homelab (${l.code})](${SITE_URL}${markdownPath(l.code, "homelab")}): architecture of the self-hosted infrastructure`);
-    for (const id of Object.keys(cases) as ProjectPageId[]) lines.push(`- [${projects.find((p) => p.id === id)!.title} (${l.code})](${SITE_URL}${markdownPath(l.code, id)}): application architecture, model pipelines and evaluation`);
+    for (const id of Object.keys(cases) as ProjectPageId[]) lines.push(`- [${projects.find((p) => "page" in p && p.page === id)!.title} (${l.code})](${SITE_URL}${markdownPath(l.code, id)}): application architecture, model pipelines and evaluation`);
   }
   lines.push("", "## Projects", "");
   for (const p of [...projects].sort(byOrder)) lines.push(`- [${p.title}](${"page" in p ? pageUrl(p.page, "en") : p.link}): ${en.projects[p.id].description}`);

@@ -1,38 +1,112 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { cases, type CaseRow, type CaseStudy, type Kind } from "../data/cases";
+import { cases, type CaseDiagram, type CaseRow, type CaseStudy, type Kind } from "../data/cases";
+import type { CaseChart, CaseMatrix } from "../data/cases/types";
 import { getLanguage, type LangCode, type ProjectPageId } from "../i18n/config";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { ArrowIcon } from "./Icons";
 
 const GITHUB = "https://github.com/AlexHilberer/";
-const KINDS: Kind[] = ["rule", "model", "check", "human", "data"];
 
-function Bars({ rows, ns, seriesA, seriesB }: { rows: CaseRow[]; ns: string; seriesA: string; seriesB: string }) {
-  const { t } = useTranslation();
-  const tx = (key: string) => t(key as never) as string;
+type Tx = (key: string) => string;
+
+/** Legend swatch: the same SVG classes as the diagram boxes, so the legend can never drift from the drawing. */
+function Swatch({ kind }: { kind: Kind }) {
   return (
-    <div className="case-bars">
-      <div className="case-bars__legend" aria-hidden="true">
-        <span className="case-bars__key case-bars__key--a">{seriesA}</span>
-        <span className="case-bars__key case-bars__key--b">{seriesB}</span>
+    <svg className="case-swatch" width="26" height="16" viewBox="0 0 26 16" aria-hidden="true">
+      <rect className={`homelab-diagram__box homelab-diagram__box--${kind}`} x="1.5" y="1.5" width="23" height="13" rx="4" />
+    </svg>
+  );
+}
+
+function Legend({ kinds, tx }: { kinds: Kind[]; tx: Tx }) {
+  return (
+    <ul className="case-legend">
+      {kinds.map((kind) => (
+        <li key={kind}>
+          <Swatch kind={kind} />
+          {tx(`cases.common.kinds.${kind}`)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Narrow screens: the diagram as a vertical flow, one card per node with its outgoing connections. */
+function FlowList({ diagram, base, tx }: { diagram: CaseDiagram; base: string; tx: Tx }) {
+  const byId = Object.fromEntries(diagram.nodes.map((n) => [n.id, n]));
+  return (
+    <div className="arch-flow">
+      {diagram.groups.map((group) => (
+        <div key={group.id} className="arch-flow__group">
+          <h4 className="arch-list__title">{tx(`${base}.groups.${group.id}`)}</h4>
+          <ol>
+            {group.nodes.map((id) => {
+              const out = diagram.edges.filter((e) => e.from === id);
+              return (
+                <li key={id} className={`arch-flow__node arch-flow__node--${byId[id].kind}`}>
+                  <span className="arch-list__name">{tx(`${base}.nodes.${id}`)}</span>
+                  <span className="arch-list__tech">{byId[id].tech}</span>
+                  {out.map((e) => (
+                    <span key={e.to} className="arch-flow__out">
+                      {e.label ? `${tx(`${base}.edges.${e.label}`)} ` : ""}
+                      {"\u2192"} {tx(`${base}.nodes.${e.to}`)}
+                    </span>
+                  ))}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Diagram({ study, diagram, tx }: { study: CaseStudy; diagram: CaseDiagram; tx: Tx }) {
+  const base = `cases.${study.id}`;
+  const nodes = diagram.nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, tech: n.tech, tone: n.kind, name: tx(`${base}.nodes.${n.id}`) }));
+  const edges = diagram.edges.map((e) => ({ from: e.from, to: e.to, path: e.path, label: e.label ? tx(`${base}.edges.${e.label}`) : undefined }));
+  return (
+    <div className="case-diagram">
+      <h3 className="case-sub">{tx(`${base}.diagrams.${diagram.id}.title`)}</h3>
+      <div className="homelab__diagram">
+        <ArchitectureDiagram
+          id={`${study.id}-${diagram.id}`}
+          nodes={nodes}
+          edges={edges}
+          box={diagram.box}
+          label={tx(`${base}.diagrams.${diagram.id}.label`)}
+          list={<FlowList diagram={diagram} base={base} tx={tx} />}
+        />
+      </div>
+      <Legend kinds={diagram.legend} tx={tx} />
+    </div>
+  );
+}
+
+function Plot({ rows, ns, seriesA, seriesB, tx }: { rows: CaseRow[]; ns: string; seriesA: string; seriesB: string; tx: Tx }) {
+  return (
+    <div className="case-plot">
+      <div className="case-plot__legend" aria-hidden="true">
+        <span className="case-plot__key case-plot__key--a">{seriesA}</span>
+        <span className="case-plot__key case-plot__key--b">{seriesB}</span>
       </div>
       <ul>
         {rows.map((row) => (
-          <li key={row.id} className="case-bars__row">
-            <div className="case-bars__head">
-              <strong>{tx(`${ns}.${row.id}.label`)}</strong>
-              <span className={`case-verdict case-verdict--${row.verdict}`}>{t(`cases.common.verdict.${row.verdict}`)}</span>
-            </div>
-            {([["a", row.a, seriesA], ["b", row.b, seriesB]] as const).map(([key, value, name]) => (
-              <div key={key} className="case-bars__line">
-                <span className="case-bars__bar-label">{name}</span>
-                <span className="case-bars__track" role="img" aria-label={`${name}: ${value.toFixed(2)}`}>
-                  <span className={`case-bars__fill case-bars__fill--${key}`} style={{ width: `${Math.round(value * 100)}%` }} />
+          <li key={row.id} className="case-plot__row">
+            <span className="case-plot__label">{tx(`${ns}.${row.id}`)}</span>
+            <span className="case-plot__bars">
+              {([["a", row.a, seriesA], ["b", row.b, seriesB]] as const).map(([key, value, name]) => (
+                <span key={key} className="case-plot__line">
+                  <span className="case-plot__track" role="img" aria-label={`${name}: ${value.toFixed(2)}`}>
+                    <span className={`case-plot__fill case-plot__fill--${key}`} style={{ width: `${Math.round(value * 100)}%` }} />
+                  </span>
+                  <span className="case-plot__value">{value.toFixed(2)}</span>
                 </span>
-                <span className="case-bars__value">{value.toFixed(2)}</span>
-              </div>
-            ))}
-            <p className="case-bars__note">{tx(`${ns}.${row.id}.note`)}</p>
+              ))}
+            </span>
+            <span className={`case-verdict case-verdict--${row.verdict}`}>{tx(`cases.common.verdict.${row.verdict}`)}</span>
           </li>
         ))}
       </ul>
@@ -40,32 +114,63 @@ function Bars({ rows, ns, seriesA, seriesB }: { rows: CaseRow[]; ns: string; ser
   );
 }
 
-function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
-  const { t, i18n } = useTranslation();
-  const tx = (key: string) => t(key as never) as string;
-  const base = `cases.${study.id}`;
-  const nodes = study.nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, tech: n.tech, tone: n.kind, name: tx(`${base}.nodes.${n.id}`) }));
-  const edges = study.edges.map((e) => ({ from: e.from, to: e.to, path: e.path, label: e.label ? tx(`${base}.edges.${e.label}`) : undefined }));
-  const byId = Object.fromEntries(study.nodes.map((n) => [n.id, n]));
-  const list = (
-    <div className="arch-list">
-      {study.groups.map((group) => (
-        <div key={group.id} className="arch-list__group">
-          <h3 className="arch-list__title">{tx(`${base}.groups.${group.id}`)}</h3>
-          <ul>
-            {group.nodes.map((id) => (
-              <li key={id}>
-                <span className={`arch-list__item arch-list__item--${byId[id].kind}`}>
-                  <span className="arch-list__name">{tx(`${base}.nodes.${id}`)}</span>
-                  <span className="arch-list__tech">{byId[id].tech}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+function Chart({ chart, base, tx }: { chart: CaseChart; base: string; tx: Tx }) {
+  return (
+    <div className="case-chart">
+      <h3 className="case-sub">{tx(`${base}.charts.${chart.id}.title`)}</h3>
+      <ul>
+        {chart.rows.map((row) => {
+          const max = row.max ?? Math.max(...chart.rows.map((r) => r.value));
+          return (
+            <li key={row.id} className="case-chart__row">
+              <span className="case-chart__label">{tx(`${base}.charts.${chart.id}.rows.${row.id}`)}</span>
+              <span className="case-chart__track">
+                <span className="case-chart__fill" style={{ width: `${Math.round((row.value / max) * 100)}%` }} />
+              </span>
+              <span className="case-chart__value">{row.value.toLocaleString("en-US")}{chart.unit ?? ""}</span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
+}
+
+function Matrix({ matrix, base, tx }: { matrix: CaseMatrix; base: string; tx: Tx }) {
+  return (
+    <div className="case-chart">
+      <h3 className="case-sub">{tx(`${base}.matrices.${matrix.id}.title`)}</h3>
+      <table className="case-matrix">
+        <thead>
+          <tr>
+            <th />
+            {matrix.cols.map((col) => (
+              <th key={col}>{tx(`${base}.matrices.${matrix.id}.cols.${col}`)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {matrix.rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{tx(`${base}.matrices.${matrix.id}.rows.${row.id}`)}</th>
+              {row.cells.map((cell, i) => (
+                <td key={i}>
+                  <span className={`case-cell case-cell--${cell}`}>{tx(`cases.common.cell.${cell}`)}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
+  const { t } = useTranslation();
+  const tx: Tx = (key) => t(key as never) as string;
+  const base = `cases.${study.id}`;
+  const evaluated = Boolean(study.results);
   return (
     <section className="homelab case">
       <div className="container">
@@ -90,71 +195,63 @@ function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
           ))}
         </ul>
 
-        <h2 className="homelab__heading">{t("cases.common.architecture")}</h2>
-        <p className="homelab__lead">{tx(`${base}.diagram.intro`)}</p>
-        <div className="homelab__diagram">
-          <ArchitectureDiagram id={study.id} nodes={nodes} edges={edges} box={study.box} label={tx(`${base}.diagram.label`)} list={list} />
-        </div>
-        <ul className="case-legend">
-          {KINDS.map((kind) => (
-            <li key={kind}>
-              <span className={`case-legend__swatch case-legend__swatch--${kind}`} />
-              {t(`cases.common.kinds.${kind}`)}
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="homelab__heading">{t("cases.common.pipelines")}</h2>
-        {study.pipelines.map((pipeline) => (
-          <div key={pipeline.id} className="case-pipeline">
-            <h3>{tx(`${base}.pipelines.${pipeline.id}.title`)}</h3>
-            <p className="homelab__lead">{tx(`${base}.pipelines.${pipeline.id}.text`)}</p>
-            <ol className="flow-steps" style={{ "--n": pipeline.steps.length } as React.CSSProperties}>
-              {pipeline.steps.map((step) => (
-                <li key={step.id}>
-                  <div className="flow-steps__card">
-                    <span className={`case-kind case-kind--${step.kind}`}>{t(`cases.common.kinds.${step.kind}`)}</span>
-                    <strong>{tx(`${base}.pipelines.${pipeline.id}.steps.${step.id}.title`)}</strong>
-                    <span>{tx(`${base}.pipelines.${pipeline.id}.steps.${step.id}.text`)}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <h2 className="homelab__heading">{tx("cases.common.architecture")}</h2>
+        {study.diagrams.map((diagram) => (
+          <Diagram key={diagram.id} study={study} diagram={diagram} tx={tx} />
         ))}
 
-        <h2 className="homelab__heading">{t("cases.common.evaluation")}</h2>
-        <p className="homelab__lead">{tx(`${base}.eval.intro`)}</p>
-        <ul className="project-entry__highlights homelab__decisions">
-          {(["reference", "split", "band"] as const).map((key) => (
-            <li key={key}>
-              <strong>{tx(`${base}.eval.approach.${key}.title`)}</strong> {tx(`${base}.eval.approach.${key}.text`)}
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="case-sub">{tx(`${base}.eval.resultsHeading`)}</h3>
-        <Bars rows={study.results} ns={`${base}.eval.results`} seriesA={tx(`${base}.eval.seriesBefore`)} seriesB={tx(`${base}.eval.seriesAfter`)} />
-
-        {study.compare && (
+        {study.pipelines && (
           <>
-            <h3 className="case-sub">{tx(`${base}.eval.compare.heading`)}</h3>
-            <p className="homelab__lead">{tx(`${base}.eval.compare.text`)}</p>
-            <Bars rows={study.compare.rows} ns={`${base}.eval.compare.rows`} seriesA={tx(`${base}.eval.compare.seriesA`)} seriesB={tx(`${base}.eval.compare.seriesB`)} />
-            <p className="case-callout">{tx(`${base}.eval.compare.verdict`)}</p>
+            <h2 className="homelab__heading">{tx("cases.common.pipelines")}</h2>
+            {study.pipelines.map((pipeline) => (
+              <div key={pipeline.id} className="case-pipeline">
+                <h3 className="case-sub">{tx(`${base}.pipelines.${pipeline.id}.title`)}</h3>
+                <ol className="flow-steps" style={{ "--n": pipeline.steps.length } as CSSProperties}>
+                  {pipeline.steps.map((step) => (
+                    <li key={step.id}>
+                      <div className="flow-steps__card">
+                        <span className={`case-kind case-kind--${step.kind}`}>{tx(`cases.common.kinds.${step.kind}`)}</span>
+                        <strong>{tx(`${base}.pipelines.${pipeline.id}.steps.${step.id}.title`)}</strong>
+                        <span>{tx(`${base}.pipelines.${pipeline.id}.steps.${step.id}.text`)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </>
         )}
 
-        <h3 className="case-sub">{i18n.exists(`${base}.eval.rejectedHeading`) ? tx(`${base}.eval.rejectedHeading`) : t("cases.common.rejected")}</h3>
-        <ul className="project-entry__highlights homelab__decisions">
-          {study.rejected.map((id) => (
-            <li key={id}>
-              <strong>{tx(`${base}.eval.rejected.${id}.title`)}</strong> {tx(`${base}.eval.rejected.${id}.text`)}
-            </li>
-          ))}
-        </ul>
-        <h3 className="case-sub">{t("cases.common.limits")}</h3>
-        <p className="homelab__lead">{tx(`${base}.eval.limits`)}</p>
+        {(study.charts || study.matrices) && (
+          <>
+            <h2 className="homelab__heading">{tx("cases.common.insights")}</h2>
+            <div className="case-charts">
+              {study.matrices?.map((m) => <Matrix key={m.id} matrix={m} base={base} tx={tx} />)}
+              {study.charts?.map((c) => <Chart key={c.id} chart={c} base={base} tx={tx} />)}
+            </div>
+          </>
+        )}
+
+        {evaluated && study.results && (
+          <>
+            <h2 className="homelab__heading">{tx("cases.common.evaluation")}</h2>
+            <ul className="case-facts">
+              {(["reference", "split", "band"] as const).map((key) => (
+                <li key={key}>{tx(`${base}.eval.facts.${key}`)}</li>
+              ))}
+            </ul>
+            <h3 className="case-sub">{tx(`${base}.eval.resultsHeading`)}</h3>
+            <Plot rows={study.results} ns={`${base}.eval.results`} seriesA={tx(`${base}.eval.seriesBefore`)} seriesB={tx(`${base}.eval.seriesAfter`)} tx={tx} />
+            {study.compare && (
+              <>
+                <h3 className="case-sub">{tx(`${base}.eval.compare.heading`)}</h3>
+                <Plot rows={study.compare.rows} ns={`${base}.eval.compare.rows`} seriesA={tx(`${base}.eval.compare.seriesA`)} seriesB={tx(`${base}.eval.compare.seriesB`)} tx={tx} />
+                <p className="case-callout">{tx(`${base}.eval.compare.verdict`)}</p>
+              </>
+            )}
+          </>
+        )}
+
         <p className="case-links">
           {study.docs.map((doc) => (
             <a key={doc.id} className="text-link" href={`${GITHUB}${study.repo}/blob/main/${doc.path}`} target="_blank" rel="noopener noreferrer">
@@ -168,9 +265,7 @@ function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
   );
 }
 
-/** Detail page of a project: application architecture and data flow with the model steps marked, then the evaluation. */
+/** Detail page of a project: how the application works as drawings, then data and results, with the evaluation as the smaller part. */
 export function ProjectPage({ lang, page }: { lang: LangCode; page: ProjectPageId }) {
-  const study = cases[page];
-  if (!study) return null;
-  return <Case study={study} lang={lang} />;
+  return <Case study={cases[page]} lang={lang} />;
 }

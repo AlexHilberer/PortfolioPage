@@ -85,7 +85,6 @@ for (const { code, path: urlPath } of LANGUAGES) {
     locales[code].hero.location,
     'class="project-entry"',
     'name="projects"',
-    "Modern Hadoop Stack",
     'class="exploring-item"',
     "cert-card",
     `href="${profile.resume[code]}"`,
@@ -196,26 +195,28 @@ for (const id of PROJECT_PAGE_IDS) {
     const html = await readFile(path.join(rootDir, file), "utf8").catch(() => "");
     expect(html !== "", `${file} is missing (${id})`);
     expect(html.includes(`<link rel="canonical" href="${pageUrl(id, code)}" />`), `${file} has the wrong canonical URL`);
-    expect(html.includes("homelab-diagram--wide") && html.includes("case-bars") && html.includes("flow-steps"), `${file} is missing the diagram, the pipelines or the evaluation`);
+    expect(html.includes("homelab-diagram--wide") && html.includes("arch-flow") && html.includes("case-legend"), `${file} is missing the diagram, the pipelines or the evaluation`);
     expect(!html.includes("<!--app-"), `${file} contains an unreplaced template placeholder`);
     expect(sitemap.includes(pageUrl(id, code)), `sitemap.xml is missing ${pageUrl(id, code)}`);
     const md = await readFile(path.join(rootDir, "dist", PROJECT_PATHS[id][code], "index.md"), "utf8").catch(() => "");
     expect(md !== "", `${PROJECT_PATHS[id][code]}index.md is missing`);
     const c = (locales[code] as any).cases[id] as Record<string, unknown>;
+    const nodeIds = study.diagrams.flatMap((d) => d.nodes.map((n) => n.id));
     const need = [
-      "meta.title", "meta.description", "title", "intro", "diagram.label", "diagram.intro", "eval.intro", "eval.resultsHeading", "eval.seriesBefore", "eval.seriesAfter", "eval.limits",
-      ...["reference", "split", "band"].flatMap((k) => [`eval.approach.${k}.title`, `eval.approach.${k}.text`]),
+      "meta.title", "meta.description", "title", "intro",
       ...study.stats.map((x) => `stats.${x.id}`),
-      ...study.groups.map((g) => `groups.${g.id}`),
-      ...study.nodes.map((n) => `nodes.${n.id}`),
-      ...study.edges.filter((e) => e.label).map((e) => `edges.${e.label}`),
-      ...study.pipelines.flatMap((pl) => [`pipelines.${pl.id}.title`, `pipelines.${pl.id}.text`, ...pl.steps.flatMap((st) => [`pipelines.${pl.id}.steps.${st.id}.title`, `pipelines.${pl.id}.steps.${st.id}.text`])]),
-      ...study.results.flatMap((r) => [`eval.results.${r.id}.label`, `eval.results.${r.id}.note`]),
-      ...(study.compare ? ["eval.compare.heading", "eval.compare.text", "eval.compare.verdict", "eval.compare.seriesA", "eval.compare.seriesB", ...study.compare.rows.flatMap((r) => [`eval.compare.rows.${r.id}.label`, `eval.compare.rows.${r.id}.note`])] : []),
-      ...study.rejected.flatMap((r) => [`eval.rejected.${r}.title`, `eval.rejected.${r}.text`])
+      ...study.diagrams.flatMap((d) => [`diagrams.${d.id}.title`, `diagrams.${d.id}.label`, ...d.groups.map((g) => `groups.${g.id}`)]),
+      ...nodeIds.map((n) => `nodes.${n}`),
+      ...study.diagrams.flatMap((d) => d.edges.filter((e) => e.label).map((e) => `edges.${e.label}`)),
+      ...(study.pipelines ?? []).flatMap((pl) => [`pipelines.${pl.id}.title`, ...pl.steps.flatMap((st) => [`pipelines.${pl.id}.steps.${st.id}.title`, `pipelines.${pl.id}.steps.${st.id}.text`])]),
+      ...(study.charts ?? []).flatMap((ch) => [`charts.${ch.id}.title`, ...ch.rows.map((r) => `charts.${ch.id}.rows.${r.id}`)]),
+      ...(study.matrices ?? []).flatMap((m) => [`matrices.${m.id}.title`, ...m.cols.map((x) => `matrices.${m.id}.cols.${x}`), ...m.rows.map((r) => `matrices.${m.id}.rows.${r.id}`)]),
+      ...(study.results ? ["eval.resultsHeading", "eval.seriesBefore", "eval.seriesAfter", ...["reference", "split", "band"].map((k) => `eval.facts.${k}`), ...study.results.map((r) => `eval.results.${r.id}`)] : []),
+      ...(study.compare ? ["eval.compare.heading", "eval.compare.verdict", "eval.compare.seriesA", "eval.compare.seriesB", ...study.compare.rows.map((r) => `eval.compare.rows.${r.id}`)] : [])
     ];
     for (const key of need) expect(String(get(c, key) ?? "") !== "", `locales/${code}.json is missing cases.${id}.${key}`);
-    for (const n of study.nodes) expect(String(get(c, `nodes.${n.id}`) ?? "").length <= 20, `locales/${code}.json cases.${id}.nodes.${n.id} is too long for its box`);
+    for (const n of nodeIds) expect(String(get(c, `nodes.${n}`) ?? "").length <= 20, `locales/${code}.json cases.${id}.nodes.${n} is too long for its box`);
+    for (const d of study.diagrams) for (const n of d.nodes) expect(d.legend.includes(n.kind), `cases.${id}.${d.id}: legend is missing kind "${n.kind}" of node ${n.id}`);
     expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(JSON.stringify(c)), `cases.${id} (${code}) contains an IP address`);
     expect(!/foundry|azure ai|openai|anthropic|claude|raspberry/i.test(JSON.stringify(c)), `cases.${id} (${code}) names a provider or a platform`);
   }

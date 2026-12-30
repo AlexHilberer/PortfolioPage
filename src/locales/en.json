@@ -123,14 +123,6 @@
         "delivery": "Challenger models get compared through cross-validation, and every promotion decision gets logged."
       }
     },
-    "modern-hadoop": {
-      "description": "The classic Hadoop ecosystem is considered outdated, so I wanted to run it exactly the way it was meant to be run. This project runs HDFS, YARN, Hive on Tez, HBase, Spark and Flink in Docker, and every engine genuinely works with the others, with nothing mocked.",
-      "highlights": {
-        "engines": "Matching versions of Hadoop, Hive, Tez, HBase, Spark and Flink run on a deliberately small cluster with two workers.",
-        "orchestration": "Each engine has its own Airflow DAG, and one pipeline sends the same data through all of them in turn.",
-        "control": "A Streamlit panel starts the jobs and shows their logs live, with Superset and JupyterLab on top."
-      }
-    },
     "certprepper": {
       "description": "A certification exam trainer built around the full path from a PDF dump to a verified, searchable question, with practice and timed mock exams for learners and AI-assisted tooling that keeps the question bank correct. It runs self-hosted on my own hardware behind single sign-on.",
       "highlights": {
@@ -463,7 +455,7 @@
   "cases": {
     "common": {
       "architecture": "Architecture and data flow",
-      "pipelines": "The model pipelines",
+      "pipelines": "How it works",
       "evaluation": "Evaluation",
       "rejected": "Tried and rejected",
       "limits": "Limits",
@@ -472,7 +464,19 @@
         "model": "Model",
         "check": "Check",
         "human": "Person",
-        "data": "Data"
+        "data": "Data",
+        "fact": "Fact table",
+        "dim": "Dimension",
+        "bridge": "Bridge table",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "edge": "Entry",
+        "identity": "Identity",
+        "app": "Application",
+        "compute": "Compute",
+        "policy": "Policy",
+        "store": "Storage"
       },
       "verdict": {
         "better": "better",
@@ -487,24 +491,36 @@
         "importEval": "Import evaluation",
         "importPipeline": "Import pipeline",
         "dataPipeline": "Data pipeline",
-        "decisions": "Design decisions"
+        "decisions": "Design decisions",
+        "architecture": "Architecture",
+        "security": "Security",
+        "operations": "Operations",
+        "dataModel": "Data model"
+      },
+      "insights": "In numbers",
+      "cell": {
+        "allow": "allowed",
+        "deny": "denied",
+        "mask": "masked"
       }
     },
     "expense-tracker": {
       "meta": {
         "title": "Expense Tracker: receipt reading and matching with models | Alexander Hilberer",
-        "description": "How the Expense Tracker turns receipt photos into checked lines and products: the model pipelines, the checks around them and an evaluation against receipts a person confirmed, with a comparison to a larger model."
+        "description": "How the Expense Tracker turns receipt photos into checked lines and products: the model pipelines, the checks around them and a measured evaluation."
       },
       "title": "Expense Tracker",
-      "intro": "A self-hosted purchase history. A photo or PDF of a receipt is read line by line by a model, checked for arithmetic, matched to generic products and turned into a spending analysis. This page shows where the models sit in that flow, what surrounds them and how each change was measured. It is a reference implementation I use myself, not a product.",
+      "intro": "A self-hosted purchase history. A photo or PDF of a receipt is read line by line by a model, checked for arithmetic, matched to generic products and turned into a spending analysis.",
       "stats": {
-        "reference": "confirmed product lines as the reference",
-        "tokens": "tokens in matching at the same quality",
-        "checks": "of the confirmed receipts pass the checks"
+        "checks": "arithmetic checks on every receipt",
+        "rounds": "tool rounds at most to match a line",
+        "alias": "model calls for a line with a known alias"
       },
-      "diagram": {
-        "label": "Data flow of the Expense Tracker from receipt upload through text recognition, extraction, checks and review to matching and analysis",
-        "intro": "Receipts flow from left to right and then back along the lower row. Filled boxes are model calls, dashed boxes are automatic checks, dotted boxes need a person."
+      "diagrams": {
+        "flow": {
+          "title": "From receipt to product",
+          "label": "Data flow of the Expense Tracker from receipt upload through text recognition, extraction, checks and review to matching and analysis"
+        }
       },
       "groups": {
         "read": "Reading a receipt",
@@ -534,133 +550,123 @@
       "pipelines": {
         "extraction": {
           "title": "Reading a receipt",
-          "text": "The model never sees a picture first. It reads text rows, so every value can be traced back to the row it came from.",
           "steps": {
             "text": {
               "title": "Recognise text",
-              "text": "Document Intelligence returns rows with positions, a PDF with a text layer skips this step."
+              "text": "Rows with positions, or the text layer of a PDF."
             },
             "read": {
               "title": "Read into JSON",
-              "text": "The model fills a strict schema with lines, discounts, VAT and payments and keeps a reference to each source row."
+              "text": "A strict schema, every value keeps its source row."
             },
             "checks": {
               "title": "Check the arithmetic",
-              "text": "Sums, per-rate totals, quantity times unit price and a cross-check that every amount occurs in its rows."
+              "text": "Sums, per-rate totals, quantity times price, OCR match."
             },
             "reread": {
-              "title": "Read again from the image",
-              "text": "Only when a check fails, the model gets the image. Open points then go to review."
+              "title": "Read the image",
+              "text": "Only when a check fails. Open points go to review."
             }
           }
         },
         "matching": {
           "title": "Filing the lines",
-          "text": "Most lines never reach the model, because a learned alias already knows them. The rest are explored step by step instead of pasting the whole catalog into a prompt.",
           "steps": {
             "alias": {
               "title": "Look up aliases",
-              "text": "The normalised text is searched for the store chain first, then globally. A hit costs no model call."
+              "text": "Store chain first, then global. A hit costs no model call."
             },
             "explore": {
               "title": "Explore the catalog",
-              "text": "The model calls outline, products and search to look at only the groups it needs, up to eight rounds."
+              "text": "Outline, products and search tools, step by step."
             },
             "answer": {
               "title": "Answer in strict JSON",
-              "text": "An existing product or a new one with a leaf category, a confidence and a pack size. Low confidence sends the receipt to review."
+              "text": "Product, leaf category and a confidence."
             },
             "learn": {
               "title": "Learn the alias",
-              "text": "Every answer and every correction by a person becomes an alias, so the same text is not asked twice."
+              "text": "Every answer and correction becomes an alias."
             }
           }
         }
       },
-      "eval": {
-        "intro": "The question is how well the model reads a receipt and files its lines. The reference is not labelled by a model: it is what a person confirmed or corrected in the app.",
-        "approach": {
-          "reference": {
-            "title": "Reference.",
-            "text": "18 confirmed receipts with 98 product lines. The prompt sees the same text rows as on the day, the answer is compared with the confirmed state."
-          },
-          "split": {
-            "title": "Dev and test.",
-            "text": "Receipts are split by a hash of their id, about 70 percent dev and 30 percent test. Errors are read on dev only, test accepts a change. Learned aliases of the receipt itself are removed so nothing leaks."
-          },
-          "band": {
-            "title": "Noise band.",
-            "text": "With so few receipts the spread between runs is taken as 5 percentage points. A difference inside it is called neither better nor worse. Every setting runs three times."
+      "charts": {
+        "effort": {
+          "title": "Saved by a lower reasoning effort",
+          "rows": {
+            "matching": "Matching tokens",
+            "extraction": "Extraction tokens",
+            "time": "Extraction time"
           }
+        }
+      },
+      "eval": {
+        "facts": {
+          "reference": "98 lines from 18 receipts a person confirmed",
+          "split": "Dev and test split, three runs each",
+          "band": "Differences up to 0.05 count as equal"
         },
-        "resultsHeading": "What changed and what it brought",
+        "resultsHeading": "Changes that were kept",
         "seriesBefore": "Before",
         "seriesAfter": "After",
         "results": {
-          "checks": {
-            "label": "Receipts that pass the checks (dev)",
-            "note": "A VAT block entry without a printed rate was dropped by the check. It is now kept when an article carries its code. A deterministic fix that avoids a needless review and a paid second reading."
-          },
-          "effortLeaf": {
-            "label": "Category at the leaf, reasoning effort low (test)",
-            "note": "Adopted for cost. About 16 percent fewer tokens in matching, 8 percent in extraction and a quarter less time in extraction, with quality unchanged."
-          },
-          "effortParent": {
-            "label": "Category one level up, reasoning effort low (test)",
-            "note": "Also unchanged. Lines a person filed by hand dropped on dev on only 11 lines, a hint to re-check with more receipts and not a finding."
-          }
+          "checks": "Receipts passing the checks (dev)",
+          "effortLeaf": "Leaf category, effort low (test)",
+          "effortParent": "One level up, effort low (test)"
         },
         "compare": {
-          "heading": "Compared with a larger model",
-          "text": "To see how far a stronger model would get, the same lines were matched with Terra. It was only measured as a ceiling and is never used in the pipeline.",
-          "seriesA": "Luna, in use",
+          "heading": "Terra as a measured ceiling",
+          "seriesA": "Luna",
           "seriesB": "Terra",
           "rows": {
-            "leaf": {
-              "label": "Category at the leaf (test)",
-              "note": "Inside the band of 0.05."
-            },
-            "parent": {
-              "label": "Category one level up (test)",
-              "note": "Four points more, still inside the band."
-            }
+            "leaf": "Leaf category (test)",
+            "parent": "One level up (test)"
           },
-          "verdict": "Terra makes no difference worth its cost. The remaining errors are taste or cryptic texts, for example a name cut off at the print width. The reference, not the model, is the limit."
-        },
-        "rejected": {
-          "prompt": {
-            "title": "A different matching prompt.",
-            "text": "The seven dev errors show no pattern a prompt could fix. The learned aliases already carry the person's conventions to the next receipt."
-          },
-          "reread": {
-            "title": "Measuring the second reading.",
-            "text": "It only runs when the checks fail and has been needed once, so there was nothing to measure."
-          }
-        },
-        "limits": "About twenty receipts from a few chains make wide intervals, and the prompts were shaped on them, so the extraction numbers are optimistic. Where a person never changed a value, the reference is the model's earlier answer. The text recognition itself is not part of the evaluation."
+          "verdict": "Inside the noise band, a larger model adds nothing here."
+        }
       }
     },
     "certprepper": {
       "meta": {
         "title": "CertPrepper: importing exam questions from PDFs with models | Alexander Hilberer",
-        "description": "How CertPrepper turns a PDF of exam questions into reviewed, de-duplicated questions: the model pipeline, the checks around it and a measured comparison of two models on the same pages."
+        "description": "How CertPrepper works: the platform, the model-driven PDF import with its checks and a measured comparison of two models on the same pages."
       },
       "title": "CertPrepper",
-      "intro": "A self-hostable trainer for certification exams. Learners practise and take timed mock exams, maintainers keep the questions correct with the help of models. This page follows the most model-heavy path, the import of a PDF full of questions, from the pages to a reviewed, de-duplicated question in the database. Two assistants (an MCP server and an editor helper) and the PDF export, laid out with HTML and WeasyPrint, are described in the repository. It is a reference implementation, not a product.",
+      "intro": "A self-hostable trainer for certification exams. Learners practise and take timed mock exams, models help maintainers keep the questions correct. The most model-heavy path is the import of a PDF full of questions.",
       "stats": {
-        "questions": "test questions in the model comparison",
-        "tokens": "output tokens with the smaller model",
-        "time": "time of all windows with the smaller model"
+        "types": "question types in practice mode",
+        "modes": "study modes per exam",
+        "window": "pages per read window, plus overlap"
       },
-      "diagram": {
-        "label": "Data flow of the CertPrepper import from the uploaded PDF through page windows, stitching, conversion and exam areas to the completeness check, duplicate matching, review and the database",
-        "intro": "A PDF runs through the import worker in two stages. First it is read in overlapping windows of pages, then every candidate is assigned, checked, compared with the existing questions and reviewed by the uploader. Filled boxes are model calls, dashed boxes are automatic checks and the dotted box is a person."
+      "diagrams": {
+        "platform": {
+          "title": "The platform",
+          "label": "Architecture of CertPrepper with browser, API, queues, import worker, PDF worker, database, blob folder, model server and MCP server"
+        },
+        "import": {
+          "title": "The import pipeline",
+          "label": "Data flow of the CertPrepper import from the uploaded PDF through page windows, stitching, conversion and exam areas to the completeness check, duplicate matching, review and the database"
+        }
       },
       "groups": {
+        "app": "Application",
+        "jobs": "Background jobs",
+        "assist": "Assistants",
         "read": "Reading the PDF",
         "file": "Checking and filing"
       },
       "nodes": {
+        "browser": "Browser",
+        "api": "API",
+        "queues": "Queues",
+        "worker": "Import worker",
+        "exporter": "PDF worker",
+        "db": "Database",
+        "blobs": "Blobs",
+        "model": "Model server",
+        "assistant": "AI assistant",
+        "mcp": "MCP server",
         "upload": "Upload",
         "pages": "Pages",
         "windows": "Window read",
@@ -674,6 +680,11 @@
         "commit": "Questions"
       },
       "edges": {
+        "JSON": "JSON",
+        "jobs": "jobs",
+        "reads": "reads",
+        "files": "files",
+        "MCP": "MCP",
         "questions": "questions",
         "pictures": "pictures",
         "text": "text",
@@ -684,127 +695,108 @@
       "pipelines": {
         "reading": {
           "title": "Reading the PDF",
-          "text": "A long PDF is never sent as a whole. It is cut into windows and put back together, because a question often spans a page break.",
           "steps": {
             "windows": {
               "title": "Read a window",
-              "text": "Seven pages at a time with two pages of overlap. The model returns each question with its options, answers and explanation as structured data."
+              "text": "Seven pages with two of overlap, questions as structured data."
             },
             "pictures": {
-              "title": "Turn pictures into text",
-              "text": "A picture counts as text only when the model is at least 90 percent sure, otherwise it stays a picture."
+              "title": "Pictures to text",
+              "text": "Only when the model is 90 percent sure."
             },
             "stitch": {
               "title": "Join cut questions",
-              "text": "A question that ends at the edge of one window continues in the next. The overlap lets the two halves be matched and merged."
+              "text": "The overlap matches the two halves of a question."
             },
             "convert": {
               "title": "Convert special types",
-              "text": "Hotspot and drag and drop questions are turned into the structure the practice mode needs."
+              "text": "Hotspot and drag and drop into the practice structure."
             }
           }
         },
         "gate": {
           "title": "Checking and filing",
-          "text": "Nothing a model produced reaches the question bank directly. Every candidate has to pass a gate and a person.",
           "steps": {
             "areas": {
               "title": "Assign exam areas",
-              "text": "The model files each candidate under the areas of the chosen exam."
+              "text": "Each candidate is filed under the areas of the exam."
             },
             "complete": {
               "title": "Completeness gate",
-              "text": "A candidate without a stem, with too few options or without an answer is held back with a reason."
+              "text": "No stem, too few options or no answer is held back."
             },
             "dupes": {
               "title": "Compare by meaning",
-              "text": "Embeddings find questions that already exist in the exam, even when they are worded differently."
+              "text": "Embeddings find questions that already exist."
             },
             "review": {
               "title": "Review",
-              "text": "The uploader accepts, edits or drops each candidate. What is added starts as unverified."
+              "text": "The uploader accepts, edits or drops. Added as unverified."
             }
           }
         }
       },
+      "charts": {
+        "cost": {
+          "title": "Luna uses more than Terra",
+          "rows": {
+            "tokens": "Output tokens",
+            "time": "Time of all windows"
+          }
+        }
+      },
       "eval": {
-        "intro": "The import used the larger model Terra for three steps, reading windows, converting questions and turning pictures into text. The question was whether the smaller Luna can take over, measured on the same pages.",
-        "approach": {
-          "reference": {
-            "title": "Data.",
-            "text": "Nine page ranges of five third-party PDFs, some with a text layer and some mostly pictures with long discussion threads, plus two invented PDFs with exact answers. The PDFs and labels stay private, the repository holds only the harness and numbers."
-          },
-          "split": {
-            "title": "Gold and split.",
-            "text": "Two blind labellers transcribed each test range and a field counts only where both agree. Ranges are split into dev, which was looked at, and test, which was judged once. Each model read the test ranges three times."
-          },
-          "band": {
-            "title": "Noise band.",
-            "text": "A difference of 0.05 or less is neither better nor worse. With 44 questions, one question is worth about two points."
-          }
+        "facts": {
+          "reference": "44 test questions from third-party PDFs",
+          "split": "Two blind labellers, three runs per model",
+          "band": "Differences up to 0.05 count as equal"
         },
-        "resultsHeading": "Terra against Luna on 44 test questions",
-        "seriesBefore": "Terra, before",
-        "seriesAfter": "Luna, now",
+        "resultsHeading": "Terra before, Luna now",
+        "seriesBefore": "Terra",
+        "seriesAfter": "Luna",
         "results": {
-          "found": {
-            "label": "Questions found",
-            "note": "Both models found all 44 and invented none."
-          },
-          "text": {
-            "label": "Question text identical",
-            "note": "Luna reaches 0.64 to 0.71 over its three runs against a constant 0.73 for Terra. The gap sits at the edge of the band."
-          },
-          "options": {
-            "label": "Options identical",
-            "note": "Inside the band."
-          },
-          "answer": {
-            "label": "Answer from the answer key",
-            "note": "Inside the band."
-          },
-          "explanation": {
-            "label": "Explanation",
-            "note": "Inside the band, also on the two synthetic discussion PDFs with threads longer than a window."
-          },
-          "stable": {
-            "label": "Questions that stay the same between runs",
-            "note": "Luna changes more between repeated runs, 8 against 4 of 38 questions. It also writes about half as many output tokens more and takes about twice as long."
-          }
-        },
-        "rejected": {
-          "converter": {
-            "title": "Converter and picture steps.",
-            "text": "These have no gold in the chosen ranges, so the models were only compared with each other. The question type agrees in 21 of 23 cases and the picture decision in 42 of 44. That shows agreement, not accuracy."
-          },
-          "edge": {
-            "title": "Questions cut by the range.",
-            "text": "A question that a page range cuts in half is not counted as missing, because no model could have read it whole."
-          }
-        },
-        "rejectedHeading": "Measured with care",
-        "limits": "44 test questions are few and the ranges were picked by hand. Labellers and pipeline are different model families, but both are models, so hotspot answers and the explanation of a discussion page remain interpretations. Price per token is not part of the numbers, so whether Luna is cheaper is open. Luna was adopted because answers, options and explanations held up, not because it is better. Terra stays the measured reference."
+          "found": "Questions found",
+          "text": "Question text identical",
+          "options": "Options identical",
+          "answer": "Answer from the key",
+          "explanation": "Explanation",
+          "stable": "Questions stable between runs"
+        }
       }
     },
     "skillatlas": {
       "meta": {
-        "title": "SkillAtlas: classifying job ads with rules and models | Alexander Hilberer",
-        "description": "How SkillAtlas turns job ads from six boards into classified jobs and skills: the pipeline, where rules and models decide, and an evaluation against hand-checked labels with before and after numbers and a comparison with a larger model."
+        "title": "SkillAtlas: a data engineering pipeline for job ads | Alexander Hilberer",
+        "description": "How SkillAtlas models job ads: incremental loading, de-duplication to one row per job, bronze silver gold, a star schema of views and where models classify the rest."
       },
       "title": "SkillAtlas",
-      "intro": "What does the data and AI job market in my region ask for? SkillAtlas collects ads from six job boards every day, resolves them to real jobs and decides per job whether it is IT work, what type and level it is, which industry the company is in and which skills it asks for. Rules do what they can do cheaply, models take the rest, and an evaluation decides every change. It is a reference implementation I use myself, not a product.",
+      "intro": "What does the data and AI job market in my region ask for? SkillAtlas loads ads from six job boards every day, resolves them to real jobs and models them into a star schema. Rules extract what they can, models judge the rest.",
       "stats": {
-        "reference": "jobs labelled as the reference",
-        "skills": "F1 of required skills on test, first run to now",
-        "holdout": "random jobs in a sealed holdout, scored once"
+        "boards": "job boards, loaded incrementally",
+        "funnel": "ads resolved to real jobs in the first load",
+        "skills": "skills with 658 spellings in three languages"
       },
-      "diagram": {
-        "label": "Data flow of SkillAtlas from six job boards through bronze and silver to extraction, model judgement, skill reading and the skill agent, with the dictionary, a review step and the gold views",
-        "intro": "Ads are collected and de-duplicated into one row per real job. Then rules extract what they can, models judge the rest, and a skill agent extends the dictionary, which sends texts back to be read again. Filled boxes are model calls, the dotted box is a person."
+      "diagrams": {
+        "medallion": {
+          "title": "Bronze, silver and gold",
+          "label": "SkillAtlas data flow from six job boards through bronze and silver to extraction, model judgement, skill reading and the skill agent, with the dictionary, a review step and the gold views"
+        },
+        "dedup": {
+          "title": "One row per real job",
+          "label": "Decision flow that merges an ad into an existing job or makes a new job, with text similarity, candidate pairs, embeddings and a review step"
+        },
+        "star": {
+          "title": "The gold star schema",
+          "label": "Star schema of SkillAtlas with the fact tables for postings and fit, dimensions for date, company, skill, city and search, and the bridge tables"
+        }
       },
       "groups": {
         "collect": "Collecting and cleaning",
-        "learn": "Reading and learning"
+        "learn": "Reading and learning",
+        "decide": "Decisions for one ad",
+        "facts": "Facts",
+        "dims": "Dimensions",
+        "bridges": "Bridges"
       },
       "nodes": {
         "boards": "Job boards",
@@ -818,7 +810,26 @@
         "agent": "Skill agent",
         "gold": "Gold",
         "dict": "Dictionary",
-        "review": "Review"
+        "review": "Review",
+        "ad": "New ad",
+        "norm": "Normalise",
+        "same": "Same company",
+        "text": "Text match",
+        "attach": "Joins a job",
+        "new": "New job",
+        "merged": "Joins a job",
+        "pair": "Candidate",
+        "embed": "Embedding",
+        "dim_date": "dim_date",
+        "dim_company": "dim_company",
+        "fact_posting": "fact_posting",
+        "fact_fit": "fact_fit",
+        "bridge_skill": "bridge_skill",
+        "bridge_city": "bridge_city",
+        "bridge_search": "bridge_search",
+        "dim_skill": "dim_skill",
+        "dim_city": "dim_city",
+        "dim_search": "dim_search"
       },
       "edges": {
         "jobs": "real jobs",
@@ -827,150 +838,289 @@
         "views": "views",
         "terms": "terms",
         "read again": "read again",
-        "unsure": "unsure"
+        "unsure": "unsure",
+        "similar": "similar",
+        "no match": "no match",
+        "looks alike": "looks alike",
+        "merge": "merge",
+        "unclear": "unclear",
+        "posted_on": "posted_on",
+        "company_id": "company_id",
+        "posting_id": "posting_id"
       },
       "pipelines": {
+        "transform": {
+          "title": "Transforming ads into jobs",
+          "steps": {
+            "normalise": {
+              "title": "Normalise",
+              "text": "Company, title and city, gender suffixes removed."
+            },
+            "signature": {
+              "title": "MinHash signature",
+              "text": "128 permutations over three-word shingles, kept after the text is deleted."
+            },
+            "embedding": {
+              "title": "Compare by meaning",
+              "text": "Embeddings decide candidate pairs, the title must match too."
+            },
+            "latest": {
+              "title": "Latest ad wins",
+              "text": "Every decision is stored with its rule and score."
+            }
+          }
+        },
         "judge": {
           "title": "Judging a job",
-          "text": "IT relevance, job type, level and industry were first decided by rules with a model for the unclear cases. The evaluation showed that rules alone leave too much open, so now every job goes to the model and the rules keep only what they are reliable at.",
           "steps": {
             "rules": {
               "title": "Rules read the signals",
-              "text": "Title words, the years of experience and wording are cheap and explainable."
+              "text": "Title words, years of experience, wording."
             },
             "model": {
               "title": "The model judges every job",
-              "text": "Per job from title, company and the start of the text, with a confidence. This step alone lifted job type from 0.58 to 0.82 on test."
+              "text": "From title, company and text start, with a confidence."
             },
             "priority": {
               "title": "A sure verdict wins",
-              "text": "For the level, a model verdict with confidence of 0.7 or more wins over title and years. Without that confidence the rules decide."
+              "text": "Confidence of 0.7 or more beats title and years."
             },
             "manual": {
               "title": "A person can override",
-              "text": "A level set by hand always wins and is never overwritten by a later run."
+              "text": "A level set by hand always wins."
             }
           }
         },
         "skills": {
           "title": "Reading the skills",
-          "text": "A matcher finds the skills a dictionary knows. The evaluation showed that most missed skills are implied by the ad or not in the dictionary at all, which a matcher cannot find.",
           "steps": {
             "match": {
               "title": "Match the dictionary",
-              "text": "349 skills with 658 spellings in three languages are found by rules."
+              "text": "Skills with their spellings, found by rules."
             },
             "read": {
               "title": "Read the ad",
-              "text": "A model reads the first 6000 characters and names required and preferred skills, resolved through the dictionary."
+              "text": "A model names required and preferred skills."
             },
             "agent": {
               "title": "Judge new terms",
-              "text": "A skill agent decides whether an unknown term is a skill, an alias of a known one or noise, with the surrounding text."
+              "text": "Skill, alias or noise, with the surrounding text."
             },
             "consensus": {
               "title": "Two runs must agree",
-              "text": "The agent judges every chunk twice and applies only what both runs propose alike. The rest waits in Review, about a quarter of the terms."
+              "text": "The rest waits in Review."
             }
           }
         }
       },
-      "eval": {
-        "intro": "Every change to the classification is decided by an evaluation that runs by hand and never changes the data. It measures how often the pipeline agrees with a reference made by hand, task by task.",
-        "approach": {
-          "reference": {
-            "title": "Reference.",
-            "text": "446 jobs labelled blind from the whole ad by fresh model instances with a written guide, plus a second labeller on 100 jobs (agreement 0.90 to 0.98). The labels share a model family with the system, so they show reproducibility and not that the guide is right."
-          },
-          "split": {
-            "title": "Dev and test.",
-            "text": "Two fifths of the items, fixed by a hash of the key, are test. Rules and prompts are tuned on dev errors only and test accepts a change. Afterwards 400 random jobs were drawn as a sealed holdout and scored once."
-          },
-          "band": {
-            "title": "Noise band.",
-            "text": "With 185 to 261 jobs per task the spread is taken as 5 percentage points. Up to 0.05 is neither better nor worse, and a change inside the band may still be kept for cost but is not called better."
+      "charts": {
+        "funnel": {
+          "title": "From ads to jobs, first 90-day load",
+          "rows": {
+            "ads": "Ads processed",
+            "text": "Merged by text",
+            "meaning": "Merged by meaning",
+            "jobs": "Real jobs",
+            "boards": "Jobs on two or three boards"
           }
         },
-        "resultsHeading": "First baseline against now (test)",
+        "skillshare": {
+          "title": "Skills named by data engineering jobs",
+          "rows": {
+            "python": "Python",
+            "sql": "SQL",
+            "etl": "ETL",
+            "quality": "Data quality",
+            "warehouse": "Data warehousing"
+          }
+        },
+        "languages": {
+          "title": "Required languages",
+          "rows": {
+            "luEnglish": "Luxembourg, English",
+            "luFrench": "Luxembourg, French",
+            "luGerman": "Luxembourg, German",
+            "deGerman": "German side, German"
+          }
+        }
+      },
+      "eval": {
+        "facts": {
+          "reference": "446 jobs labelled blind",
+          "split": "Dev and test plus a sealed holdout of 400 jobs",
+          "band": "Differences up to 0.05 count as equal"
+        },
+        "resultsHeading": "First baseline and now, test",
         "seriesBefore": "First baseline",
         "seriesAfter": "Now",
         "results": {
-          "relevance": {
-            "label": "IT relevance",
-            "note": "Every title goes to the model, where many never reached it before."
-          },
-          "type": {
-            "label": "Job type",
-            "note": "A model step for the type, first per title and then per job with company and text. The largest gain, +0.24. On the sealed holdout it showed only +0.03, inside the band."
-          },
-          "skills": {
-            "label": "Skills, F1 of the required ones",
-            "note": "A model reads the skills of every ad. On the holdout the gain held, +0.15 with better recall."
-          },
-          "level": {
-            "label": "Level",
-            "note": "Moved only because the labels were corrected against the whole text, not because the system changed. The remaining mistakes are neighbouring levels."
-          },
-          "industry": {
-            "label": "Company industry",
-            "note": "The model also checks the board label, at small cost, but the gain is inside the band."
-          }
+          "relevance": "IT relevance",
+          "type": "Job type",
+          "skills": "Skills, F1 of required",
+          "level": "Level",
+          "industry": "Company industry"
         },
-        "rejected": {
-          "rating": {
-            "title": "A model step per skill.",
-            "text": "Deciding required, preferred or none for every found skill gave +0.04 and +0.02, no difference, for about 3 million tokens. Reading the whole ad once gained more for less."
-          },
-          "twice": {
-            "title": "Reading the skills twice.",
-            "text": "Keeping what both runs name raised precision and lowered recall by about the same, a gain of at most 0.015 against a spread of up to 0.08. Not worth doubling the tokens."
-          },
-          "noise": {
-            "title": "Judging old noise terms again.",
-            "text": "The 100 most frequent gave 4 applied and 7 waiting changes, several of them dubious. Only the command stays."
-          },
-          "hidden": {
-            "title": "Parking hidden jobs as other.",
-            "text": "No gain, and job type fell to 0.51 on dev, so the change was reverted."
-          }
-        },
-        "limits": "The labels come from a model, so a shared blind spot would stay invisible. A human check of 30 disagreeing labels is still open. Dev and test were used for about a dozen decisions, which is why the sealed holdout exists. The holdout follows the natural mix of ads, so its accuracies are higher than the class-balanced test numbers.",
         "compare": {
-          "heading": "Compared with a larger model",
-          "text": "To see what a stronger model would add, every model step was run again with Terra on the same labelled jobs, three times, without storing anything. This is the model alone, without the rules. It is only a measured ceiling and is never used in the pipeline.",
-          "seriesA": "Luna, in use",
+          "heading": "Terra as a measured ceiling",
+          "seriesA": "Luna",
           "seriesB": "Terra",
           "rows": {
-            "relevance": {
-              "label": "IT relevance (test)",
-              "note": "Inside the band."
-            },
-            "type": {
-              "label": "Job type (test)",
-              "note": "Inside the band, Luna is even slightly ahead."
-            },
-            "level": {
-              "label": "Level (test)",
-              "note": "Inside the band, Luna is slightly ahead here too."
-            },
-            "industry": {
-              "label": "Company industry (test)",
-              "note": "Inside the band."
-            },
-            "skills": {
-              "label": "Skills read, F1 of the required ones (test)",
-              "note": "Terra is 0.055 ahead on test, at the edge of the band, and 0.10 ahead on dev."
-            },
-            "agent": {
-              "label": "Skill agent, verdict right on new terms",
-              "note": "Terra judges 159 hand-labelled terms about 0.10 better."
-            },
-            "agentStable": {
-              "label": "Skill agent, verdicts that stay the same between runs",
-              "note": "The agent flips on 55 percent of the terms with Luna and on 19 percent with Terra. This is why the pipeline asks Luna twice."
-            }
+            "relevance": "IT relevance",
+            "type": "Job type",
+            "level": "Level",
+            "industry": "Industry",
+            "skills": "Skills read, F1",
+            "agent": "Skill agent, verdict right",
+            "agentStable": "Skill agent, stable between runs"
           },
-          "verdict": "Terra adds nothing on the four job tasks. It reads skills somewhat better and judges new terms much more steadily, but the pipeline already gets that steadiness from the two-run rule, and Terra is never adopted. The Luna reference run is from earlier the same day and the dictionary has grown slightly since."
+          "verdict": "Terra adds nothing on the four job tasks. It judges new terms more steadily, which the two-run rule already provides."
+        }
+      }
+    },
+    "lakehouse": {
+      "meta": {
+        "title": "On-Prem Data Lakehouse: Iceberg, Spark and Trino with one identity | Alexander Hilberer",
+        "description": "How the On-Prem Data Lakehouse works: the platform, the bronze silver gold journey of a retail dataset and who may see what."
+      },
+      "title": "On-Prem Data Lakehouse",
+      "intro": "A complete lakehouse that starts with one command. Open table formats on S3-compatible storage, Spark and Trino as engines, Airflow for the pipeline, dashboards on top and one sign-in for everything.",
+      "stats": {
+        "services": "command starts the whole platform",
+        "layers": "layers from raw data to dashboards",
+        "engines": "engines, each with its own access rules"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "The platform",
+          "label": "Architecture of the lakehouse with Traefik, OpenLDAP and authentik, the applications Airflow, JupyterHub, Superset and Cube, the engines Spark and Trino, Ranger, the Polaris catalog and Garage storage"
+        },
+        "journey": {
+          "title": "The journey of the data",
+          "label": "Data flow from the generator through the PostgreSQL source and the bronze, silver and gold Iceberg layers and the quality checks to the semantic models and dashboards"
+        },
+        "access": {
+          "title": "One identity, two enforcement points",
+          "label": "Sign-in of a person through authentik into a notebook, then SQL through Trino with Ranger policies or Spark with Polaris principal roles"
+        }
+      },
+      "groups": {
+        "access": "Entry and identity",
+        "apps": "Applications",
+        "engines": "Engines and policies",
+        "storage": "Catalog and storage",
+        "layers": "From source to gold",
+        "serve": "Checks and serving",
+        "who": "Who is asking",
+        "enforce": "Who decides"
+      },
+      "nodes": {
+        "user": "Browser",
+        "traefik": "Traefik",
+        "authentik": "authentik",
+        "ldap": "OpenLDAP",
+        "airflow": "Airflow",
+        "jupyter": "JupyterHub",
+        "superset": "Superset",
+        "cube": "Cube",
+        "spark": "Spark",
+        "trino": "Trino",
+        "ranger": "Ranger",
+        "polaris": "Polaris",
+        "garage": "Garage",
+        "generator": "Generator",
+        "source": "Source",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "lines": "Order lines",
+        "gold": "Gold",
+        "quality": "Quality checks",
+        "dash": "Dashboards",
+        "fail": "Task fails",
+        "person": "Person",
+        "idp": "authentik",
+        "notebook": "Notebook",
+        "sql": "SQL",
+        "session": "Spark session",
+        "masks": "Ranger",
+        "roles": "Polaris"
+      },
+      "edges": {
+        "HTTPS": "HTTPS",
+        "sign-in": "sign-in",
+        "users": "users",
+        "jobs": "jobs",
+        "SQL": "SQL",
+        "catalog": "catalog",
+        "files": "files",
+        "authorizes": "authorizes",
+        "batch ids": "batch ids",
+        "join": "join",
+        "aggregate": "aggregate",
+        "pass": "pass",
+        "fail": "fail",
+        "login": "login",
+        "token": "token",
+        "Ranger": "Ranger",
+        "Polaris": "Polaris"
+      },
+      "pipelines": {
+        "daily": {
+          "title": "The daily pipeline",
+          "steps": {
+            "generate": {
+              "title": "Generate a period",
+              "text": "A seed makes the data reproducible. Batch ids make retries safe."
+            },
+            "bronze": {
+              "title": "Copy to bronze",
+              "text": "Five source tables into Iceberg, as delivered."
+            },
+            "silver": {
+              "title": "Build silver",
+              "text": "Cleaned customers and products, orders joined into order lines."
+            },
+            "gold": {
+              "title": "Aggregate to gold",
+              "text": "Sales, product and customer models for the dashboards."
+            }
+          }
+        },
+        "gate": {
+          "title": "Before anything is served",
+          "steps": {
+            "checks": {
+              "title": "Quality checks",
+              "text": "Spark checks the gold tables."
+            },
+            "serve": {
+              "title": "Pass or fail",
+              "text": "A pass feeds Cube. A failure fails the Airflow task."
+            },
+            "semantic": {
+              "title": "Semantic models",
+              "text": "Cube defines the measures once."
+            },
+            "dashboards": {
+              "title": "Dashboards",
+              "text": "Three dashboards in Superset on the gold layer."
+            }
+          }
+        }
+      },
+      "matrices": {
+        "access": {
+          "title": "The same question, two people",
+          "cols": {
+            "alice": "alice, analyst",
+            "bob": "bob, engineer"
+          },
+          "rows": {
+            "emails": "Customer emails in Trino",
+            "gold": "Read gold",
+            "bronzeTrino": "Read bronze in Trino",
+            "bronzeSpark": "Read bronze in Spark",
+            "create": "Create a table in Spark"
+          }
         }
       }
     }
