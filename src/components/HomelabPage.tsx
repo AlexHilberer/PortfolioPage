@@ -15,8 +15,10 @@ function Steps({ group, steps }: { group: string; steps: readonly string[] }) {
     <ol className="flow-steps" style={{ "--n": steps.length } as CSSProperties}>
       {steps.map((step) => (
         <li key={step}>
-          <strong>{tx(`homelab.${group}.steps.${step}.title`)}</strong>
-          <span>{tx(`homelab.${group}.steps.${step}.text`)}</span>
+          <div className="flow-steps__card">
+            <strong>{tx(`homelab.${group}.steps.${step}.title`)}</strong>
+            <span>{tx(`homelab.${group}.steps.${step}.text`)}</span>
+          </div>
         </li>
       ))}
     </ol>

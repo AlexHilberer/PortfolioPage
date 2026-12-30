@@ -60,7 +60,7 @@ export function homelabStructuredData(lang: LangCode, locales: Locales) {
     url: homelabUrl(lang),
     inLanguage: lang,
     author: { "@id": PERSON_ID },
-    about: homelabNodes.filter((n) => n.repo || n.id === "runner").map((n) => ({ "@type": "SoftwareApplication", name: n.tech }))
+    about: homelabNodes.filter((n) => n.repo).map((n) => ({ "@type": "SoftwareApplication", name: n.tech }))
   };
 }
 

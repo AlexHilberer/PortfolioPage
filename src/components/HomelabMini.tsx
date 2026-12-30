@@ -284,34 +284,51 @@ function SchedulerScene({ s }: { s: Scene }) {
   );
 }
 
-function RunnerScene({ s }: { s: Scene }) {
+function PrometheusScene({ s }: { s: Scene }) {
   return (
     <>
-      <Box x={4} y={66} w={96} h={68} text={s.text("push")} max={9} />
-      <Arrow scene={s} x1={102} y1={100} x2={126} y2={100} />
-      <Center x={128} y={56} w={132} h={88} scene={s} />
-      <Arrow scene={s} x1={262} y1={100} x2={286} y2={100} />
-      <Box x={288} y={66} w={96} h={68} text={s.text("lock")} max={10} />
-      <Lock x={329} y={40} />
-      <Arrow scene={s} x1={386} y1={100} x2={408} y2={100} />
-      <Box x={410} y={66} w={66} h={68} text={s.text("live")} />
-      <Text x={146} y={170} text={s.text("runner")} className="homelab-mini__note" max={24} />
+      <Box x={4} y={34} w={130} h={52} text={s.text("hosts")} />
+      <Arrow scene={s} x1={136} y1={60} x2={178} y2={84} dashed />
+      <Box x={4} y={118} w={130} h={52} text={s.text("checks")} />
+      <Arrow scene={s} x1={136} y1={144} x2={178} y2={120} dashed />
+      <Center x={180} y={54} w={130} h={92} scene={s} />
+      <Arrow scene={s} x1={312} y1={84} x2={366} y2={64} />
+      <Disc x={368} y={30} w={100} h={52} />
+      <Text x={418} y={104} text={s.text("store")} className="homelab-mini__note" max={16} />
+      <Arrow scene={s} x1={366} y1={140} x2={312} y2={122} dashed />
+      <Box x={368} y={120} w={100} h={60} text={s.text("grafana")} max={12} />
     </>
   );
 }
 
-function MonitoringScene({ s }: { s: Scene }) {
+function GrafanaScene({ s }: { s: Scene }) {
   return (
     <>
-      <Box x={4} y={34} w={130} h={52} text={s.text("hosts")} />
-      <Arrow scene={s} x1={136} y1={60} x2={178} y2={84} />
-      <Box x={4} y={118} w={130} h={52} text={s.text("checks")} />
-      <Arrow scene={s} x1={136} y1={144} x2={178} y2={120} />
+      <Box x={4} y={72} w={128} h={64} text={s.text("prometheus")} />
+      <Arrow scene={s} x1={136} y1={104} x2={178} y2={104} dashed />
       <Center x={180} y={54} w={130} h={92} scene={s} />
       <Arrow scene={s} x1={312} y1={84} x2={346} y2={60} />
       <Box x={348} y={34} w={128} h={52} text={s.text("dashboards")} />
-      <Arrow scene={s} x1={312} y1={118} x2={346} y2={144} dashed />
-      <Box x={348} y={116} w={128} h={66} text={s.text("sso")} icon="lock" dashed max={14} />
+      <Arrow scene={s} x1={312} y1={118} x2={346} y2={134} />
+      <Box x={348} y={110} w={128} h={52} text={s.text("alerts")} />
+      <Box x={180} y={166} w={130} h={46} text={s.text("sso")} icon="lock" dashed max={14} />
+      <Arrow scene={s} x1={245} y1={166} x2={245} y2={148} dashed />
+    </>
+  );
+}
+
+function MlflowScene({ s }: { s: Scene }) {
+  return (
+    <>
+      <Box x={4} y={20} w={130} h={56} text={s.text("apps")} max={14} />
+      <Arrow scene={s} x1={136} y1={50} x2={178} y2={80} />
+      <Box x={4} y={120} w={130} h={56} text={s.text("client")} max={14} />
+      <Arrow scene={s} x1={136} y1={148} x2={178} y2={122} />
+      <Center x={180} y={50} w={130} h={100} scene={s} />
+      <Arrow scene={s} x1={312} y1={100} x2={356} y2={100} />
+      <Disc x={358} y={56} w={118} h={60} />
+      <Text x={417} y={140} text={s.text("runs")} className="homelab-mini__note" max={18} />
+      <Text x={417} y={176} text={s.text("store")} className="homelab-mini__note" max={18} />
     </>
   );
 }
@@ -324,9 +341,10 @@ const SCENES: Record<string, (props: { s: Scene }) => ReactNode> = {
   gateway: GatewayScene,
   media: MediaScene,
   files: FilesScene,
-  monitoring: MonitoringScene,
-  scheduler: SchedulerScene,
-  runner: RunnerScene
+  mlflow: MlflowScene,
+  prometheus: PrometheusScene,
+  grafana: GrafanaScene,
+  scheduler: SchedulerScene
 };
 
 /** Small architecture sketch inside the component popup, one drawing per component. */

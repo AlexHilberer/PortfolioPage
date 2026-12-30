@@ -1249,13 +1249,6 @@ body.nav-menu-open::after {
   height: auto;
 }
 
-/* narrow screens swap to the portrait layout of the same diagram */
-.homelab-diagram--portrait {
-  display: none;
-  max-width: 420px;
-  margin-inline: auto;
-}
-
 .homelab-diagram__edge {
   stroke: var(--color-accent);
   stroke-width: 1.6;
@@ -1271,10 +1264,91 @@ body.nav-menu-open::after {
 .homelab-diagram__edge-label {
   fill: var(--color-text-muted);
   font-size: 12px;
-  paint-order: stroke;
-  stroke: var(--color-bg-elevated);
-  stroke-width: 6px;
-  stroke-linejoin: round;
+}
+
+.homelab-diagram__pill {
+  fill: var(--color-bg-elevated);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.homelab-diagram__badge {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent-line);
+  stroke-width: 1;
+}
+
+.homelab-diagram__badge-text {
+  fill: var(--color-accent-bright);
+  font-size: 11px;
+}
+
+.homelab-diagram__box--rule {
+  stroke: var(--color-border-strong, var(--color-border));
+}
+
+.homelab-diagram__box--model {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent);
+}
+
+.homelab-diagram__box--check {
+  stroke-dasharray: 5 4;
+}
+
+.homelab-diagram__box--data {
+  fill: var(--color-bg-elevated);
+}
+
+/* narrow screens list the components by group instead of drawing the diagram */
+.arch-list {
+  display: none;
+  gap: 18px;
+}
+
+.arch-list__title {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.arch-list ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arch-list__item {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-inset);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.arch-list__item--link {
+  border-color: var(--color-accent-line);
+  cursor: pointer;
+}
+
+.arch-list__name {
+  font-weight: 600;
+}
+
+.arch-list__tech {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
 .homelab-diagram__box {
@@ -1326,7 +1400,7 @@ body.nav-menu-open::after {
 .flow-steps {
   display: grid;
   grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
-  gap: 20px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1335,44 +1409,51 @@ body.nav-menu-open::after {
 
 .flow-steps li {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 58px 18px 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
+  padding-top: 46px;
   counter-increment: flow;
-  font-size: 0.9rem;
-  line-height: 1.55;
 }
 
+/* the numbered node on the rail above the card */
 .flow-steps li::before {
   position: absolute;
-  top: 16px;
-  left: 18px;
+  top: 0;
+  left: 0;
+  z-index: 1;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 2px solid var(--color-accent);
   border-radius: 50%;
-  background: var(--color-bg-elevated);
+  background: var(--color-bg);
   color: var(--color-accent-bright);
   font-size: 0.85rem;
   font-weight: 600;
   content: counter(flow);
 }
 
-/* connector from this step's node to the next card */
+/* the line runs on the rail only, from this node to the next one, never behind a card */
 .flow-steps li:not(:last-child)::after {
   position: absolute;
-  top: 30px;
-  left: 54px;
-  right: -21px;
+  top: 15px;
+  left: 40px;
+  right: -16px;
   height: 2px;
-  background: linear-gradient(90deg, var(--color-accent-line), var(--color-accent));
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-line));
   content: "";
+}
+
+.flow-steps__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .flow-steps strong {
@@ -1403,8 +1484,25 @@ body.nav-menu-open::after {
 }
 
 @media (max-width: 760px) {
+  /* a vertical timeline: the line runs between the numbered nodes down the left side */
   .flow-steps {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .flow-steps li {
+    padding: 0 0 0 48px;
+  }
+
+  .flow-steps li:not(:last-child)::after {
+    top: 38px;
+    right: auto;
+    bottom: -14px;
+    left: 15px;
+    display: block;
+    width: 2px;
+    height: auto;
+    background: var(--color-accent-line);
   }
 
   .homelab__diagram {
@@ -1415,21 +1513,8 @@ body.nav-menu-open::after {
     display: none;
   }
 
-  .homelab-diagram--portrait {
-    display: block;
-  }
-
-  .homelab-diagram--portrait .homelab-diagram__name {
-    font-size: 12.5px;
-  }
-
-  .homelab-diagram--portrait .homelab-diagram__tech {
-    font-size: 10.5px;
-  }
-
-  /* the three columns leave no room for labels on the lines */
-  .homelab-diagram--portrait .homelab-diagram__edge-label {
-    display: none;
+  .arch-list {
+    display: grid;
   }
 
   .homelab__heading::before {
