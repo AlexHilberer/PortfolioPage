@@ -493,7 +493,9 @@
         "architecture": "Architektur",
         "security": "Sicherheit",
         "operations": "Betrieb",
-        "dataModel": "Datenmodell"
+        "dataModel": "Datenmodell",
+        "pipelines": "Pipelines",
+        "monitoring": "Monitoring"
       },
       "insights": "In Zahlen",
       "cell": {
@@ -1108,6 +1110,272 @@
             "bronzeTrino": "Bronze in Trino lesen",
             "bronzeSpark": "Bronze in Spark lesen",
             "create": "Tabelle in Spark anlegen"
+          }
+        }
+      }
+    },
+    "agentic-bi": {
+      "meta": {
+        "title": "On-Prem AgenticBI: Analyse-Agenten mit Governance hinter einem Login | Alexander Hilberer",
+        "description": "Wie On-Prem AgenticBI funktioniert: Chat-Agenten, die als angemeldete Person eine geregelte semantische Schicht abfragen, ein verifiziertes SQL-Tor mit Audit-Belegen und wer welche Daten sieht."
+      },
+      "title": "On-Prem AgenticBI",
+      "intro": "Chat-Agenten beantworten Fragen zu einem Verleih-Warehouse. Jede Abfrage läuft als angemeldete Person durch eine semantische Schicht, die Rollen anwendet und personenbezogene Daten maskiert. Ein zweiter Agent gibt SQL-Ergebnisse erst frei, wenn ein eigener Richter sie bestanden hat.",
+      "stats": {
+        "agents": "verwaltete Agenten für jede Person",
+        "token": "Lebensdauer des Tokens, das die Identität zur semantischen Schicht trägt",
+        "roles": "Rollen, aus Verzeichnisgruppen abgeleitet"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "Die Plattform",
+          "label": "Architektur von AgenticBI mit Chat-Oberfläche und Modell-Endpunkt, OpenLDAP und Authentik, den drei OAuth-geschützten Tool-Gateways, dem Audit-Speicher, der semantischen Schicht Cube, Superset und dem PostgreSQL-Warehouse"
+        },
+        "identity": {
+          "title": "Vom Login zur geregelten Antwort",
+          "label": "Weg einer Identität vom Verzeichnis-Login über das Token, die Gateway-Prüfungen und die Zuordnung eine Gruppe, eine Rolle zur Cube-Richtlinie, mit einem Ablehnungszweig für unbekannte oder mehrdeutige Nutzer"
+        },
+        "verified": {
+          "title": "Das verifizierte SQL-Tor",
+          "label": "Ablauf einer verifizierten SQL-Frage: Cube führt das SQL aus, ein Richter vergleicht Anfrage und SQL ohne Zeilen zu sehen, Zeilen werden nur bei bestandener Prüfung freigegeben und der Beleg wird für die Admin-Prüfung gespeichert"
+        }
+      },
+      "groups": {
+        "people": "Personen und Chat",
+        "identity": "Identität",
+        "tools": "Tool-Gateways",
+        "data": "Semantische Schicht und Daten",
+        "flow": "Eine Identität, Schritt für Schritt",
+        "gate": "Das Tor",
+        "evidence": "Belege"
+      },
+      "nodes": {
+        "user": "Person",
+        "chat": "Chat-Oberfläche",
+        "model": "Modell-Endpunkt",
+        "authentik": "Authentik",
+        "ldap": "OpenLDAP",
+        "cubemcp": "Cube-Gateway",
+        "sqlmcp": "SQL-Gateway",
+        "verified": "Verifiziertes SQL",
+        "audit": "Audit-Speicher",
+        "cube": "Cube",
+        "superset": "Superset",
+        "warehouse": "Warehouse",
+        "person": "Person",
+        "idp": "Token",
+        "gateway": "Gateway-Prüfung",
+        "mapping": "Rollenzuordnung",
+        "policy": "Cube-Richtlinie",
+        "denied": "Abgelehnt",
+        "ask": "Agent",
+        "run": "Cube-Abfrage",
+        "judge": "Richter",
+        "release": "Freigabe",
+        "answer": "Antwort",
+        "record": "Beleg",
+        "console": "Audit-Konsole"
+      },
+      "edges": {
+        "chat": "Chat",
+        "prompts": "Prompts",
+        "sign-in": "Login",
+        "users": "Nutzer",
+        "token": "Token",
+        "Cube JWT": "Cube-JWT",
+        "delegates": "delegiert",
+        "evidence": "Beleg",
+        "read-only": "nur lesend",
+        "shared SQL": "geteiltes SQL",
+        "login": "Login",
+        "bearer": "Bearer",
+        "groups": "Gruppen",
+        "60 s JWT": "60-s-JWT",
+        "no match": "kein Treffer",
+        "question": "Frage",
+        "accepted": "akzeptiert",
+        "pass": "bestanden",
+        "rows": "Zeilen",
+        "verdict": "Urteil",
+        "reads": "liest"
+      },
+      "pipelines": {
+        "agents": {
+          "title": "Vier Arten zu fragen",
+          "steps": {
+            "analyst": {
+              "title": "Analyse-Agent",
+              "text": "Findet geregelte Views und führt strukturierte semantische Abfragen aus."
+            },
+            "verified": {
+              "title": "Agent mit verifiziertem SQL",
+              "text": "Führt semantisches SQL aus und bekommt Zeilen erst nach bestandener Prüfung."
+            },
+            "reviewer": {
+              "title": "Dashboard-Prüfer",
+              "text": "Liest Dashboards und Diagramme, kann weder schreiben noch SQL ausführen."
+            },
+            "sandbox": {
+              "title": "Python-Sandbox",
+              "text": "Optionale Berechnungen und Plots in einem isolierten Container."
+            }
+          }
+        },
+        "gate": {
+          "title": "Im Tor",
+          "steps": {
+            "run": {
+              "title": "Cube führt das SQL aus",
+              "text": "Rollen und Masken gelten, bevor etwas beurteilt wird."
+            },
+            "judge": {
+              "title": "Ein zweites Modell urteilt",
+              "text": "Es sieht Anfrage und SQL, nie die Ergebniszeilen."
+            },
+            "release": {
+              "title": "Zeilen nur nach Bestehen",
+              "text": "Kein gültiges Urteil, keine Zeilen."
+            },
+            "audit": {
+              "title": "Der Beleg wird gespeichert",
+              "text": "Anfrage, SQL, Ergebnis, Prompts, Urteil und Entscheidung, verschlüsselt."
+            }
+          }
+        }
+      },
+      "matrices": {
+        "access": {
+          "title": "Wer was sieht",
+          "cols": {
+            "analyst": "Analysten-Gruppe",
+            "admin": "Admin-Gruppe",
+            "unknown": "Unbekannt oder beide"
+          },
+          "rows": {
+            "views": "Semantische Views",
+            "pii": "Personenbezogene Daten",
+            "raw": "Rohe Quelltabellen"
+          }
+        }
+      }
+    },
+    "mlops": {
+      "meta": {
+        "title": "On-Prem MLOps: Monitoring, Retraining und Promotion für ein Kreditmodell | Alexander Hilberer",
+        "description": "Wie die On-Prem-MLOps-Plattform funktioniert: Airflow steuert Batch-Inferenz, Monitoring, Retraining und Challenger-Vergleich, MLflow befördert per Alias und eine Serving-API tauscht Modelle ohne Ausfall."
+      },
+      "title": "On-Prem MLOps",
+      "intro": "Das ganze Leben eines Kreditrisiko-Klassifikators auf einer Maschine. Airflow erzeugt und bewertet Batches, beobachtet Metriken, Drift und Erklärungen, trainiert neu, wenn die Qualität fällt, und befördert ein neues Modell, indem ein Alias umgesetzt wird.",
+      "stats": {
+        "dags": "Airflow-DAGs vom Deployment bis zum Challenger",
+        "metrics": "Metriken, ein Katalog für DAGs und Dashboards",
+        "alias": "Produktions-Alias, ohne Ausfall getauscht"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "Die Plattform",
+          "label": "Architektur der MLOps-Plattform mit Control Panel, Monitoring-Dashboard, Notebooks und Evidently als Oberflächen, Airflow und der Serving-API sowie PostgreSQL, MLflow und Dateispeicher"
+        },
+        "lifecycle": {
+          "title": "Der Lebenszyklus des Modells",
+          "label": "Lebenszyklus von der Batch-Inferenz über Metrik-, Drift- und SHAP-Monitoring zu Retraining, Qualitätstor, Produktions-Alias und Hot-Reload, dazu der Challenger-Weg aus einem Notebook"
+        }
+      },
+      "groups": {
+        "people": "Oberflächen",
+        "run": "Ausführen und ausliefern",
+        "store": "Speicher",
+        "monitor": "Beobachten",
+        "promote": "Retraining und Promotion",
+        "challenge": "Challenger"
+      },
+      "nodes": {
+        "panel": "Control Panel",
+        "board": "Dashboard",
+        "lab": "JupyterLab",
+        "evidently": "Evidently",
+        "airflow": "Airflow",
+        "serving": "Serving-API",
+        "db": "PostgreSQL",
+        "mlflow": "MLflow",
+        "files": "Dateien",
+        "infer": "Batch-Inferenz",
+        "hard": "Metriken",
+        "drift": "Drift",
+        "shap": "SHAP",
+        "retrain": "Retraining",
+        "quality": "Qualitätstor",
+        "registry": "Registry",
+        "reload": "Reload",
+        "notebook": "Notebook",
+        "challenger": "Challenger"
+      },
+      "edges": {
+        "trigger": "startet",
+        "model info": "Modellinfo",
+        "experiments": "Experimente",
+        "reports": "Reports",
+        "read, write": "lesen, schreiben",
+        "reload": "Reload",
+        "loads model": "lädt Modell",
+        "below threshold": "unter Schwelle",
+        "candidate": "Kandidat",
+        "promote": "befördern",
+        "run id": "Run-ID",
+        "wins": "gewinnt"
+      },
+      "pipelines": {
+        "monitoring": {
+          "title": "Das Modell beobachten",
+          "steps": {
+            "infer": {
+              "title": "Einen Batch bewerten",
+              "text": "Datensätze erzeugen, verarbeiten, die API aufrufen, Vorhersage und Wahrheit speichern."
+            },
+            "metrics": {
+              "title": "Sechs Metriken",
+              "text": "ROC-AUC, PR-AUC, F1, Precision, Recall und Accuracy gegen eine Schwelle."
+            },
+            "drift": {
+              "title": "Drift je Feature",
+              "text": "Ein KS-Test gegen die Trainingsverteilung."
+            },
+            "shap": {
+              "title": "Erklärungen",
+              "text": "SHAP-Werte je Kunde und aggregiert."
+            }
+          }
+        },
+        "promotion": {
+          "title": "Das Modell ersetzen",
+          "steps": {
+            "train": {
+              "title": "Neu trainieren",
+              "text": "Suche, dann Training auf allen verfügbaren Daten. Jeder Lauf wird protokolliert."
+            },
+            "gate": {
+              "title": "Qualitätstor",
+              "text": "Ein Challenger muss die Produktion in der Kreuzvalidierung um eine Marge schlagen."
+            },
+            "alias": {
+              "title": "Den Alias umsetzen",
+              "text": "Der Produktions-Alias zeigt auf die neue Version."
+            },
+            "swap": {
+              "title": "Hot-Reload",
+              "text": "Die Serving-API tauscht Modelle ohne Ausfall."
+            }
+          }
+        }
+      },
+      "charts": {
+        "thresholds": {
+          "title": "Standard-Schwellen, die Aktionen auslösen",
+          "rows": {
+            "auc": "Retraining unter ROC-AUC",
+            "score": "Grenze des Drift-Scores",
+            "fraction": "Anteil driftender Features",
+            "margin": "Challenger-Marge"
           }
         }
       }

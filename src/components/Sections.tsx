@@ -169,7 +169,7 @@ function ProjectCard({ project, lang }: { project: (typeof projects)[number]; la
           <ArrowIcon />
         </a>
       ) : (
-        <a className="text-link project-entry__link" href={project.link} target="_blank" rel="noopener noreferrer">
+        <a className="text-link project-entry__link" href={(project as { link: string }).link} target="_blank" rel="noopener noreferrer">
           {t("projects.linkLabel")}
           <ArrowIcon />
         </a>

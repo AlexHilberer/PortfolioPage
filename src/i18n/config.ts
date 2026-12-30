@@ -73,6 +73,8 @@ export function homelabUrl(code: LangCode): string {
 /** Detail pages of the projects, per language (prerendered, indexed). `homelab` is the infrastructure page, the others are project case studies. */
 export const PROJECT_PATHS = {
   lakehouse: { de: "/lakehouse/", en: "/en/lakehouse/" },
+  "agentic-bi": { de: "/agentic-bi/", en: "/en/agentic-bi/" },
+  mlops: { de: "/mlops/", en: "/en/mlops/" },
   certprepper: { de: "/certprepper/", en: "/en/certprepper/" },
   skillatlas: { de: "/skillatlas/", en: "/en/skillatlas/" },
   "expense-tracker": { de: "/expense-tracker/", en: "/en/expense-tracker/" }

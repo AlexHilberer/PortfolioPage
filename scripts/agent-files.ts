@@ -87,7 +87,7 @@ export function homeMarkdown(lang: LangCode, locales: Locales): string {
   out.push("", `## ${t.projects.heading}`, "", t.projects.intro, "");
   const entry = (project: (typeof projects)[number]) => {
     const p = t.projects[project.id];
-    const link = "page" in project ? pageUrl(project.page, lang) : project.link;
+    const link = "page" in project ? pageUrl(project.page, lang) : (project as { link: string }).link;
     out.push(`#### [${project.title}](${link})`, "", p.description, "");
     for (const h of project.highlights) out.push(`- ${p.highlights[h]}`);
     out.push("", `${LABELS[lang].technologies}: ${project.tech.join(", ")}`, "");
@@ -216,7 +216,7 @@ export function llmsTxt(locales: Locales): string {
     for (const id of Object.keys(cases) as ProjectPageId[]) lines.push(`- [${projects.find((p) => "page" in p && p.page === id)!.title} (${l.code})](${SITE_URL}${markdownPath(l.code, id)}): application architecture, model pipelines and evaluation`);
   }
   lines.push("", "## Projects", "");
-  for (const p of [...projects].sort(byOrder)) lines.push(`- [${p.title}](${"page" in p ? pageUrl(p.page, "en") : p.link}): ${en.projects[p.id].description}`);
+  for (const p of [...projects].sort(byOrder)) lines.push(`- [${p.title}](${"page" in p ? pageUrl(p.page, "en") : (p as { link: string }).link}): ${en.projects[p.id].description}`);
   lines.push("", "## Links", "", `- [GitHub](${profile.githubUrl})`, `- [LinkedIn](${profile.linkedinUrl})`, `- [Resume (PDF)](${SITE_URL}${profile.resume.en})`, "");
   return lines.join("\n");
 }

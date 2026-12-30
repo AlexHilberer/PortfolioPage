@@ -493,7 +493,9 @@
         "architecture": "Architecture",
         "security": "Security",
         "operations": "Operations",
-        "dataModel": "Data model"
+        "dataModel": "Data model",
+        "pipelines": "Pipelines",
+        "monitoring": "Monitoring"
       },
       "insights": "In numbers",
       "cell": {
@@ -1108,6 +1110,272 @@
             "bronzeTrino": "Read bronze in Trino",
             "bronzeSpark": "Read bronze in Spark",
             "create": "Create a table in Spark"
+          }
+        }
+      }
+    },
+    "agentic-bi": {
+      "meta": {
+        "title": "On-Prem AgenticBI: governed analytics agents behind one sign-in | Alexander Hilberer",
+        "description": "How On-Prem AgenticBI works: chat agents that query a governed semantic layer as the signed-in person, a verified SQL gate with audit evidence and who may see which data."
+      },
+      "title": "On-Prem AgenticBI",
+      "intro": "Chat agents answer questions about a rental warehouse. Every query runs as the signed-in person through a semantic layer that applies roles and masks personal data. A second agent releases SQL results only after a separate judge has passed them.",
+      "stats": {
+        "agents": "managed agents created for every person",
+        "token": "lifetime of the token that carries the identity to the semantic layer",
+        "roles": "roles, mapped from directory groups"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "The platform",
+          "label": "Architecture of AgenticBI with the chat UI and model endpoint, OpenLDAP and Authentik, the three OAuth-protected tool gateways, the audit store, the Cube semantic layer, Superset and the PostgreSQL warehouse"
+        },
+        "identity": {
+          "title": "From login to a governed answer",
+          "label": "Flow of an identity from the directory login through the token, the gateway checks and the one-group-one-role mapping to the Cube policy, with a denial branch for unknown or ambiguous users"
+        },
+        "verified": {
+          "title": "The verified SQL gate",
+          "label": "Flow of a verified SQL question: Cube runs the SQL, a judge compares request and SQL without seeing rows, rows are released only on a pass and the evidence is stored for admin review"
+        }
+      },
+      "groups": {
+        "people": "People and chat",
+        "identity": "Identity",
+        "tools": "Tool gateways",
+        "data": "Semantic layer and data",
+        "flow": "One identity, step by step",
+        "gate": "The gate",
+        "evidence": "Evidence"
+      },
+      "nodes": {
+        "user": "Person",
+        "chat": "Chat UI",
+        "model": "Model endpoint",
+        "authentik": "Authentik",
+        "ldap": "OpenLDAP",
+        "cubemcp": "Cube gateway",
+        "sqlmcp": "SQL gateway",
+        "verified": "Verified SQL",
+        "audit": "Audit store",
+        "cube": "Cube",
+        "superset": "Superset",
+        "warehouse": "Warehouse",
+        "person": "Person",
+        "idp": "Token",
+        "gateway": "Gateway checks",
+        "mapping": "Role mapping",
+        "policy": "Cube policy",
+        "denied": "Denied",
+        "ask": "Agent",
+        "run": "Cube query",
+        "judge": "Judge",
+        "release": "Release",
+        "answer": "Answer",
+        "record": "Evidence",
+        "console": "Audit console"
+      },
+      "edges": {
+        "chat": "chat",
+        "prompts": "prompts",
+        "sign-in": "sign-in",
+        "users": "users",
+        "token": "token",
+        "Cube JWT": "Cube JWT",
+        "delegates": "delegates",
+        "evidence": "evidence",
+        "read-only": "read-only",
+        "shared SQL": "shared SQL",
+        "login": "login",
+        "bearer": "bearer",
+        "groups": "groups",
+        "60 s JWT": "60 s JWT",
+        "no match": "no match",
+        "question": "question",
+        "accepted": "accepted",
+        "pass": "pass",
+        "rows": "rows",
+        "verdict": "verdict",
+        "reads": "reads"
+      },
+      "pipelines": {
+        "agents": {
+          "title": "Four ways to ask",
+          "steps": {
+            "analyst": {
+              "title": "Analyst agent",
+              "text": "Finds governed views and runs structured semantic queries."
+            },
+            "verified": {
+              "title": "Verified SQL agent",
+              "text": "Runs semantic SQL and gets rows only after the verifier passes."
+            },
+            "reviewer": {
+              "title": "Dashboard reviewer",
+              "text": "Reads dashboards and charts, cannot write or run SQL."
+            },
+            "sandbox": {
+              "title": "Python sandbox",
+              "text": "Optional calculations and plots in an isolated container."
+            }
+          }
+        },
+        "gate": {
+          "title": "Inside the gate",
+          "steps": {
+            "run": {
+              "title": "Cube runs the SQL",
+              "text": "Roles and masks apply before anything is judged."
+            },
+            "judge": {
+              "title": "A second model judges",
+              "text": "It sees request and SQL, never the result rows."
+            },
+            "release": {
+              "title": "Rows on a pass only",
+              "text": "No valid pass verdict, no rows."
+            },
+            "audit": {
+              "title": "Evidence is stored",
+              "text": "Request, SQL, result, prompts, verdict and decision, encrypted."
+            }
+          }
+        }
+      },
+      "matrices": {
+        "access": {
+          "title": "Who sees what",
+          "cols": {
+            "analyst": "Analyst group",
+            "admin": "Admin group",
+            "unknown": "Unknown or both"
+          },
+          "rows": {
+            "views": "Semantic views",
+            "pii": "Personal data",
+            "raw": "Raw source tables"
+          }
+        }
+      }
+    },
+    "mlops": {
+      "meta": {
+        "title": "On-Prem MLOps: monitoring, retraining and promotion for a credit model | Alexander Hilberer",
+        "description": "How the On-Prem MLOps platform works: Airflow runs batch inference, monitoring, retraining and challenger comparison, MLflow promotes by alias and a serving API swaps models without downtime."
+      },
+      "title": "On-Prem MLOps",
+      "intro": "The full life of a credit-risk classifier on one machine. Airflow generates and scores batches, watches metrics, drift and explanations, retrains when quality drops and promotes a new model by moving one alias.",
+      "stats": {
+        "dags": "Airflow DAGs from deploy to challenger",
+        "metrics": "metrics, one catalogue for DAGs and dashboards",
+        "alias": "production alias, hot-swapped without downtime"
+      },
+      "diagrams": {
+        "platform": {
+          "title": "The platform",
+          "label": "Architecture of the MLOps platform with the control panel, monitoring dashboard, notebooks and Evidently as interfaces, Airflow and the serving API, and PostgreSQL, MLflow and file storage"
+        },
+        "lifecycle": {
+          "title": "The model lifecycle",
+          "label": "Lifecycle from batch inference through metric, drift and SHAP monitoring to retraining, the quality gate, the production alias and the hot reload, plus the challenger route from a notebook"
+        }
+      },
+      "groups": {
+        "people": "Interfaces",
+        "run": "Run and serve",
+        "store": "Storage",
+        "monitor": "Watching",
+        "promote": "Retraining and promotion",
+        "challenge": "Challenger"
+      },
+      "nodes": {
+        "panel": "Control panel",
+        "board": "Dashboard",
+        "lab": "JupyterLab",
+        "evidently": "Evidently",
+        "airflow": "Airflow",
+        "serving": "Serving API",
+        "db": "PostgreSQL",
+        "mlflow": "MLflow",
+        "files": "Files",
+        "infer": "Batch inference",
+        "hard": "Metrics",
+        "drift": "Drift",
+        "shap": "SHAP",
+        "retrain": "Retraining",
+        "quality": "Quality gate",
+        "registry": "Registry",
+        "reload": "Reload",
+        "notebook": "Notebook",
+        "challenger": "Challenger"
+      },
+      "edges": {
+        "trigger": "trigger",
+        "model info": "model info",
+        "experiments": "experiments",
+        "reports": "reports",
+        "read, write": "read, write",
+        "reload": "reload",
+        "loads model": "loads model",
+        "below threshold": "below threshold",
+        "candidate": "candidate",
+        "promote": "promote",
+        "run id": "run id",
+        "wins": "wins"
+      },
+      "pipelines": {
+        "monitoring": {
+          "title": "Watching the model",
+          "steps": {
+            "infer": {
+              "title": "Score a batch",
+              "text": "Generate records, process them, call the API, store prediction and truth."
+            },
+            "metrics": {
+              "title": "Six metrics",
+              "text": "ROC-AUC, PR-AUC, F1, precision, recall and accuracy against a threshold."
+            },
+            "drift": {
+              "title": "Drift per feature",
+              "text": "A KS test against the training distribution."
+            },
+            "shap": {
+              "title": "Explanations",
+              "text": "SHAP values per customer and in aggregate."
+            }
+          }
+        },
+        "promotion": {
+          "title": "Replacing the model",
+          "steps": {
+            "train": {
+              "title": "Retrain",
+              "text": "Search, then train on all available data. Every run is logged."
+            },
+            "gate": {
+              "title": "Quality gate",
+              "text": "A challenger must beat production by a margin in cross-validation."
+            },
+            "alias": {
+              "title": "Move the alias",
+              "text": "The production alias points at the new version."
+            },
+            "swap": {
+              "title": "Hot reload",
+              "text": "The serving API swaps models without downtime."
+            }
+          }
+        }
+      },
+      "charts": {
+        "thresholds": {
+          "title": "Default thresholds that trigger actions",
+          "rows": {
+            "auc": "Retrain below ROC-AUC",
+            "score": "Drift score limit",
+            "fraction": "Share of drifting features",
+            "margin": "Challenger margin"
           }
         }
       }
