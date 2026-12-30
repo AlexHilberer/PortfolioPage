@@ -62,6 +62,17 @@ export const projects = [
     order: 6
   },
   {
+    id: "skillatlas",
+    title: "SkillAtlas",
+    link: "https://github.com/AlexHilberer/SkillAtlas",
+    page: "skillatlas",
+    environment: "selfbuilt",
+    highlights: ["pipeline", "classification", "evaluation"],
+    tech: ["FastAPI", "React", "PostgreSQL", "pgvector", "MinHash", "MLflow", "Agentic Pipelining"],
+    category: "data",
+    order: 7
+  },
+  {
     id: "homelab",
     title: "Homelab",
     link: "https://github.com/AlexHilberer",

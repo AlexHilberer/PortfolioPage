@@ -168,7 +168,15 @@
       }
     },
     "count_one": "{{count}} Projekt",
-    "count_other": "{{count}} Projekte"
+    "count_other": "{{count}} Projekte",
+    "skillatlas": {
+      "description": "Anzeigen von sechs Jobbörsen werden zu einer Zeile je echtem Job, von Regeln und Modellen klassifiziert und gegen von Hand geprüfte Labels gemessen. Je Job entscheidet es IT-Relevanz, Typ, Level, Branche und die verlangten Skills, und eine Evaluation entscheidet jede Änderung an der Pipeline.",
+      "highlights": {
+        "pipeline": "Eine tägliche Bronze-, Silver- und Gold-Pipeline mit inkrementellem Laden und Deduplizierung zu einer Zeile je echtem Job.",
+        "classification": "Regeln entscheiden, was sie zuverlässig können, Modelle beurteilen den Rest, dazu ein Skill-Agent, der das Wörterbuch erweitert und zwei übereinstimmende Läufe braucht.",
+        "evaluation": "Jede Änderung wird gegen beschriftete Jobs gemessen, mit 5-Punkte-Rauschband und versiegeltem Holdout, und als Obergrenze mit einem größeren Modell verglichen."
+      }
+    }
   },
   "contact": {
     "heading": "Kontakt",
@@ -776,6 +784,194 @@
         },
         "rejectedHeading": "Sorgfältig gemessen",
         "limits": "44 Testfragen sind wenig, und die Bereiche wurden von Hand gewählt. Beschrifter und Pipeline sind verschiedene Modellfamilien, aber beides sind Modelle, daher bleiben Hotspot-Antworten und die Erklärung einer Diskussionsseite Interpretationen. Der Preis pro Token gehört nicht zu den Zahlen, ob Luna günstiger ist, bleibt also offen. Luna wurde übernommen, weil Antworten, Optionen und Erklärungen hielten, nicht weil es besser ist. Terra bleibt die gemessene Referenz."
+      }
+    },
+    "skillatlas": {
+      "meta": {
+        "title": "SkillAtlas: Stellenanzeigen mit Regeln und Modellen klassifizieren | Alexander Hilberer",
+        "description": "Wie SkillAtlas Anzeigen von sechs Jobbörsen zu klassifizierten Jobs und Skills macht: die Pipeline, wo Regeln und wo Modelle entscheiden, und eine Evaluation gegen von Hand geprüfte Labels mit Vorher-nachher-Zahlen und einem Vergleich mit einem größeren Modell."
+      },
+      "title": "SkillAtlas",
+      "intro": "Was verlangt der Daten- und KI-Arbeitsmarkt in meiner Region? SkillAtlas sammelt täglich Anzeigen von sechs Jobbörsen, führt sie zu echten Jobs zusammen und entscheidet je Job, ob es IT-Arbeit ist, welchen Typ und welches Level er hat, in welcher Branche die Firma ist und welche Skills verlangt werden. Regeln erledigen, was sie günstig können, Modelle den Rest, und eine Evaluation entscheidet jede Änderung. Es ist eine Referenzimplementierung, die ich selbst nutze, kein Produkt.",
+      "stats": {
+        "reference": "Jobs als Referenz beschriftet",
+        "skills": "F1 der Pflicht-Skills auf Test, erster Lauf bis jetzt",
+        "holdout": "Zufallsjobs im versiegelten Holdout, einmal bewertet"
+      },
+      "diagram": {
+        "label": "Datenfluss von SkillAtlas von sechs Jobbörsen über Bronze und Silver zu Extraktion, Modellbeurteilung, Skill-Lesen und Skill-Agent, mit Wörterbuch, Review und den Gold-Views",
+        "intro": "Anzeigen werden gesammelt und zu einer Zeile je echtem Job dedupliziert. Dann extrahieren Regeln, was sie können, Modelle beurteilen den Rest, und ein Skill-Agent erweitert das Wörterbuch, was Texte zum erneuten Lesen zurückschickt. Gefüllte Kästen sind Modellaufrufe, der gepunktete Kasten ist ein Mensch."
+      },
+      "groups": {
+        "collect": "Sammeln und bereinigen",
+        "learn": "Lesen und lernen"
+      },
+      "nodes": {
+        "boards": "Jobbörsen",
+        "scrape": "Scraping",
+        "bronze": "Bronze",
+        "clean": "Bereinigung",
+        "silver": "Silver",
+        "extract": "Extraktion",
+        "judge": "Beurteilung",
+        "skills": "Skill-Lesen",
+        "agent": "Skill-Agent",
+        "gold": "Gold",
+        "dict": "Wörterbuch",
+        "review": "Review"
+      },
+      "edges": {
+        "jobs": "echte Jobs",
+        "open cases": "offene Fälle",
+        "new names": "neue Namen",
+        "views": "Views",
+        "terms": "Begriffe",
+        "read again": "neu lesen",
+        "unsure": "unsicher"
+      },
+      "pipelines": {
+        "judge": {
+          "title": "Einen Job beurteilen",
+          "text": "IT-Relevanz, Jobtyp, Level und Branche wurden zuerst von Regeln entschieden, mit einem Modell für die unklaren Fälle. Die Evaluation zeigte, dass Regeln allein zu viel offen lassen, jetzt geht daher jeder Job ans Modell, und die Regeln behalten, was sie zuverlässig können.",
+          "steps": {
+            "rules": {
+              "title": "Regeln lesen die Signale",
+              "text": "Titelwörter, Berufsjahre und Formulierungen sind günstig und erklärbar."
+            },
+            "model": {
+              "title": "Das Modell beurteilt jeden Job",
+              "text": "Je Job aus Titel, Firma und Textanfang, mit einer Konfidenz. Dieser Schritt allein hob den Jobtyp auf Test von 0,58 auf 0,82."
+            },
+            "priority": {
+              "title": "Ein sicheres Urteil gewinnt",
+              "text": "Beim Level gewinnt ein Modellurteil mit Konfidenz ab 0,7 gegen Titel und Jahre. Ohne diese Konfidenz entscheiden die Regeln."
+            },
+            "manual": {
+              "title": "Ein Mensch kann übersteuern",
+              "text": "Ein von Hand gesetztes Level gewinnt immer und wird von einem späteren Lauf nie überschrieben."
+            }
+          }
+        },
+        "skills": {
+          "title": "Skills lesen",
+          "text": "Ein Matcher findet die Skills, die ein Wörterbuch kennt. Die Evaluation zeigte, dass die meisten übersehenen Skills von der Anzeige nur angedeutet werden oder gar nicht im Wörterbuch stehen, was ein Matcher nicht finden kann.",
+          "steps": {
+            "match": {
+              "title": "Wörterbuch abgleichen",
+              "text": "349 Skills mit 658 Schreibweisen in drei Sprachen werden per Regel gefunden."
+            },
+            "read": {
+              "title": "Die Anzeige lesen",
+              "text": "Ein Modell liest die ersten 6000 Zeichen und nennt Pflicht- und Wunsch-Skills, aufgelöst über das Wörterbuch."
+            },
+            "agent": {
+              "title": "Neue Begriffe beurteilen",
+              "text": "Ein Skill-Agent entscheidet mit dem umgebenden Text, ob ein unbekannter Begriff ein Skill, ein Alias eines bekannten oder Rauschen ist."
+            },
+            "consensus": {
+              "title": "Zwei Läufe müssen übereinstimmen",
+              "text": "Der Agent beurteilt jeden Block zweimal und wendet nur an, was beide Läufe gleich vorschlagen. Der Rest wartet im Review, etwa ein Viertel der Begriffe."
+            }
+          }
+        }
+      },
+      "eval": {
+        "intro": "Jede Änderung an der Klassifikation wird von einer Evaluation entschieden, die von Hand läuft und nie Daten ändert. Sie misst je Aufgabe, wie oft die Pipeline mit einer von Hand erstellten Referenz übereinstimmt.",
+        "approach": {
+          "reference": {
+            "title": "Referenz.",
+            "text": "446 Jobs, blind aus der ganzen Anzeige beschriftet von frischen Modellinstanzen mit einer schriftlichen Anleitung, dazu ein zweiter Beschrifter bei 100 Jobs (Übereinstimmung 0,90 bis 0,98). Die Labels teilen eine Modellfamilie mit dem System, sie zeigen daher Reproduzierbarkeit und nicht, dass die Anleitung stimmt."
+          },
+          "split": {
+            "title": "Dev und Test.",
+            "text": "Zwei Fünftel der Einträge, festgelegt per Hash des Schlüssels, sind Test. Regeln und Prompts werden nur an Dev-Fehlern getunt, Test nimmt eine Änderung ab. Danach wurden 400 Zufallsjobs als versiegelter Holdout gezogen und einmal bewertet."
+          },
+          "band": {
+            "title": "Rauschband.",
+            "text": "Bei 185 bis 261 Jobs je Aufgabe gilt die Streuung als 5 Prozentpunkte. Bis 0,05 ist weder besser noch schlechter, und eine Änderung im Band darf der Kosten wegen bleiben, heißt aber nicht besser."
+          }
+        },
+        "resultsHeading": "Erste Baseline gegen jetzt (Test)",
+        "seriesBefore": "Erste Baseline",
+        "seriesAfter": "Jetzt",
+        "results": {
+          "relevance": {
+            "label": "IT-Relevanz",
+            "note": "Jeder Titel geht ans Modell, viele erreichten es vorher nie."
+          },
+          "type": {
+            "label": "Jobtyp",
+            "note": "Ein Modellschritt für den Typ, erst je Titel und dann je Job mit Firma und Text. Der größte Gewinn, +0,24. Auf dem versiegelten Holdout zeigte er nur +0,03, innerhalb des Bandes."
+          },
+          "skills": {
+            "label": "Skills, F1 der Pflicht-Skills",
+            "note": "Ein Modell liest die Skills jeder Anzeige. Auf dem Holdout hielt der Gewinn, +0,15 mit besserem Recall."
+          },
+          "level": {
+            "label": "Level",
+            "note": "Hat sich nur bewegt, weil die Labels gegen den ganzen Text korrigiert wurden, nicht weil sich das System änderte. Die übrigen Fehler sind benachbarte Level."
+          },
+          "industry": {
+            "label": "Branche der Firma",
+            "note": "Das Modell prüft auch das Label der Börse, zu geringen Kosten, aber der Gewinn liegt im Band."
+          }
+        },
+        "rejected": {
+          "rating": {
+            "title": "Ein Modellschritt je Skill.",
+            "text": "Pflicht, Wunsch oder nichts für jeden gefundenen Skill zu entscheiden ergab +0,04 und +0,02, kein Unterschied, für etwa 3 Millionen Tokens. Die ganze Anzeige einmal zu lesen brachte mehr für weniger."
+          },
+          "twice": {
+            "title": "Skills zweimal lesen.",
+            "text": "Nur zu behalten, was beide Läufe nennen, hob die Präzision und senkte den Recall etwa gleich stark, ein Gewinn von höchstens 0,015 bei einer Streuung bis 0,08. Die doppelten Tokens nicht wert."
+          },
+          "noise": {
+            "title": "Alte Rauschbegriffe neu beurteilen.",
+            "text": "Die 100 häufigsten ergaben 4 angewendete und 7 wartende Änderungen, mehrere davon zweifelhaft. Nur der Befehl bleibt."
+          },
+          "hidden": {
+            "title": "Versteckte Jobs als Sonstiges parken.",
+            "text": "Kein Gewinn, und der Jobtyp fiel auf Dev auf 0,51, die Änderung wurde zurückgenommen."
+          }
+        },
+        "limits": "Die Labels stammen von einem Modell, ein gemeinsamer blinder Fleck bliebe daher unsichtbar. Eine Prüfung von 30 widersprüchlichen Labels durch einen Menschen steht noch aus. Dev und Test wurden für etwa ein Dutzend Entscheidungen benutzt, deshalb gibt es den versiegelten Holdout. Der Holdout folgt der natürlichen Mischung der Anzeigen, seine Genauigkeiten liegen daher über den klassenbalancierten Testzahlen.",
+        "compare": {
+          "heading": "Im Vergleich mit einem größeren Modell",
+          "text": "Um zu sehen, was ein stärkeres Modell brächte, wurde jeder Modellschritt mit Terra auf denselben beschrifteten Jobs noch einmal dreimal gelaufen, ohne etwas zu speichern. Das ist das Modell allein, ohne die Regeln. Es ist nur eine gemessene Obergrenze und wird nie in der Pipeline benutzt.",
+          "seriesA": "Luna, im Einsatz",
+          "seriesB": "Terra",
+          "rows": {
+            "relevance": {
+              "label": "IT-Relevanz (Test)",
+              "note": "Innerhalb des Bandes."
+            },
+            "type": {
+              "label": "Jobtyp (Test)",
+              "note": "Innerhalb des Bandes, Luna liegt sogar leicht vorn."
+            },
+            "level": {
+              "label": "Level (Test)",
+              "note": "Innerhalb des Bandes, auch hier liegt Luna leicht vorn."
+            },
+            "industry": {
+              "label": "Branche der Firma (Test)",
+              "note": "Innerhalb des Bandes."
+            },
+            "skills": {
+              "label": "Gelesene Skills, F1 der Pflicht-Skills (Test)",
+              "note": "Terra liegt auf Test um 0,055 vorn, am Rand des Bandes, und auf Dev um 0,10."
+            },
+            "agent": {
+              "label": "Skill-Agent, Urteil bei neuen Begriffen richtig",
+              "note": "Terra beurteilt 159 von Hand beschriftete Begriffe etwa 0,10 besser."
+            },
+            "agentStable": {
+              "label": "Skill-Agent, Urteile die zwischen Läufen gleich bleiben",
+              "note": "Der Agent kippt mit Luna bei 55 Prozent der Begriffe und mit Terra bei 19 Prozent. Deshalb fragt die Pipeline Luna zweimal."
+            }
+          },
+          "verdict": "Terra bringt bei den vier Job-Aufgaben nichts. Es liest Skills etwas besser und beurteilt neue Begriffe viel stabiler, aber diese Stabilität bekommt die Pipeline schon durch die Zwei-Läufe-Regel, und Terra wird nie übernommen. Der Luna-Referenzlauf stammt vom selben Tag davor, und das Wörterbuch ist seither leicht gewachsen."
+        }
       }
     }
   }

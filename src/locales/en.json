@@ -168,7 +168,15 @@
       }
     },
     "count_one": "{{count}} project",
-    "count_other": "{{count}} projects"
+    "count_other": "{{count}} projects",
+    "skillatlas": {
+      "description": "Job ads from six boards become one row per real job, classified by rules and models and measured against hand-checked labels. Per job it decides IT relevance, type, level, industry and the skills asked for, and an evaluation decides every change to the pipeline.",
+      "highlights": {
+        "pipeline": "A daily bronze, silver and gold pipeline with incremental loading and de-duplication into one row per real job.",
+        "classification": "Rules decide what they do reliably and models judge the rest, with a skill agent that extends the dictionary and needs two runs to agree.",
+        "evaluation": "Every change is measured against labelled jobs with a 5 point noise band and a sealed holdout, and compared with a larger model as a ceiling."
+      }
+    }
   },
   "contact": {
     "heading": "Contact",
@@ -776,6 +784,194 @@
         },
         "rejectedHeading": "Measured with care",
         "limits": "44 test questions are few and the ranges were picked by hand. Labellers and pipeline are different model families, but both are models, so hotspot answers and the explanation of a discussion page remain interpretations. Price per token is not part of the numbers, so whether Luna is cheaper is open. Luna was adopted because answers, options and explanations held up, not because it is better. Terra stays the measured reference."
+      }
+    },
+    "skillatlas": {
+      "meta": {
+        "title": "SkillAtlas: classifying job ads with rules and models | Alexander Hilberer",
+        "description": "How SkillAtlas turns job ads from six boards into classified jobs and skills: the pipeline, where rules and models decide, and an evaluation against hand-checked labels with before and after numbers and a comparison with a larger model."
+      },
+      "title": "SkillAtlas",
+      "intro": "What does the data and AI job market in my region ask for? SkillAtlas collects ads from six job boards every day, resolves them to real jobs and decides per job whether it is IT work, what type and level it is, which industry the company is in and which skills it asks for. Rules do what they can do cheaply, models take the rest, and an evaluation decides every change. It is a reference implementation I use myself, not a product.",
+      "stats": {
+        "reference": "jobs labelled as the reference",
+        "skills": "F1 of required skills on test, first run to now",
+        "holdout": "random jobs in a sealed holdout, scored once"
+      },
+      "diagram": {
+        "label": "Data flow of SkillAtlas from six job boards through bronze and silver to extraction, model judgement, skill reading and the skill agent, with the dictionary, a review step and the gold views",
+        "intro": "Ads are collected and de-duplicated into one row per real job. Then rules extract what they can, models judge the rest, and a skill agent extends the dictionary, which sends texts back to be read again. Filled boxes are model calls, the dotted box is a person."
+      },
+      "groups": {
+        "collect": "Collecting and cleaning",
+        "learn": "Reading and learning"
+      },
+      "nodes": {
+        "boards": "Job boards",
+        "scrape": "Scraping",
+        "bronze": "Bronze",
+        "clean": "Cleaning",
+        "silver": "Silver",
+        "extract": "Extraction",
+        "judge": "Judgement",
+        "skills": "Skill reading",
+        "agent": "Skill agent",
+        "gold": "Gold",
+        "dict": "Dictionary",
+        "review": "Review"
+      },
+      "edges": {
+        "jobs": "real jobs",
+        "open cases": "open cases",
+        "new names": "new names",
+        "views": "views",
+        "terms": "terms",
+        "read again": "read again",
+        "unsure": "unsure"
+      },
+      "pipelines": {
+        "judge": {
+          "title": "Judging a job",
+          "text": "IT relevance, job type, level and industry were first decided by rules with a model for the unclear cases. The evaluation showed that rules alone leave too much open, so now every job goes to the model and the rules keep only what they are reliable at.",
+          "steps": {
+            "rules": {
+              "title": "Rules read the signals",
+              "text": "Title words, the years of experience and wording are cheap and explainable."
+            },
+            "model": {
+              "title": "The model judges every job",
+              "text": "Per job from title, company and the start of the text, with a confidence. This step alone lifted job type from 0.58 to 0.82 on test."
+            },
+            "priority": {
+              "title": "A sure verdict wins",
+              "text": "For the level, a model verdict with confidence of 0.7 or more wins over title and years. Without that confidence the rules decide."
+            },
+            "manual": {
+              "title": "A person can override",
+              "text": "A level set by hand always wins and is never overwritten by a later run."
+            }
+          }
+        },
+        "skills": {
+          "title": "Reading the skills",
+          "text": "A matcher finds the skills a dictionary knows. The evaluation showed that most missed skills are implied by the ad or not in the dictionary at all, which a matcher cannot find.",
+          "steps": {
+            "match": {
+              "title": "Match the dictionary",
+              "text": "349 skills with 658 spellings in three languages are found by rules."
+            },
+            "read": {
+              "title": "Read the ad",
+              "text": "A model reads the first 6000 characters and names required and preferred skills, resolved through the dictionary."
+            },
+            "agent": {
+              "title": "Judge new terms",
+              "text": "A skill agent decides whether an unknown term is a skill, an alias of a known one or noise, with the surrounding text."
+            },
+            "consensus": {
+              "title": "Two runs must agree",
+              "text": "The agent judges every chunk twice and applies only what both runs propose alike. The rest waits in Review, about a quarter of the terms."
+            }
+          }
+        }
+      },
+      "eval": {
+        "intro": "Every change to the classification is decided by an evaluation that runs by hand and never changes the data. It measures how often the pipeline agrees with a reference made by hand, task by task.",
+        "approach": {
+          "reference": {
+            "title": "Reference.",
+            "text": "446 jobs labelled blind from the whole ad by fresh model instances with a written guide, plus a second labeller on 100 jobs (agreement 0.90 to 0.98). The labels share a model family with the system, so they show reproducibility and not that the guide is right."
+          },
+          "split": {
+            "title": "Dev and test.",
+            "text": "Two fifths of the items, fixed by a hash of the key, are test. Rules and prompts are tuned on dev errors only and test accepts a change. Afterwards 400 random jobs were drawn as a sealed holdout and scored once."
+          },
+          "band": {
+            "title": "Noise band.",
+            "text": "With 185 to 261 jobs per task the spread is taken as 5 percentage points. Up to 0.05 is neither better nor worse, and a change inside the band may still be kept for cost but is not called better."
+          }
+        },
+        "resultsHeading": "First baseline against now (test)",
+        "seriesBefore": "First baseline",
+        "seriesAfter": "Now",
+        "results": {
+          "relevance": {
+            "label": "IT relevance",
+            "note": "Every title goes to the model, where many never reached it before."
+          },
+          "type": {
+            "label": "Job type",
+            "note": "A model step for the type, first per title and then per job with company and text. The largest gain, +0.24. On the sealed holdout it showed only +0.03, inside the band."
+          },
+          "skills": {
+            "label": "Skills, F1 of the required ones",
+            "note": "A model reads the skills of every ad. On the holdout the gain held, +0.15 with better recall."
+          },
+          "level": {
+            "label": "Level",
+            "note": "Moved only because the labels were corrected against the whole text, not because the system changed. The remaining mistakes are neighbouring levels."
+          },
+          "industry": {
+            "label": "Company industry",
+            "note": "The model also checks the board label, at small cost, but the gain is inside the band."
+          }
+        },
+        "rejected": {
+          "rating": {
+            "title": "A model step per skill.",
+            "text": "Deciding required, preferred or none for every found skill gave +0.04 and +0.02, no difference, for about 3 million tokens. Reading the whole ad once gained more for less."
+          },
+          "twice": {
+            "title": "Reading the skills twice.",
+            "text": "Keeping what both runs name raised precision and lowered recall by about the same, a gain of at most 0.015 against a spread of up to 0.08. Not worth doubling the tokens."
+          },
+          "noise": {
+            "title": "Judging old noise terms again.",
+            "text": "The 100 most frequent gave 4 applied and 7 waiting changes, several of them dubious. Only the command stays."
+          },
+          "hidden": {
+            "title": "Parking hidden jobs as other.",
+            "text": "No gain, and job type fell to 0.51 on dev, so the change was reverted."
+          }
+        },
+        "limits": "The labels come from a model, so a shared blind spot would stay invisible. A human check of 30 disagreeing labels is still open. Dev and test were used for about a dozen decisions, which is why the sealed holdout exists. The holdout follows the natural mix of ads, so its accuracies are higher than the class-balanced test numbers.",
+        "compare": {
+          "heading": "Compared with a larger model",
+          "text": "To see what a stronger model would add, every model step was run again with Terra on the same labelled jobs, three times, without storing anything. This is the model alone, without the rules. It is only a measured ceiling and is never used in the pipeline.",
+          "seriesA": "Luna, in use",
+          "seriesB": "Terra",
+          "rows": {
+            "relevance": {
+              "label": "IT relevance (test)",
+              "note": "Inside the band."
+            },
+            "type": {
+              "label": "Job type (test)",
+              "note": "Inside the band, Luna is even slightly ahead."
+            },
+            "level": {
+              "label": "Level (test)",
+              "note": "Inside the band, Luna is slightly ahead here too."
+            },
+            "industry": {
+              "label": "Company industry (test)",
+              "note": "Inside the band."
+            },
+            "skills": {
+              "label": "Skills read, F1 of the required ones (test)",
+              "note": "Terra is 0.055 ahead on test, at the edge of the band, and 0.10 ahead on dev."
+            },
+            "agent": {
+              "label": "Skill agent, verdict right on new terms",
+              "note": "Terra judges 159 hand-labelled terms about 0.10 better."
+            },
+            "agentStable": {
+              "label": "Skill agent, verdicts that stay the same between runs",
+              "note": "The agent flips on 55 percent of the terms with Luna and on 19 percent with Terra. This is why the pipeline asks Luna twice."
+            }
+          },
+          "verdict": "Terra adds nothing on the four job tasks. It reads skills somewhat better and judges new terms much more steadily, but the pipeline already gets that steadiness from the two-run rule, and Terra is never adopted. The Luna reference run is from earlier the same day and the dictionary has grown slightly since."
+        }
       }
     }
   }

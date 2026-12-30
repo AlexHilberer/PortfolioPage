@@ -73,6 +73,7 @@ export function homelabUrl(code: LangCode): string {
 /** Detail pages of the projects, per language (prerendered, indexed). `homelab` is the infrastructure page, the others are project case studies. */
 export const PROJECT_PATHS = {
   certprepper: { de: "/certprepper/", en: "/en/certprepper/" },
+  skillatlas: { de: "/skillatlas/", en: "/en/skillatlas/" },
   "expense-tracker": { de: "/expense-tracker/", en: "/en/expense-tracker/" }
 } as const satisfies Record<string, Record<LangCode, string>>;
 
