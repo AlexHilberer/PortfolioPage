@@ -25,7 +25,7 @@
   "hero": {
     "role": "Data & AI Systems Engineer",
     "location": "Saarland, Deutschland",
-    "tagline": "Ich baue Daten- und KI-Systeme, von Datenplattformen über MLOps bis zu agentischer KI, am liebsten so, dass andere sie auch verstehen und weiterentwickeln können. Und ich hoste mehr davon selbst, als ich müsste.",
+    "tagline": "Ich baue Daten- und KI-Systeme, von der Datenplattform über MLOps bis zum agentischen Assistenten, und betreibe sie selbst. Mir ist wichtig, dass andere sie verstehen und weiterentwickeln können.",
     "ctaProjects": "Projekte entdecken",
     "ctaContact": "Kontakt aufnehmen",
     "ctaResume": "Lebenslauf herunterladen"
@@ -33,7 +33,7 @@
   "about": {
     "heading": "Über mich",
     "intro": "Mir geht es nicht nur darum, dass ein System funktioniert, sondern dass ich wirklich verstehe, wie es funktioniert, also wo die Daten herkommen, wohin sie fließen und was passiert, wenn sich etwas ändert.",
-    "personal": "Die meisten meiner Nebenprojekte starten mit derselben Frage, nämlich ob ich das komplett selbst betreiben könnte. Meistens ja, mit ein paar schmerzhaften Umwegen dazwischen. Mich mit Daten zu beschäftigen und Systeme zu bauen macht mir einfach Spaß. Angefangen hat das schon im Bachelor, und seitdem ist es eher mehr als weniger geworden. Den Ausgleich dazu finde ich beim Schwimmen und Wandern, am liebsten so oft wie möglich.",
+    "personal": "Die meisten meiner Eigenprojekte beginnen mit der Frage, ob ich das komplett selbst betreiben kann. Meistens geht das, mit ein paar Umwegen. Seit dem Bachelor macht mir die Arbeit mit Daten und der Bau von Systemen Spaß, und das ist seitdem eher mehr geworden. Ausgleich finde ich beim Schwimmen und Wandern.",
     "principleOne": "Wenn etwas kaputtgeht, will ich das sofort sehen, nicht drei Wochen später in einem Log entdecken.",
     "principleTwo": "Zugriffe und Governance denke ich von Anfang an mit, nicht als Nachtrag, wenn es schon zu spät ist.",
     "principleThree": "Ich probiere neue Tools gerne aus, aber im Projekt landen nur die, die ein echtes Problem lösen.",
@@ -64,10 +64,10 @@
   },
   "work": {
     "heading": "Wo ich herkomme",
-    "story1": "Angefangen hat das alles ziemlich planlos. Ich habe Wirtschaftsinformatik im Bachelor studiert, vor allem weil ich meine wirtschaftliche Vorbildung nicht komplett aufgeben wollte, aber gleichzeitig schon immer an Computern hängen geblieben bin. Von Data Science hatte ich zu dem Zeitpunkt keine Ahnung. Irgendwann saß ich in einer Statistik-Vorlesung und war zum ersten Mal richtig fasziniert, ausgerechnet von einer linearen Regression.",
-    "story2": "Von da an ging es eher schleichend weiter. Ich habe mir zusätzliche Vorlesungen wie Advanced Business Analytics, Klassifikationsverfahren im Data Mining oder Maschinelles Lernen reingezogen, einfach weil mich das Thema nicht mehr losgelassen hat. Ein IT-Praktikum und meine Bachelorarbeit haben mir dann noch klarer gezeigt, wie viel es in der Informatik zu entdecken gibt und wie wenig ich eigentlich wusste, also habe ich mich für den Master in Artificial Intelligence & Data Science entschieden, quasi ein Fachwechsel von Wirtschaft zu Informatik.",
-    "story3": "Am Anfang bin ich damit ziemlich auf die Nase gefallen, die Mathematik war deutlich härter als gedacht, aber mit ein paar zu vielen durchgemachten Nächten habe ich die Lücken aufgeholt.",
-    "story4": "Parallel dazu bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort zum ersten Mal gesehen, wie Datenplattformen auf Enterprise-Niveau wirklich aussehen. Irgendwann kam der Gedanke, dass ich das, wenn es in der Cloud funktioniert, eigentlich auch selbst hinbekomme, mit Open Source und eigener Hardware. Genau daraus sind meine ersten eigenen Projekte entstanden.",
+    "story1": "Ich habe im Bachelor Wirtschaftsinformatik studiert, weil ich meine wirtschaftliche Vorbildung behalten wollte und mich Computer schon immer begeistert haben. Von Data Science wusste ich damals nichts. Das änderte sich in einer Statistik-Vorlesung, in der mich ausgerechnet die lineare Regression gepackt hat.",
+    "story2": "Danach habe ich zusätzliche Veranstaltungen wie Advanced Business Analytics, Klassifikationsverfahren im Data Mining und Maschinelles Lernen belegt. Ein IT-Praktikum und die Bachelorarbeit haben mir gezeigt, wie viel es in der Informatik noch zu lernen gibt. Deshalb habe ich den Master in Artificial Intelligence & Data Science angeschlossen, also den Wechsel von der Wirtschaft in die Informatik.",
+    "story3": "Die Mathematik war anfangs deutlich anspruchsvoller als gedacht. Mit viel Einsatz habe ich die Lücken geschlossen.",
+    "story4": "Parallel bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort Datenplattformen auf Enterprise-Niveau kennengelernt. Daraus entstand die Idee, dasselbe mit Open Source und eigener Hardware nachzubauen. So sind meine ersten eigenen Projekte entstanden.",
     "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Saarbrücken und baue Cloud-Plattformen und ML-Workflows.",
     "resumeLinkLabel": "Vollständiger Lebenslauf",
     "now": {
@@ -128,7 +128,7 @@
       "highlights": {
         "import": "Ein multimodales Modell liest PDF-Fragenkataloge, und jeder Kandidat wird validiert und inhaltlich mit vorhandenen Fragen verglichen, bevor ein Mensch ihn prüft.",
         "quality": "Fragen sind geprüft, markiert oder zurückgezogen, und ein Verifier-Agent gleicht sie mit der offiziellen Dokumentation ab.",
-        "assistants": "Ein MCP-Server lässt Assistenten wie Claude Frage für Frage üben, Prüfungen lassen sich als LaTeX-PDF exportieren."
+        "assistants": "Ein MCP-Server lässt KI-Assistenten Frage für Frage üben, und Prüfungen lassen sich als PDF exportieren."
       }
     },
     "expense-tracker": {
@@ -164,7 +164,7 @@
     "skillatlas": {
       "description": "Anzeigen von sechs Jobbörsen werden zu einer Zeile je echtem Job, von Regeln und Modellen klassifiziert und gegen von Hand geprüfte Labels gemessen. Je Job entscheidet es IT-Relevanz, Typ, Level, Branche und die verlangten Skills, und eine Evaluation entscheidet jede Änderung an der Pipeline.",
       "highlights": {
-        "pipeline": "Eine tägliche Bronze-, Silver- und Gold-Pipeline mit inkrementellem Laden und Deduplizierung zu einer Zeile je echtem Job.",
+        "pipeline": "Eine tägliche Bronze-, Silver- und Gold-Pipeline lädt inkrementell und führt 1.141 Anzeigen zu 777 echten Jobs zusammen.",
         "classification": "Regeln entscheiden, was sie zuverlässig können, Modelle beurteilen den Rest, dazu ein Skill-Agent, der das Wörterbuch erweitert und zwei übereinstimmende Läufe braucht.",
         "evaluation": "Jede Änderung wird gegen beschriftete Jobs gemessen, mit 5-Punkte-Rauschband und versiegeltem Holdout, und als Obergrenze mit einem größeren Modell verglichen."
       }
