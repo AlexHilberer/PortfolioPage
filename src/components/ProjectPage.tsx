@@ -41,7 +41,7 @@ function Bars({ rows, ns, seriesA, seriesB }: { rows: CaseRow[]; ns: string; ser
 }
 
 function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tx = (key: string) => t(key as never) as string;
   const base = `cases.${study.id}`;
   const nodes = study.nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, tech: n.tech, tone: n.kind, name: tx(`${base}.nodes.${n.id}`) }));
@@ -145,7 +145,7 @@ function Case({ study, lang }: { study: CaseStudy; lang: LangCode }) {
           </>
         )}
 
-        <h3 className="case-sub">{t("cases.common.rejected")}</h3>
+        <h3 className="case-sub">{i18n.exists(`${base}.eval.rejectedHeading`) ? tx(`${base}.eval.rejectedHeading`) : t("cases.common.rejected")}</h3>
         <ul className="project-entry__highlights homelab__decisions">
           {study.rejected.map((id) => (
             <li key={id}>

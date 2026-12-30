@@ -43,6 +43,7 @@ export const projects = [
     id: "certprepper",
     title: "CertPrepper",
     link: "https://github.com/AlexHilberer/CredPrepper",
+    page: "certprepper",
     environment: "selfbuilt",
     highlights: ["import", "quality", "assistants"],
     tech: ["Django", "React", "PostgreSQL", "MCP", "Agentic Pipelining"],

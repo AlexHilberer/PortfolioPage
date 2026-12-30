@@ -631,6 +631,152 @@
         },
         "limits": "About twenty receipts from a few chains make wide intervals, and the prompts were shaped on them, so the extraction numbers are optimistic. Where a person never changed a value, the reference is the model's earlier answer. The text recognition itself is not part of the evaluation."
       }
+    },
+    "certprepper": {
+      "meta": {
+        "title": "CertPrepper: importing exam questions from PDFs with models | Alexander Hilberer",
+        "description": "How CertPrepper turns a PDF of exam questions into reviewed, de-duplicated questions: the model pipeline, the checks around it and a measured comparison of two models on the same pages."
+      },
+      "title": "CertPrepper",
+      "intro": "A self-hostable trainer for certification exams. Learners practise and take timed mock exams, maintainers keep the questions correct with the help of models. This page follows the most model-heavy path, the import of a PDF full of questions, from the pages to a reviewed, de-duplicated question in the database. Two assistants (an MCP server and an editor helper) and the PDF export, laid out with HTML and WeasyPrint, are described in the repository. It is a reference implementation, not a product.",
+      "stats": {
+        "questions": "test questions in the model comparison",
+        "tokens": "output tokens with the smaller model",
+        "time": "time of all windows with the smaller model"
+      },
+      "diagram": {
+        "label": "Data flow of the CertPrepper import from the uploaded PDF through page windows, stitching, conversion and exam areas to the completeness check, duplicate matching, review and the database",
+        "intro": "A PDF runs through the import worker in two stages. First it is read in overlapping windows of pages, then every candidate is assigned, checked, compared with the existing questions and reviewed by the uploader. Filled boxes are model calls, dashed boxes are automatic checks and the dotted box is a person."
+      },
+      "groups": {
+        "read": "Reading the PDF",
+        "file": "Checking and filing"
+      },
+      "nodes": {
+        "upload": "Upload",
+        "pages": "Pages",
+        "windows": "Window read",
+        "picture": "Pictures",
+        "stitch": "Stitching",
+        "convert": "Conversion",
+        "areas": "Exam areas",
+        "gate": "Complete?",
+        "dupes": "Duplicates",
+        "review": "Review",
+        "commit": "Questions"
+      },
+      "edges": {
+        "questions": "questions",
+        "pictures": "pictures",
+        "text": "text",
+        "complete": "complete",
+        "similar": "by meaning",
+        "unverified": "unverified"
+      },
+      "pipelines": {
+        "reading": {
+          "title": "Reading the PDF",
+          "text": "A long PDF is never sent as a whole. It is cut into windows and put back together, because a question often spans a page break.",
+          "steps": {
+            "windows": {
+              "title": "Read a window",
+              "text": "Seven pages at a time with two pages of overlap. The model returns each question with its options, answers and explanation as structured data."
+            },
+            "pictures": {
+              "title": "Turn pictures into text",
+              "text": "A picture counts as text only when the model is at least 90 percent sure, otherwise it stays a picture."
+            },
+            "stitch": {
+              "title": "Join cut questions",
+              "text": "A question that ends at the edge of one window continues in the next. The overlap lets the two halves be matched and merged."
+            },
+            "convert": {
+              "title": "Convert special types",
+              "text": "Hotspot and drag and drop questions are turned into the structure the practice mode needs."
+            }
+          }
+        },
+        "gate": {
+          "title": "Checking and filing",
+          "text": "Nothing a model produced reaches the question bank directly. Every candidate has to pass a gate and a person.",
+          "steps": {
+            "areas": {
+              "title": "Assign exam areas",
+              "text": "The model files each candidate under the areas of the chosen exam."
+            },
+            "complete": {
+              "title": "Completeness gate",
+              "text": "A candidate without a stem, with too few options or without an answer is held back with a reason."
+            },
+            "dupes": {
+              "title": "Compare by meaning",
+              "text": "Embeddings find questions that already exist in the exam, even when they are worded differently."
+            },
+            "review": {
+              "title": "Review",
+              "text": "The uploader accepts, edits or drops each candidate. What is added starts as unverified."
+            }
+          }
+        }
+      },
+      "eval": {
+        "intro": "The import used the larger model Terra for three steps, reading windows, converting questions and turning pictures into text. The question was whether the smaller Luna can take over, measured on the same pages.",
+        "approach": {
+          "reference": {
+            "title": "Data.",
+            "text": "Nine page ranges of five third-party PDFs, some with a text layer and some mostly pictures with long discussion threads, plus two invented PDFs with exact answers. The PDFs and labels stay private, the repository holds only the harness and numbers."
+          },
+          "split": {
+            "title": "Gold and split.",
+            "text": "Two blind labellers transcribed each test range and a field counts only where both agree. Ranges are split into dev, which was looked at, and test, which was judged once. Each model read the test ranges three times."
+          },
+          "band": {
+            "title": "Noise band.",
+            "text": "A difference of 0.05 or less is neither better nor worse. With 44 questions, one question is worth about two points."
+          }
+        },
+        "resultsHeading": "Terra against Luna on 44 test questions",
+        "seriesBefore": "Terra, before",
+        "seriesAfter": "Luna, now",
+        "results": {
+          "found": {
+            "label": "Questions found",
+            "note": "Both models found all 44 and invented none."
+          },
+          "text": {
+            "label": "Question text identical",
+            "note": "Luna reaches 0.64 to 0.71 over its three runs against a constant 0.73 for Terra. The gap sits at the edge of the band."
+          },
+          "options": {
+            "label": "Options identical",
+            "note": "Inside the band."
+          },
+          "answer": {
+            "label": "Answer from the answer key",
+            "note": "Inside the band."
+          },
+          "explanation": {
+            "label": "Explanation",
+            "note": "Inside the band, also on the two synthetic discussion PDFs with threads longer than a window."
+          },
+          "stable": {
+            "label": "Questions that stay the same between runs",
+            "note": "Luna changes more between repeated runs, 8 against 4 of 38 questions. It also writes about half as many output tokens more and takes about twice as long."
+          }
+        },
+        "rejected": {
+          "converter": {
+            "title": "Converter and picture steps.",
+            "text": "These have no gold in the chosen ranges, so the models were only compared with each other. The question type agrees in 21 of 23 cases and the picture decision in 42 of 44. That shows agreement, not accuracy."
+          },
+          "edge": {
+            "title": "Questions cut by the range.",
+            "text": "A question that a page range cuts in half is not counted as missing, because no model could have read it whole."
+          }
+        },
+        "rejectedHeading": "Measured with care",
+        "limits": "44 test questions are few and the ranges were picked by hand. Labellers and pipeline are different model families, but both are models, so hotspot answers and the explanation of a discussion page remain interpretations. Price per token is not part of the numbers, so whether Luna is cheaper is open. Luna was adopted because answers, options and explanations held up, not because it is better. Terra stays the measured reference."
+      }
     }
   }
 }
