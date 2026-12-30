@@ -25,8 +25,8 @@ export const certprepper: CaseStudy = {
         { id: "exporter", x: 1010, y: 70, tech: "HTML and WeasyPrint", kind: "compute" },
         { id: "db", x: 320, y: 210, tech: "PostgreSQL", kind: "store" },
         { id: "blobs", x: 550, y: 210, tech: "Pictures, PDFs, backups", kind: "store" },
-        { id: "model", x: 780, y: 210, tech: "Chat models, embeddings", kind: "model" },
-        { id: "assistant", x: 90, y: 350, tech: "Claude, ChatGPT, any client", kind: "edge" },
+        { id: "model", x: 780, y: 210, tech: "Chat and embeddings", kind: "model" },
+        { id: "assistant", x: 90, y: 350, tech: "Any MCP client", kind: "edge" },
         { id: "mcp", x: 320, y: 350, tech: "One question at a time", kind: "app" }
       ],
       edges: [
