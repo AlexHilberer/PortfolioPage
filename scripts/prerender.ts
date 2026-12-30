@@ -1,8 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { homeMarkdown, homeStructuredData, homelabMarkdown, homelabStructuredData, llmsTxt, markdownPath, type Locales } from "./agent-files";
-import { HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, OG_IMAGE_SIZE, SITE_URL, absoluteUrl, getLanguage, homelabUrl, type LangCode, type LegalPage } from "../src/i18n/config";
+import { homeMarkdown, homeStructuredData, homelabMarkdown, homelabStructuredData, llmsTxt, markdownPath, projectMarkdown, projectStructuredData, type Locales } from "./agent-files";
+import { LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, OG_IMAGE_SIZE, PAGE_PATHS, PROJECT_PAGE_IDS, SITE_URL, absoluteUrl, getLanguage, pageUrl, type LangCode, type LegalPage, type PageId } from "../src/i18n/config";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -136,54 +136,58 @@ async function prerender() {
           "  </url>"
         ].join("\n")
       ),
-      ...LANGUAGES.map((l) =>
-        [
-          "  <url>",
-          `    <loc>${homelabUrl(l.code)}</loc>`,
-          `    <lastmod>${today}</lastmod>`,
-          ...LANGUAGES.map(
-            (alt) => `    <xhtml:link rel="alternate" hreflang="${alt.code}" href="${homelabUrl(alt.code)}" />`
-          ),
-          "  </url>"
-        ].join("\n")
+      ...(["homelab", ...PROJECT_PAGE_IDS] as PageId[]).flatMap((page) =>
+        LANGUAGES.map((l) =>
+          [
+            "  <url>",
+            `    <loc>${pageUrl(page, l.code)}</loc>`,
+            `    <lastmod>${today}</lastmod>`,
+            ...LANGUAGES.map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt.code}" href="${pageUrl(page, alt.code)}" />`),
+            "  </url>"
+          ].join("\n")
+        )
       ),
       "</urlset>"
     ].join("\n") + "\n"
   );
 
-  // Homelab detail pages: indexed, one per language.
-  for (const language of LANGUAGES) {
-    const meta = mod.locales[language.code].homelab.meta;
-    const url = homelabUrl(language.code);
-    const head = [
-      `<title>${escapeHtml(meta.title)}</title>`,
-      `<meta name="description" content="${escapeHtml(meta.description)}" />`,
-      `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-      `<link rel="canonical" href="${url}" />`,
-      `<link rel="alternate" type="text/markdown" href="${SITE_URL + markdownPath(language.code, "homelab")}" />`,
-      ...LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${homelabUrl(l.code)}" />`),
-      `<link rel="alternate" hreflang="x-default" href="${homelabUrl(LANGUAGES[0].code)}" />`,
-      `<meta property="og:type" content="website" />`,
-      `<meta property="og:url" content="${url}" />`,
-      `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
-      `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
-      `<meta property="og:site_name" content="${escapeHtml(mod.profile.name)}" />`,
-      `<meta property="og:locale" content="${language.ogLocale}" />`,
-      `<meta property="og:image" content="${SITE_URL + OG_IMAGE_PATH}" />`,
-      `<meta name="twitter:card" content="summary_large_image" />`,
-      `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
-      `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
-      `<meta name="twitter:image" content="${SITE_URL + OG_IMAGE_PATH}" />`,
-      `<script type="application/ld+json">${escapeJson(homelabStructuredData(language.code, mod.locales as Locales))}</script>`
-    ].join("\n  ");
-    const html = template
-      .replace(/<html lang="[^"]*">/, `<html lang="${language.code}">`)
-      .replace("<!--app-head-->", () => head)
-      .replace("<!--app-html-->", () => mod.renderHomelab(language.code));
-    const outDir = path.join(distDir, HOMELAB_PATHS[language.code]);
-    await mkdir(outDir, { recursive: true });
-    await writeFile(path.join(outDir, "index.html"), html);
-    await writeFile(path.join(outDir, "index.md"), homelabMarkdown(language.code, mod.locales as Locales));
+  // Detail pages (homelab and project case studies): indexed, one per language.
+  for (const page of ["homelab", ...PROJECT_PAGE_IDS] as PageId[]) {
+    for (const language of LANGUAGES) {
+      const locales = mod.locales as Locales;
+      const meta = page === "homelab" ? locales[language.code].homelab.meta : locales[language.code].cases[page].meta;
+      const url = pageUrl(page, language.code);
+      const structured = page === "homelab" ? homelabStructuredData(language.code, locales) : projectStructuredData(language.code, page, locales);
+      const head = [
+        `<title>${escapeHtml(meta.title)}</title>`,
+        `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+        `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+        `<link rel="canonical" href="${url}" />`,
+        `<link rel="alternate" type="text/markdown" href="${SITE_URL + markdownPath(language.code, page)}" />`,
+        ...LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${pageUrl(page, l.code)}" />`),
+        `<link rel="alternate" hreflang="x-default" href="${pageUrl(page, LANGUAGES[0].code)}" />`,
+        `<meta property="og:type" content="website" />`,
+        `<meta property="og:url" content="${url}" />`,
+        `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
+        `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
+        `<meta property="og:site_name" content="${escapeHtml(mod.profile.name)}" />`,
+        `<meta property="og:locale" content="${language.ogLocale}" />`,
+        `<meta property="og:image" content="${SITE_URL + OG_IMAGE_PATH}" />`,
+        `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
+        `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
+        `<meta name="twitter:image" content="${SITE_URL + OG_IMAGE_PATH}" />`,
+        `<script type="application/ld+json">${escapeJson(structured)}</script>`
+      ].join("\n  ");
+      const html = template
+        .replace(/<html lang="[^"]*">/, `<html lang="${language.code}">`)
+        .replace("<!--app-head-->", () => head)
+        .replace("<!--app-html-->", () => (page === "homelab" ? mod.renderHomelab(language.code) : mod.renderProject(language.code, page)));
+      const outDir = path.join(distDir, PAGE_PATHS[page][language.code]);
+      await mkdir(outDir, { recursive: true });
+      await writeFile(path.join(outDir, "index.html"), html);
+      await writeFile(path.join(outDir, "index.md"), page === "homelab" ? homelabMarkdown(language.code, locales) : projectMarkdown(language.code, page, locales));
+    }
   }
 
   // Impressum / privacy pages: one per language, not indexed.

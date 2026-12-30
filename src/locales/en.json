@@ -451,5 +451,186 @@
       "title": "Homelab Architecture | Alexander Hilberer",
       "description": "One setup running DNS, a reverse proxy with DNS-01 certificates, single sign-on, a shared PostgreSQL, a gateway for AI services, experiment tracking, a media and a file server, Prometheus and Grafana monitoring, all as code."
     }
+  },
+  "cases": {
+    "common": {
+      "architecture": "Architecture and data flow",
+      "pipelines": "The model pipelines",
+      "evaluation": "Evaluation",
+      "rejected": "Tried and rejected",
+      "limits": "Limits",
+      "kinds": {
+        "rule": "Rule",
+        "model": "Model",
+        "check": "Check",
+        "human": "Person",
+        "data": "Data"
+      },
+      "verdict": {
+        "better": "better",
+        "same": "no difference",
+        "worse": "worse",
+        "edge": "edge of the band"
+      },
+      "docs": {
+        "evaluation": "Evaluation method",
+        "journey": "Evaluation journey",
+        "matching": "How matching works",
+        "importEval": "Import evaluation",
+        "importPipeline": "Import pipeline",
+        "dataPipeline": "Data pipeline",
+        "decisions": "Design decisions"
+      }
+    },
+    "expense-tracker": {
+      "meta": {
+        "title": "Expense Tracker: receipt reading and matching with models | Alexander Hilberer",
+        "description": "How the Expense Tracker turns receipt photos into checked lines and products: the model pipelines, the checks around them and an evaluation against receipts a person confirmed, with a comparison to a larger model."
+      },
+      "title": "Expense Tracker",
+      "intro": "A self-hosted purchase history. A photo or PDF of a receipt is read line by line by a model, checked for arithmetic, matched to generic products and turned into a spending analysis. This page shows where the models sit in that flow, what surrounds them and how each change was measured. It is a reference implementation I use myself, not a product.",
+      "stats": {
+        "reference": "confirmed product lines as the reference",
+        "tokens": "tokens in matching at the same quality",
+        "checks": "of the confirmed receipts pass the checks"
+      },
+      "diagram": {
+        "label": "Data flow of the Expense Tracker from receipt upload through text recognition, extraction, checks and review to matching and analysis",
+        "intro": "Receipts flow from left to right and then back along the lower row. Filled boxes are model calls, dashed boxes are automatic checks, dotted boxes need a person."
+      },
+      "groups": {
+        "read": "Reading a receipt",
+        "file": "Filing the lines"
+      },
+      "nodes": {
+        "upload": "Receipt",
+        "ocr": "Text",
+        "extract": "Extraction",
+        "checks": "Checks",
+        "review": "Review",
+        "reread": "Second reading",
+        "alias": "Aliases",
+        "match": "Matching",
+        "catalog": "Catalog",
+        "store": "Products",
+        "analysis": "Analysis"
+      },
+      "edges": {
+        "passed": "passed",
+        "failed": "failed",
+        "lines": "lines",
+        "unknown": "unknown",
+        "explores": "explores",
+        "products": "assigns"
+      },
+      "pipelines": {
+        "extraction": {
+          "title": "Reading a receipt",
+          "text": "The model never sees a picture first. It reads text rows, so every value can be traced back to the row it came from.",
+          "steps": {
+            "text": {
+              "title": "Recognise text",
+              "text": "Document Intelligence returns rows with positions, a PDF with a text layer skips this step."
+            },
+            "read": {
+              "title": "Read into JSON",
+              "text": "The model fills a strict schema with lines, discounts, VAT and payments and keeps a reference to each source row."
+            },
+            "checks": {
+              "title": "Check the arithmetic",
+              "text": "Sums, per-rate totals, quantity times unit price and a cross-check that every amount occurs in its rows."
+            },
+            "reread": {
+              "title": "Read again from the image",
+              "text": "Only when a check fails, the model gets the image. Open points then go to review."
+            }
+          }
+        },
+        "matching": {
+          "title": "Filing the lines",
+          "text": "Most lines never reach the model, because a learned alias already knows them. The rest are explored step by step instead of pasting the whole catalog into a prompt.",
+          "steps": {
+            "alias": {
+              "title": "Look up aliases",
+              "text": "The normalised text is searched for the store chain first, then globally. A hit costs no model call."
+            },
+            "explore": {
+              "title": "Explore the catalog",
+              "text": "The model calls outline, products and search to look at only the groups it needs, up to eight rounds."
+            },
+            "answer": {
+              "title": "Answer in strict JSON",
+              "text": "An existing product or a new one with a leaf category, a confidence and a pack size. Low confidence sends the receipt to review."
+            },
+            "learn": {
+              "title": "Learn the alias",
+              "text": "Every answer and every correction by a person becomes an alias, so the same text is not asked twice."
+            }
+          }
+        }
+      },
+      "eval": {
+        "intro": "The question is how well the model reads a receipt and files its lines. The reference is not labelled by a model: it is what a person confirmed or corrected in the app.",
+        "approach": {
+          "reference": {
+            "title": "Reference.",
+            "text": "18 confirmed receipts with 98 product lines. The prompt sees the same text rows as on the day, the answer is compared with the confirmed state."
+          },
+          "split": {
+            "title": "Dev and test.",
+            "text": "Receipts are split by a hash of their id, about 70 percent dev and 30 percent test. Errors are read on dev only, test accepts a change. Learned aliases of the receipt itself are removed so nothing leaks."
+          },
+          "band": {
+            "title": "Noise band.",
+            "text": "With so few receipts the spread between runs is taken as 5 percentage points. A difference inside it is called neither better nor worse. Every setting runs three times."
+          }
+        },
+        "resultsHeading": "What changed and what it brought",
+        "seriesBefore": "Before",
+        "seriesAfter": "After",
+        "results": {
+          "checks": {
+            "label": "Receipts that pass the checks (dev)",
+            "note": "A VAT block entry without a printed rate was dropped by the check. It is now kept when an article carries its code. A deterministic fix that avoids a needless review and a paid second reading."
+          },
+          "effortLeaf": {
+            "label": "Category at the leaf, reasoning effort low (test)",
+            "note": "Adopted for cost. About 16 percent fewer tokens in matching, 8 percent in extraction and a quarter less time in extraction, with quality unchanged."
+          },
+          "effortParent": {
+            "label": "Category one level up, reasoning effort low (test)",
+            "note": "Also unchanged. Lines a person filed by hand dropped on dev on only 11 lines, a hint to re-check with more receipts and not a finding."
+          }
+        },
+        "compare": {
+          "heading": "Compared with a larger model",
+          "text": "To see how far a stronger model would get, the same lines were matched with Terra. It was only measured as a ceiling and is never used in the pipeline.",
+          "seriesA": "Luna, in use",
+          "seriesB": "Terra",
+          "rows": {
+            "leaf": {
+              "label": "Category at the leaf (test)",
+              "note": "Inside the band of 0.05."
+            },
+            "parent": {
+              "label": "Category one level up (test)",
+              "note": "Four points more, still inside the band."
+            }
+          },
+          "verdict": "Terra makes no difference worth its cost. The remaining errors are taste or cryptic texts, for example a name cut off at the print width. The reference, not the model, is the limit."
+        },
+        "rejected": {
+          "prompt": {
+            "title": "A different matching prompt.",
+            "text": "The seven dev errors show no pattern a prompt could fix. The learned aliases already carry the person's conventions to the next receipt."
+          },
+          "reread": {
+            "title": "Measuring the second reading.",
+            "text": "It only runs when the checks fail and has been needed once, so there was nothing to measure."
+          }
+        },
+        "limits": "About twenty receipts from a few chains make wide intervals, and the prompts were shaped on them, so the extraction numbers are optimistic. Where a person never changed a value, the reference is the model's earlier answer. The text recognition itself is not part of the evaluation."
+      }
+    }
   }
 }

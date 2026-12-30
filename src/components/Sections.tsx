@@ -5,7 +5,7 @@ import { certifications, type Certification } from "../data/certifications";
 import { exploring } from "../data/exploring";
 import { currentRole, profile } from "../data/profile";
 import { projects } from "../data/projects";
-import { HOMELAB_PATHS, LEGAL_PATHS, type LangCode } from "../i18n/config";
+import { LEGAL_PATHS, PAGE_PATHS, type LangCode, type PageId } from "../i18n/config";
 import {
   ArrowIcon,
   DownloadIcon,
@@ -164,7 +164,7 @@ function ProjectCard({ project, lang }: { project: (typeof projects)[number]; la
         ))}
       </ul>
       {"page" in project ? (
-        <a className="text-link project-entry__link" href={HOMELAB_PATHS[lang]}>
+        <a className="text-link project-entry__link" href={PAGE_PATHS[project.page as PageId][lang]}>
           {t("projects.detailsLabel")}
           <ArrowIcon />
         </a>

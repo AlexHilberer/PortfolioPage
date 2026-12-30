@@ -69,3 +69,26 @@ export function isHomelabPath(pathname: string): boolean {
 export function homelabUrl(code: LangCode): string {
   return SITE_URL + HOMELAB_PATHS[code];
 }
+
+/** Detail pages of the projects, per language (prerendered, indexed). `homelab` is the infrastructure page, the others are project case studies. */
+export const PROJECT_PATHS = {
+  "expense-tracker": { de: "/expense-tracker/", en: "/en/expense-tracker/" }
+} as const satisfies Record<string, Record<LangCode, string>>;
+
+export type ProjectPageId = keyof typeof PROJECT_PATHS;
+export const PROJECT_PAGE_IDS = Object.keys(PROJECT_PATHS) as ProjectPageId[];
+export type PageId = "homelab" | ProjectPageId;
+
+export const PAGE_PATHS: Record<PageId, Record<LangCode, string>> = { homelab: HOMELAB_PATHS, ...PROJECT_PATHS };
+
+export function projectPageFromPath(pathname: string): ProjectPageId | null {
+  const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
+  for (const id of PROJECT_PAGE_IDS) {
+    if ((Object.values(PROJECT_PATHS[id]) as string[]).includes(normalized)) return id;
+  }
+  return null;
+}
+
+export function pageUrl(page: PageId, code: LangCode): string {
+  return SITE_URL + PAGE_PATHS[page][code];
+}

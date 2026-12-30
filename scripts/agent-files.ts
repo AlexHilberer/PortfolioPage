@@ -3,7 +3,8 @@ import { certifications } from "../src/data/certifications";
 import { homelabCertSteps, homelabComponents, homelabDecisions, homelabDuties, homelabEdges, homelabMini, homelabNodes, homelabRequestSteps } from "../src/data/homelab";
 import { currentRole, profile } from "../src/data/profile";
 import { projects } from "../src/data/projects";
-import { HOMELAB_PATHS, LANGUAGES, SITE_URL, absoluteUrl, homelabUrl, type LangCode } from "../src/i18n/config";
+import { cases } from "../src/data/cases";
+import { LANGUAGES, PAGE_PATHS, SITE_URL, absoluteUrl, homelabUrl, pageUrl, type LangCode, type PageId, type ProjectPageId } from "../src/i18n/config";
 
 // Machine-readable companions of the pages, generated from the same data and
 // locale files as the site itself: structured data (JSON-LD), a Markdown copy of
@@ -15,8 +16,8 @@ export type Locales = Record<LangCode, Locale>;
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 const PERSON_ID = SITE_URL + "/#alexander-hilberer";
 
-export const markdownPath = (lang: LangCode, page: "home" | "homelab") =>
-  (page === "home" ? LANGUAGES.find((l) => l.code === lang)!.path : HOMELAB_PATHS[lang]) + "index.md";
+export const markdownPath = (lang: LangCode, page: "home" | PageId) =>
+  (page === "home" ? LANGUAGES.find((l) => l.code === lang)!.path : PAGE_PATHS[page][lang]) + "index.md";
 
 /** Extra JSON-LD nodes for the home page: employer, credentials and projects. */
 export function homeStructuredData(lang: LangCode, locales: Locales) {
@@ -86,7 +87,7 @@ export function homeMarkdown(lang: LangCode, locales: Locales): string {
   out.push("", `## ${t.projects.heading}`, "", t.projects.intro, "");
   const entry = (project: (typeof projects)[number]) => {
     const p = t.projects[project.id];
-    const link = "page" in project ? homelabUrl(lang) : project.link;
+    const link = "page" in project ? pageUrl(project.page, lang) : project.link;
     out.push(`#### [${project.title}](${link})`, "", p.description, "");
     for (const h of project.highlights) out.push(`- ${p.highlights[h]}`);
     out.push("", `${LABELS[lang].technologies}: ${project.tech.join(", ")}`, "");
@@ -134,6 +135,58 @@ export function homelabMarkdown(lang: LangCode, locales: Locales): string {
   return out.join("\n");
 }
 
+/** JSON-LD for a project page. */
+export function projectStructuredData(lang: LangCode, page: ProjectPageId, locales: Locales) {
+  const c = locales[lang].cases[page];
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": pageUrl(page, lang) + "#article",
+    headline: c.meta.title,
+    description: c.meta.description,
+    url: pageUrl(page, lang),
+    inLanguage: lang,
+    author: { "@id": PERSON_ID },
+    about: { "@type": "SoftwareSourceCode", name: c.title, codeRepositoryUrl: profile.githubUrl + "/" + cases[page]!.repo }
+  };
+}
+
+/** Markdown copy of a project page. */
+export function projectMarkdown(lang: LangCode, page: ProjectPageId, locales: Locales): string {
+  const study = cases[page]!;
+  const t = locales[lang];
+  const c = t.cases[page];
+  const common = t.cases.common;
+  const out: string[] = [`# ${c.title}`, "", c.intro, "", `${LABELS[lang].author}: ${profile.name} (${absoluteUrl(lang)})`, "", `${LABELS[lang].repository}: ${profile.githubUrl}/${study.repo}`, ""];
+  for (const stat of study.stats) out.push(`- ${stat.value} ${c.stats[stat.id]}`);
+  out.push("", `## ${common.architecture}`, "", c.diagram.intro, "");
+  for (const n of study.nodes) out.push(`- ${c.nodes[n.id]} (${common.kinds[n.kind]}): ${n.tech}`);
+  out.push("", `${LABELS[lang].connections}:`, "");
+  for (const e of study.edges) out.push(`- ${c.nodes[e.from]} ${LABELS[lang].to} ${c.nodes[e.to]}${e.label ? `: ${c.edges[e.label]}` : ""}`);
+  out.push("", `## ${common.pipelines}`, "");
+  for (const pl of study.pipelines) {
+    out.push(`### ${c.pipelines[pl.id].title}`, "", c.pipelines[pl.id].text, "");
+    pl.steps.forEach((st, i) => out.push(`${i + 1}. **${c.pipelines[pl.id].steps[st.id].title}** (${common.kinds[st.kind]}): ${c.pipelines[pl.id].steps[st.id].text}`));
+    out.push("");
+  }
+  out.push(`## ${common.evaluation}`, "", c.eval.intro, "");
+  for (const k of ["reference", "split", "band"]) out.push(`- **${c.eval.approach[k].title}** ${c.eval.approach[k].text}`);
+  const rows = (list: typeof study.results, ns: Record<string, any>, a: string, b: string) => {
+    for (const r of list) out.push(`- **${ns[r.id].label}**: ${a} ${r.a.toFixed(2)}, ${b} ${r.b.toFixed(2)} (${common.verdict[r.verdict]}). ${ns[r.id].note}`);
+  };
+  out.push("", `### ${c.eval.resultsHeading}`, "");
+  rows(study.results, c.eval.results, c.eval.seriesBefore, c.eval.seriesAfter);
+  if (study.compare) {
+    out.push("", `### ${c.eval.compare.heading}`, "", c.eval.compare.text, "");
+    rows(study.compare.rows, c.eval.compare.rows, c.eval.compare.seriesA, c.eval.compare.seriesB);
+    out.push("", c.eval.compare.verdict);
+  }
+  out.push("", `### ${common.rejected}`, "");
+  for (const id of study.rejected) out.push(`- **${c.eval.rejected[id].title}** ${c.eval.rejected[id].text}`);
+  out.push("", `### ${common.limits}`, "", c.eval.limits, "");
+  return out.join("\n");
+}
+
 export function llmsTxt(locales: Locales): string {
   const en = locales.en;
   const lines = [`# ${profile.name}`, "", `> ${en.meta.description}`, "", `${profile.name} is a ${en.hero.role} based in ${en.hero.location}. This site is a portfolio with projects, background and certifications, available in German and English. Every page has a plain Markdown copy.`, ""];
@@ -141,9 +194,10 @@ export function llmsTxt(locales: Locales): string {
   for (const l of LANGUAGES) {
     lines.push(`- [Portfolio (${l.code})](${SITE_URL}${markdownPath(l.code, "home")}): background, projects, certifications and contact`);
     lines.push(`- [Homelab (${l.code})](${SITE_URL}${markdownPath(l.code, "homelab")}): architecture of the self-hosted infrastructure`);
+    for (const id of Object.keys(cases) as ProjectPageId[]) lines.push(`- [${projects.find((p) => p.id === id)!.title} (${l.code})](${SITE_URL}${markdownPath(l.code, id)}): application architecture, model pipelines and evaluation`);
   }
   lines.push("", "## Projects", "");
-  for (const p of [...projects].sort(byOrder)) lines.push(`- [${p.title}](${"page" in p ? homelabUrl("en") : p.link}): ${en.projects[p.id].description}`);
+  for (const p of [...projects].sort(byOrder)) lines.push(`- [${p.title}](${"page" in p ? pageUrl(p.page, "en") : p.link}): ${en.projects[p.id].description}`);
   lines.push("", "## Links", "", `- [GitHub](${profile.githubUrl})`, `- [LinkedIn](${profile.linkedinUrl})`, `- [Resume (PDF)](${SITE_URL}${profile.resume.en})`, "");
   return lines.join("\n");
 }

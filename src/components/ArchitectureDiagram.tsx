@@ -11,7 +11,7 @@ export type DiagramNode = {
   /** Small pill under the node, for a short remark. */
   badge?: string;
   /** Colours the node by its role in a pipeline. */
-  tone?: "rule" | "model" | "check" | "data";
+  tone?: "rule" | "model" | "check" | "human" | "data";
 };
 
 /** `path` is [side of `from`, side of `to`, optional x (horizontal ends) or y (vertical ends) of the bend]. */

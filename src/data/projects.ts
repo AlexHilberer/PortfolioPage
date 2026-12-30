@@ -54,6 +54,7 @@ export const projects = [
     title: "Expense Tracker",
     link: "https://github.com/AlexHilberer/Expense-Tracker",
     environment: "selfbuilt",
+    page: "expense-tracker",
     highlights: ["extraction", "checks", "matching"],
     tech: ["FastAPI", "React", "PostgreSQL", "Azure Document Intelligence", "Agentic Pipelining"],
     category: "software",

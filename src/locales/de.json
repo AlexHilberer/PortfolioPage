@@ -451,5 +451,186 @@
       "title": "Homelab Architektur | Alexander Hilberer",
       "description": "Ein einzelnes Setup mit DNS, Reverse Proxy mit DNS-01-Zertifikaten, Single Sign-on, gemeinsamer PostgreSQL, Gateway für KI-Dienste, Experiment-Tracking, Medien- und Dateiserver, Monitoring mit Prometheus und Grafana, alles als Code."
     }
+  },
+  "cases": {
+    "common": {
+      "architecture": "Architektur und Datenfluss",
+      "pipelines": "Die Modell-Pipelines",
+      "evaluation": "Evaluation",
+      "rejected": "Probiert und verworfen",
+      "limits": "Grenzen",
+      "kinds": {
+        "rule": "Regel",
+        "model": "Modell",
+        "check": "Prüfung",
+        "human": "Mensch",
+        "data": "Daten"
+      },
+      "verdict": {
+        "better": "besser",
+        "same": "kein Unterschied",
+        "worse": "schlechter",
+        "edge": "am Rand des Bandes"
+      },
+      "docs": {
+        "evaluation": "Evaluationsmethode",
+        "journey": "Weg der Evaluation",
+        "matching": "So funktioniert das Matching",
+        "importEval": "Import-Evaluation",
+        "importPipeline": "Import-Pipeline",
+        "dataPipeline": "Datenpipeline",
+        "decisions": "Entwurfsentscheidungen"
+      }
+    },
+    "expense-tracker": {
+      "meta": {
+        "title": "Expense Tracker: Belege lesen und zuordnen mit Modellen | Alexander Hilberer",
+        "description": "Wie der Expense Tracker aus Belegfotos geprüfte Zeilen und Produkte macht: die Modell-Pipelines, die Prüfungen darum herum und eine Evaluation gegen von einer Person bestätigte Belege, mit Vergleich zu einem größeren Modell."
+      },
+      "title": "Expense Tracker",
+      "intro": "Eine selbst gehostete Einkaufshistorie. Ein Foto oder PDF eines Belegs wird von einem Modell Zeile für Zeile gelesen, rechnerisch geprüft, generischen Produkten zugeordnet und zu einer Ausgabenanalyse. Diese Seite zeigt, wo die Modelle in diesem Ablauf sitzen, was sie umgibt und wie jede Änderung gemessen wurde. Es ist eine Referenzimplementierung, die ich selbst nutze, kein Produkt.",
+      "stats": {
+        "reference": "bestätigte Produktzeilen als Referenz",
+        "tokens": "Tokens im Matching bei gleicher Qualität",
+        "checks": "der bestätigten Belege bestehen die Prüfungen"
+      },
+      "diagram": {
+        "label": "Datenfluss des Expense Trackers vom Beleg-Upload über Texterkennung, Extraktion, Prüfungen und Review bis zu Matching und Analyse",
+        "intro": "Belege laufen von links nach rechts und dann zurück über die untere Reihe. Gefüllte Kästen sind Modellaufrufe, gestrichelte sind automatische Prüfungen, gepunktete brauchen eine Person."
+      },
+      "groups": {
+        "read": "Einen Beleg lesen",
+        "file": "Zeilen einordnen"
+      },
+      "nodes": {
+        "upload": "Beleg",
+        "ocr": "Text",
+        "extract": "Extraktion",
+        "checks": "Prüfungen",
+        "review": "Review",
+        "reread": "Zweites Lesen",
+        "alias": "Aliase",
+        "match": "Matching",
+        "catalog": "Katalog",
+        "store": "Produkte",
+        "analysis": "Analyse"
+      },
+      "edges": {
+        "passed": "bestanden",
+        "failed": "fehlgeschlagen",
+        "lines": "Zeilen",
+        "unknown": "unbekannt",
+        "explores": "erkundet",
+        "products": "ordnet zu"
+      },
+      "pipelines": {
+        "extraction": {
+          "title": "Einen Beleg lesen",
+          "text": "Das Modell sieht nie zuerst ein Bild. Es liest Textzeilen, sodass sich jeder Wert auf die Zeile zurückführen lässt, aus der er stammt.",
+          "steps": {
+            "text": {
+              "title": "Text erkennen",
+              "text": "Document Intelligence liefert Zeilen mit Positionen, ein PDF mit Textebene überspringt diesen Schritt."
+            },
+            "read": {
+              "title": "In JSON lesen",
+              "text": "Das Modell füllt ein striktes Schema mit Zeilen, Rabatten, Steuer und Zahlungen und merkt sich zu jedem Wert die Quellzeile."
+            },
+            "checks": {
+              "title": "Rechnung prüfen",
+              "text": "Summen, Summen je Steuersatz, Menge mal Einzelpreis und ein Abgleich, dass jeder Betrag in seinen Zeilen vorkommt."
+            },
+            "reread": {
+              "title": "Erneut vom Bild lesen",
+              "text": "Nur wenn eine Prüfung scheitert, bekommt das Modell das Bild. Offene Punkte gehen danach ins Review."
+            }
+          }
+        },
+        "matching": {
+          "title": "Zeilen einordnen",
+          "text": "Die meisten Zeilen erreichen das Modell gar nicht, weil ein gelernter Alias sie schon kennt. Der Rest wird Schritt für Schritt erkundet, statt den ganzen Katalog in einen Prompt zu kippen.",
+          "steps": {
+            "alias": {
+              "title": "Aliase nachschlagen",
+              "text": "Der normalisierte Text wird erst für die Ladenkette gesucht, dann global. Ein Treffer kostet keinen Modellaufruf."
+            },
+            "explore": {
+              "title": "Katalog erkunden",
+              "text": "Das Modell ruft outline, products und search auf und sieht nur die Gruppen, die es braucht, bis zu acht Runden."
+            },
+            "answer": {
+              "title": "In striktem JSON antworten",
+              "text": "Ein vorhandenes Produkt oder ein neues mit Blattkategorie, Konfidenz und Packungsgröße. Niedrige Konfidenz schickt den Beleg ins Review."
+            },
+            "learn": {
+              "title": "Alias lernen",
+              "text": "Jede Antwort und jede Korrektur einer Person wird zum Alias, derselbe Text wird also nicht zweimal gefragt."
+            }
+          }
+        }
+      },
+      "eval": {
+        "intro": "Die Frage ist, wie gut das Modell einen Beleg liest und seine Zeilen einordnet. Die Referenz ist nicht von einem Modell beschriftet, sondern das, was eine Person in der App bestätigt oder korrigiert hat.",
+        "approach": {
+          "reference": {
+            "title": "Referenz.",
+            "text": "18 bestätigte Belege mit 98 Produktzeilen. Der Prompt sieht dieselben Textzeilen wie am Tag des Belegs, die Antwort wird mit dem bestätigten Stand verglichen."
+          },
+          "split": {
+            "title": "Dev und Test.",
+            "text": "Belege werden per Hash ihrer Id aufgeteilt, etwa 70 Prozent Dev und 30 Prozent Test. Fehler werden nur auf Dev gelesen, Test nimmt eine Änderung ab. Gelernte Aliase des Belegs selbst werden entfernt, damit nichts durchsickert."
+          },
+          "band": {
+            "title": "Rauschband.",
+            "text": "Bei so wenigen Belegen gilt die Streuung zwischen Läufen als 5 Prozentpunkte. Ein Unterschied darin heißt weder besser noch schlechter. Jede Einstellung läuft dreimal."
+          }
+        },
+        "resultsHeading": "Was sich geändert hat und was es brachte",
+        "seriesBefore": "Vorher",
+        "seriesAfter": "Nachher",
+        "results": {
+          "checks": {
+            "label": "Belege, die die Prüfungen bestehen (Dev)",
+            "note": "Ein Eintrag im Steuerblock ohne gedruckten Satz wurde von der Prüfung verworfen. Jetzt bleibt er, wenn ein Artikel seinen Code trägt. Eine deterministische Korrektur, die ein unnötiges Review und ein bezahltes zweites Lesen vermeidet."
+          },
+          "effortLeaf": {
+            "label": "Kategorie am Blatt, Reasoning-Aufwand niedrig (Test)",
+            "note": "Übernommen wegen der Kosten. Etwa 16 Prozent weniger Tokens im Matching, 8 Prozent in der Extraktion und ein Viertel weniger Zeit in der Extraktion, bei unveränderter Qualität."
+          },
+          "effortParent": {
+            "label": "Kategorie eine Ebene höher, Reasoning-Aufwand niedrig (Test)",
+            "note": "Ebenfalls unverändert. Von Hand eingeordnete Zeilen fielen auf Dev nur auf 11 Zeilen ab, ein Hinweis zum Nachprüfen mit mehr Belegen und kein Befund."
+          }
+        },
+        "compare": {
+          "heading": "Im Vergleich mit einem größeren Modell",
+          "text": "Um zu sehen, wie weit ein stärkeres Modell käme, wurden dieselben Zeilen mit Terra zugeordnet. Es wurde nur als Obergrenze gemessen und wird nie in der Pipeline verwendet.",
+          "seriesA": "Luna, im Einsatz",
+          "seriesB": "Terra",
+          "rows": {
+            "leaf": {
+              "label": "Kategorie am Blatt (Test)",
+              "note": "Innerhalb des Bandes von 0,05."
+            },
+            "parent": {
+              "label": "Kategorie eine Ebene höher (Test)",
+              "note": "Vier Punkte mehr, noch innerhalb des Bandes."
+            }
+          },
+          "verdict": "Terra macht keinen Unterschied, der seine Kosten wert wäre. Die verbleibenden Fehler sind Geschmack oder kryptische Texte, etwa ein an der Druckbreite abgeschnittener Name. Die Referenz ist die Grenze, nicht das Modell."
+        },
+        "rejected": {
+          "prompt": {
+            "title": "Ein anderer Matching-Prompt.",
+            "text": "Die sieben Dev-Fehler zeigen kein Muster, das ein Prompt beheben könnte. Die gelernten Aliase tragen die Gewohnheiten der Person ohnehin zum nächsten Beleg."
+          },
+          "reread": {
+            "title": "Das zweite Lesen messen.",
+            "text": "Es läuft nur, wenn die Prüfungen scheitern, und war erst einmal nötig, es gab also nichts zu messen."
+          }
+        },
+        "limits": "Etwa zwanzig Belege von wenigen Ketten ergeben breite Intervalle, und die Prompts wurden an ihnen geformt, die Extraktionszahlen sind also optimistisch. Wo eine Person einen Wert nie geändert hat, ist die Referenz die frühere Antwort des Modells. Die Texterkennung selbst gehört nicht zur Evaluation."
+      }
+    }
   }
 }

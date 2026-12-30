@@ -1,7 +1,8 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absoluteUrl, homelabUrl } from "../src/i18n/config";
+import { cases } from "../src/data/cases";
+import { PROJECT_PAGE_IDS, PROJECT_PATHS, pageUrl, HOMELAB_PATHS, LANGUAGES, LEGAL_PATHS, OG_IMAGE_PATH, SITE_URL, absoluteUrl, homelabUrl } from "../src/i18n/config";
 import { locales } from "../src/i18n";
 import { exploring } from "../src/data/exploring";
 import { categories } from "../src/data/categories";
@@ -178,11 +179,48 @@ for (const { code } of LANGUAGES) {
 }
 
 const sitemap = await readFile(path.join(rootDir, "dist/sitemap.xml"), "utf8");
+
 for (const { code } of LANGUAGES) {
   expect(sitemap.includes(absoluteUrl(code)), `sitemap.xml is missing ${absoluteUrl(code)}`);
 }
 expect(sitemap.includes(SITE_URL), "sitemap.xml has no site URL");
 for (const { code } of LANGUAGES) expect(sitemap.includes(homelabUrl(code)), `sitemap.xml is missing ${homelabUrl(code)}`);
+
+// 5c. Project case studies: page, canonical URL, diagram, and every text the data points at.
+for (const id of PROJECT_PAGE_IDS) {
+  const study = cases[id];
+  expect(Boolean(study), `src/data/cases has no entry for "${id}"`);
+  if (!study) continue;
+  for (const { code } of LANGUAGES) {
+    const file = path.join("dist", PROJECT_PATHS[id][code], "index.html");
+    const html = await readFile(path.join(rootDir, file), "utf8").catch(() => "");
+    expect(html !== "", `${file} is missing (${id})`);
+    expect(html.includes(`<link rel="canonical" href="${pageUrl(id, code)}" />`), `${file} has the wrong canonical URL`);
+    expect(html.includes("homelab-diagram--wide") && html.includes("case-bars") && html.includes("flow-steps"), `${file} is missing the diagram, the pipelines or the evaluation`);
+    expect(!html.includes("<!--app-"), `${file} contains an unreplaced template placeholder`);
+    expect(sitemap.includes(pageUrl(id, code)), `sitemap.xml is missing ${pageUrl(id, code)}`);
+    const md = await readFile(path.join(rootDir, "dist", PROJECT_PATHS[id][code], "index.md"), "utf8").catch(() => "");
+    expect(md !== "", `${PROJECT_PATHS[id][code]}index.md is missing`);
+    const c = (locales[code] as any).cases[id] as Record<string, unknown>;
+    const need = [
+      "meta.title", "meta.description", "title", "intro", "diagram.label", "diagram.intro", "eval.intro", "eval.resultsHeading", "eval.seriesBefore", "eval.seriesAfter", "eval.limits",
+      ...["reference", "split", "band"].flatMap((k) => [`eval.approach.${k}.title`, `eval.approach.${k}.text`]),
+      ...study.stats.map((x) => `stats.${x.id}`),
+      ...study.groups.map((g) => `groups.${g.id}`),
+      ...study.nodes.map((n) => `nodes.${n.id}`),
+      ...study.edges.filter((e) => e.label).map((e) => `edges.${e.label}`),
+      ...study.pipelines.flatMap((pl) => [`pipelines.${pl.id}.title`, `pipelines.${pl.id}.text`, ...pl.steps.flatMap((st) => [`pipelines.${pl.id}.steps.${st.id}.title`, `pipelines.${pl.id}.steps.${st.id}.text`])]),
+      ...study.results.flatMap((r) => [`eval.results.${r.id}.label`, `eval.results.${r.id}.note`]),
+      ...(study.compare ? ["eval.compare.heading", "eval.compare.text", "eval.compare.verdict", "eval.compare.seriesA", "eval.compare.seriesB", ...study.compare.rows.flatMap((r) => [`eval.compare.rows.${r.id}.label`, `eval.compare.rows.${r.id}.note`])] : []),
+      ...study.rejected.flatMap((r) => [`eval.rejected.${r}.title`, `eval.rejected.${r}.text`])
+    ];
+    for (const key of need) expect(String(get(c, key) ?? "") !== "", `locales/${code}.json is missing cases.${id}.${key}`);
+    for (const n of study.nodes) expect(String(get(c, `nodes.${n.id}`) ?? "").length <= 20, `locales/${code}.json cases.${id}.nodes.${n.id} is too long for its box`);
+    expect(!/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(JSON.stringify(c)), `cases.${id} (${code}) contains an IP address`);
+    expect(!/foundry|azure ai|openai|anthropic|claude|raspberry/i.test(JSON.stringify(c)), `cases.${id} (${code}) names a provider or a platform`);
+  }
+}
+
 
 // 3. Machine-readable companions: Markdown copies, llms.txt, structured data.
 const robots = await readFile(path.join(rootDir, "dist/robots.txt"), "utf8");
