@@ -89,7 +89,7 @@ export function Header({
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 760) setOpen(false);
+      if (window.innerWidth > 960) setOpen(false);
     };
     // Tapping or clicking anywhere outside the header (the dimmed page) closes the menu.
     const onPointerDown = (event: PointerEvent) => {

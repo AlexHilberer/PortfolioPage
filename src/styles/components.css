@@ -38,6 +38,7 @@
 }
 
 .nav__links > a {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1086,7 +1087,8 @@
   }
 }
 
-@media (max-width: 760px) {
+/* the navigation collapses before its links would wrap (German labels are longer) */
+@media (max-width: 960px) {
   .nav__inner {
     min-height: 62px;
   }
@@ -1132,7 +1134,9 @@
     padding: 8px 16px;
     font-size: 0.85rem;
   }
+}
 
+@media (max-width: 760px) {
   .work-step::before {
     display: none;
   }
@@ -1922,7 +1926,7 @@ body.nav-menu-open::after {
 /* project case studies */
 .case-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 16px;
   margin: 28px 0 0;
   padding: 0;
@@ -2248,7 +2252,7 @@ body.nav-menu-open::after {
 
 .case-charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -2403,5 +2407,16 @@ body.nav-menu-open::after {
   .case-chart__track {
     grid-column: 1 / -1;
     order: 3;
+  }
+
+  .case-matrix th,
+  .case-matrix td {
+    padding: 7px 4px;
+  }
+
+  .case-cell {
+    min-width: 0;
+    padding: 2px 7px;
+    font-size: 0.72rem;
   }
 }
