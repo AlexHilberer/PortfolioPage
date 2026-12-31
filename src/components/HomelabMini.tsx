@@ -131,13 +131,13 @@ function Disc({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number
 function DnsScene({ s }: { s: Scene }) {
   return (
     <>
-      <Box x={4} y={82} w={118} h={56} text={s.text("devices")} />
+      <Box x={4} y={82} w={118} h={56} text={s.text("devices")} max={14} />
       <Arrow scene={s} x1={124} y1={110} x2={168} y2={110} />
       <Center x={170} y={68} w={130} h={84} scene={s} />
       <Elbow scene={s} d="M302 96C330 96 332 44 356 44" />
       <Elbow scene={s} d="M302 124C330 124 332 176 356 176" />
-      <Text x={330} y={76} text={s.text("local")} className="homelab-mini__note" anchor="middle" max={14} />
-      <Text x={330} y={150} text={s.text("other")} className="homelab-mini__note" anchor="middle" max={14} />
+      <Text x={336} y={52} text={s.text("local")} className="homelab-mini__note" anchor="end" max={14} />
+      <Text x={336} y={168} text={s.text("other")} className="homelab-mini__note" anchor="end" max={14} />
       <Box x={358} y={10} w={118} h={68} text={s.text("hosts")} icon="folder" max={14} />
       <Box x={358} y={146} w={118} h={60} text={s.text("public")} />
     </>
@@ -154,7 +154,7 @@ function ProxyScene({ s }: { s: Scene }) {
       <Arrow scene={s} x1={314} y1={90} x2={352} y2={34} />
       <Arrow scene={s} x1={314} y1={110} x2={352} y2={110} both dashed />
       <Arrow scene={s} x1={314} y1={130} x2={352} y2={186} dashed />
-      <Box x={354} y={6} w={122} h={56} text={s.text("services")} />
+      <Box x={354} y={6} w={122} h={56} text={s.text("services")} max={12} />
       <Box x={354} y={84} w={122} h={56} text={s.text("sso")} dashed max={12} />
       <Box x={354} y={154} w={122} h={62} text={s.text("certs")} icon="lock" dashed max={14} />
     </>
@@ -166,11 +166,11 @@ function SsoScene({ s }: { s: Scene }) {
     <>
       <circle className="homelab-mini__ring" cx={240} cy={110} r={78} />
       <Box x={4} y={84} w={140} h={52} text={s.text("proxy")} />
-      <Arrow scene={s} x1={146} y1={110} x2={188} y2={110} />
+      <Arrow scene={s} x1={146} y1={110} x2={174} y2={110} />
       <Box x={150} y={2} w={180} h={44} text={s.text("apps")} max={22} />
       <Arrow scene={s} x1={240} y1={48} x2={240} y2={72} />
       <Center x={176} y={72} w={128} h={76} scene={s} round />
-      <Box x={338} y={84} w={138} h={52} text={s.text("db")} />
+      <Box x={338} y={84} w={138} h={52} text={s.text("db")} max={16} />
       <Arrow scene={s} x1={306} y1={110} x2={336} y2={110} />
       <Box x={170} y={174} w={140} h={44} text={s.text("blueprints")} dashed />
       <Arrow scene={s} x1={240} y1={172} x2={240} y2={150} dashed />
@@ -211,7 +211,7 @@ function GatewayScene({ s }: { s: Scene }) {
           <Arrow scene={s} x1={100} y1={y} x2={168} y2={y} />
         </g>
       ))}
-      <Text x={52} y={170} text={s.text("apps")} className="homelab-mini__note" max={20} />
+      <Text x={6} y={170} text={s.text("apps")} className="homelab-mini__note" anchor="start" max={20} />
       <Center x={170} y={20} w={150} h={116} scene={s} />
       <Text x={245} y={118} text={s.text("one")} className="homelab-mini__note" max={16} />
       <Arrow scene={s} x1={322} y1={64} x2={364} y2={64} />
@@ -253,13 +253,13 @@ function FilesScene({ s }: { s: Scene }) {
       <Box x={4} y={82} w={100} h={56} text={s.text("browsers")} />
       <Arrow scene={s} x1={106} y1={110} x2={150} y2={110} />
       <Center x={152} y={64} w={130} h={92} scene={s} />
-      <path className="homelab-mini__edge" d="M284 110H308M308 38V182" fill="none" />
-      <Elbow scene={s} d="M308 38H334" />
-      <Elbow scene={s} d="M308 110H334" />
-      <Elbow scene={s} d="M308 182H334" />
-      <Box x={336} y={10} w={140} h={56} text={s.text("writable")} icon="folder" max={22} />
-      <Box x={336} y={82} w={140} h={56} text={s.text("readonly")} icon="lock" max={22} />
-      <Box x={336} y={154} w={140} h={56} text={s.text("sso")} icon="lock" dashed max={22} />
+      <path className="homelab-mini__edge" d="M284 110H306M306 38V182" fill="none" />
+      <Elbow scene={s} d="M306 38H324" />
+      <Elbow scene={s} d="M306 110H324" />
+      <Elbow scene={s} d="M306 182H324" />
+      <Box x={326} y={10} w={150} h={56} text={s.text("writable")} icon="folder" max={22} />
+      <Box x={326} y={82} w={150} h={56} text={s.text("readonly")} icon="lock" max={22} />
+      <Box x={326} y={154} w={150} h={56} text={s.text("sso")} icon="lock" dashed max={22} />
     </>
   );
 }
@@ -311,7 +311,7 @@ function GrafanaScene({ s }: { s: Scene }) {
       <Box x={348} y={34} w={128} h={52} text={s.text("dashboards")} />
       <Arrow scene={s} x1={312} y1={118} x2={346} y2={134} />
       <Box x={348} y={110} w={128} h={52} text={s.text("alerts")} />
-      <Box x={180} y={166} w={130} h={46} text={s.text("sso")} icon="lock" dashed max={14} />
+      <Box x={150} y={166} w={190} h={46} text={s.text("sso")} icon="lock" dashed max={24} />
       <Arrow scene={s} x1={245} y1={166} x2={245} y2={148} dashed />
     </>
   );
@@ -320,10 +320,10 @@ function GrafanaScene({ s }: { s: Scene }) {
 function MlflowScene({ s }: { s: Scene }) {
   return (
     <>
-      <Box x={4} y={20} w={130} h={56} text={s.text("apps")} max={14} />
-      <Arrow scene={s} x1={136} y1={50} x2={178} y2={80} />
-      <Box x={4} y={120} w={130} h={56} text={s.text("client")} max={14} />
-      <Arrow scene={s} x1={136} y1={148} x2={178} y2={122} />
+      <Box x={4} y={20} w={142} h={56} text={s.text("apps")} max={14} />
+      <Arrow scene={s} x1={148} y1={50} x2={178} y2={80} />
+      <Box x={4} y={120} w={142} h={56} text={s.text("client")} max={14} />
+      <Arrow scene={s} x1={148} y1={148} x2={178} y2={122} />
       <Center x={180} y={50} w={130} h={100} scene={s} />
       <Arrow scene={s} x1={312} y1={100} x2={356} y2={100} />
       <Disc x={358} y={56} w={118} h={60} />

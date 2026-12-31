@@ -59,7 +59,7 @@ export const agenticBi: CaseStudy = {
         { id: "gateway", x: 550, y: 150, tech: "Issuer, JWKS, scope", kind: "app" },
         { id: "mapping", x: 780, y: 150, tech: "One group, one role", kind: "rule" },
         { id: "policy", x: 1010, y: 150, tech: "View policy, masks", kind: "compute" },
-        { id: "denied", x: 780, y: 310, tech: "Unknown or both groups", kind: "check" }
+        { id: "denied", x: 780, y: 310, tech: "No or two groups", kind: "check" }
       ],
       edges: [
         { from: "person", to: "idp", label: "login", path: ["r", "l"] },
@@ -77,7 +77,7 @@ export const agenticBi: CaseStudy = {
       nodes: [
         { id: "ask", x: 90, y: 150, tech: "Verified SQL analyst", kind: "model" },
         { id: "run", x: 320, y: 150, tech: "Cube runs the SQL", kind: "check" },
-        { id: "judge", x: 550, y: 150, tech: "Request and SQL, no rows", kind: "model" },
+        { id: "judge", x: 550, y: 150, tech: "Request and SQL", kind: "model" },
         { id: "release", x: 780, y: 150, tech: "Rows only on a pass", kind: "check" },
         { id: "answer", x: 1010, y: 150, tech: "Back to the agent", kind: "app" },
         { id: "record", x: 550, y: 310, tech: "Prompts, SQL, verdict", kind: "store" },
