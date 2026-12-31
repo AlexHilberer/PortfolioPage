@@ -55,7 +55,7 @@ export const certprepper: CaseStudy = {
         { id: "pages", x: 320, y: 70, tech: "Text layer and images", kind: "rule" },
         { id: "windows", x: 550, y: 70, tech: "7 pages, 2 overlap", kind: "model" },
         { id: "stitch", x: 780, y: 70, tech: "Join cut questions", kind: "check" },
-        { id: "convert", x: 1010, y: 70, tech: "Hotspot, drag and drop", kind: "model" },
+        { id: "convert", x: 1010, y: 70, tech: "Hotspot, drag-drop", kind: "model" },
         { id: "picture", x: 550, y: 210, tech: "Image to Markdown", kind: "model" },
         { id: "areas", x: 1010, y: 210, tech: "Exam areas", kind: "model" },
         { id: "gate", x: 1010, y: 350, tech: "Completeness check", kind: "check" },

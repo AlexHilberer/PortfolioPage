@@ -98,6 +98,8 @@ type Props = {
   box: { width: number; height: number };
   nodeWidth?: number;
   nodeHeight?: number;
+  /** Horizontal stretch of the node positions, 1 keeps the layout as given. */
+  spread?: number;
   label: string;
   /** Clickable nodes, by id. */
   action?: (id: string) => NodeAction | null;
@@ -106,7 +108,14 @@ type Props = {
 };
 
 /** Inline-SVG architecture diagram with orthogonal edges and labels on pills. Wide screens only: narrow screens show `list`. */
-export function ArchitectureDiagram({ id, nodes, edges, box, nodeWidth = 150, nodeHeight = 58, label, action, list }: Props) {
+export function ArchitectureDiagram({ id, nodes: laidOut, edges: laidOutEdges, box: laidOutBox, nodeWidth = 150, nodeHeight = 58, spread = 1, label, action, list }: Props) {
+  // `spread` stretches the layout sideways, so edge labels fit between the boxes without hiding the arrows.
+  const nodes = laidOut.map((n) => ({ ...n, x: Math.round(n.x * spread) }));
+  const edges = laidOutEdges.map((e): DiagramEdge => {
+    const [from, to, bend] = e.path;
+    return bend !== undefined && horizontal(from) && horizontal(to) ? { ...e, path: [from, to, Math.round(bend * spread)] } : e;
+  });
+  const box = { ...laidOutBox, width: Math.round(laidOutBox.width * spread) };
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n])) as Record<string, DiagramNode>;
   const arrowId = `arch-arrow-${id}`;
   return (

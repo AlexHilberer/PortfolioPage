@@ -55,7 +55,7 @@ export const mlops: CaseStudy = {
         { id: "retrain", x: 780, y: 70, tech: "Search, train on all", kind: "compute" },
         { id: "quality", x: 1010, y: 70, tech: "Beats production?", kind: "check" },
         { id: "registry", x: 1010, y: 210, tech: "Production alias", kind: "store" },
-        { id: "reload", x: 780, y: 210, tech: "Hot swap, no downtime", kind: "compute" },
+        { id: "reload", x: 780, y: 210, tech: "Zero-downtime swap", kind: "compute" },
         { id: "notebook", x: 780, y: 350, tech: "Train, log a run id", kind: "human" },
         { id: "challenger", x: 1010, y: 350, tech: "5-fold CV, margin 0.05", kind: "check" }
       ],

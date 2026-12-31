@@ -76,6 +76,7 @@ function Diagram({ study, diagram, tx }: { study: CaseStudy; diagram: CaseDiagra
           nodes={nodes}
           edges={edges}
           box={diagram.box}
+          spread={1.15}
           label={tx(`${base}.diagrams.${diagram.id}.label`)}
           list={<FlowList diagram={diagram} base={base} tx={tx} />}
         />
