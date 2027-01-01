@@ -68,11 +68,10 @@
     "story2": "After that I took extra courses such as Advanced Business Analytics, classification methods in data mining and machine learning. An IT internship and my bachelor's thesis showed me how much there still was to learn in computer science. So I continued with a master's in Artificial Intelligence and Data Science, which meant switching from business to computer science.",
     "story3": "The mathematics was much harder than I expected at first. With a lot of effort I closed the gaps.",
     "story4": "At the same time I joined PREVISIONZ as a working student and got to know enterprise-grade data platforms. That gave me the idea of rebuilding the same thing with open source and my own hardware. That is how my first personal projects came about.",
-    "outro": "Today I work full time as a BI & Data Science Consultant at PREVISIONZ in Saarbrücken and build cloud platforms and ML workflows.",
+    "outro": "Today I work full time as a BI & Data Science Consultant at PREVISIONZ in Luxembourg and build cloud platforms and ML workflows.",
     "resumeLinkLabel": "Full résumé",
     "now": {
       "label": "Today",
-      "since": "since {{date}}",
       "focusHeading": "What I'm working on",
       "focus": {
         "agents": "Building LLM apps and AI agents, from the first idea all the way to production",

@@ -91,13 +91,6 @@ export function About() {
 
 const STORY = ["story1", "story2", "story3", "story4"] as const;
 
-function formatMonth(value: string, lang: LangCode): string {
-  const [year, month] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang, { month: "2-digit", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month - 1, 1))
-  );
-}
-
 export function Work({ lang }: { lang: LangCode }) {
   const { t } = useTranslation();
   return (
@@ -115,10 +108,7 @@ export function Work({ lang }: { lang: LangCode }) {
             <div className="work-now__head">
               <LogoMark uid="work" className="work-now__logo" />
               <div>
-                <p className="work-now__label">
-                  {t("work.now.label")}
-                  <span> · {t("work.now.since", { date: formatMonth(currentRole.since, lang) })}</span>
-                </p>
+                <p className="work-now__label">{t("work.now.label")}</p>
                 <h3 className="work-now__role">{currentRole.role}</h3>
                 <p className="work-now__place">{currentRole.company} · {currentRole.city}</p>
               </div>

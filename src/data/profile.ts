@@ -15,7 +15,6 @@ export const profile = {
 export const currentRole = {
   role: "BI & Data Science Consultant",
   company: "PREVISIONZ",
-  city: "Saarbrücken",
-  since: "2025-10",
+  city: "Luxembourg",
   focus: ["agents", "mlops", "pipelines", "architecture"]
 } as const;

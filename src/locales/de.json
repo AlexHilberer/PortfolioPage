@@ -68,11 +68,10 @@
     "story2": "Danach habe ich zusätzliche Veranstaltungen wie Advanced Business Analytics, Klassifikationsverfahren im Data Mining und Maschinelles Lernen belegt. Ein IT-Praktikum und die Bachelorarbeit haben mir gezeigt, wie viel es in der Informatik noch zu lernen gibt. Deshalb habe ich den Master in Artificial Intelligence & Data Science angeschlossen, also den Wechsel von der Wirtschaft in die Informatik.",
     "story3": "Die Mathematik war anfangs deutlich anspruchsvoller als gedacht. Mit viel Einsatz habe ich die Lücken geschlossen.",
     "story4": "Parallel bin ich als Werkstudent bei PREVISIONZ eingestiegen und habe dort Datenplattformen auf Enterprise-Niveau kennengelernt. Daraus entstand die Idee, dasselbe mit Open Source und eigener Hardware nachzubauen. So sind meine ersten eigenen Projekte entstanden.",
-    "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Saarbrücken und baue Cloud-Plattformen und ML-Workflows.",
+    "outro": "Heute arbeite ich Vollzeit als BI & Data Science Consultant bei PREVISIONZ in Luxemburg und baue Cloud-Plattformen und ML-Workflows.",
     "resumeLinkLabel": "Vollständiger Lebenslauf",
     "now": {
       "label": "Heute",
-      "since": "seit {{date}}",
       "focusHeading": "Woran ich gerade arbeite",
       "focus": {
         "agents": "LLM-Anwendungen und KI-Agenten bauen, von der ersten Idee bis zum Einsatz",

@@ -70,11 +70,6 @@ const LABELS: Record<LangCode, { author: string; components: string; connections
   en: { author: "Author", components: "Components, with the technology used", connections: "Connections", details: "Component details", to: "to", technologies: "Technologies", repository: "repository", retired: "retired" }
 };
 
-function formatMonth(value: string, lang: LangCode) {
-  const [year, month] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang, { month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
-}
-
 export function homeMarkdown(lang: LangCode, locales: Locales): string {
   const t = locales[lang];
   const out: string[] = [];
@@ -82,7 +77,7 @@ export function homeMarkdown(lang: LangCode, locales: Locales): string {
   out.push(`- Website: ${absoluteUrl(lang)}`, `- GitHub: ${profile.githubUrl}`, `- LinkedIn: ${profile.linkedinUrl}`, `- Resume (PDF): ${SITE_URL}${profile.resume[lang]}`, "");
   out.push(`## ${t.about.heading}`, "", t.about.intro, "", t.about.personal, "", `- ${t.about.principleOne}`, `- ${t.about.principleTwo}`, `- ${t.about.principleThree}`, `- ${t.about.principleFour}`, "");
   out.push(`## ${t.work.heading}`, "", t.work.story1, "", t.work.story2, "", t.work.story3, "", t.work.story4, "", t.work.outro, "");
-  out.push(`### ${t.work.now.label}: ${currentRole.role}, ${currentRole.company}, ${currentRole.city} (${t.work.now.since.replace("{{date}}", formatMonth(currentRole.since, lang))})`, "");
+  out.push(`### ${t.work.now.label}: ${currentRole.role}, ${currentRole.company}, ${currentRole.city}`, "");
   for (const key of currentRole.focus) out.push(`- ${t.work.now.focus[key]}`);
   out.push("", `## ${t.projects.heading}`, "", t.projects.intro, "");
   const entry = (project: (typeof projects)[number]) => {
